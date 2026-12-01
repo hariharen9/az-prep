@@ -1,6 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-grotesk",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "AZ-104 Academy — Azure Administrator Certification Course",
@@ -12,53 +25,56 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${grotesk.variable}`}>
       <body className="min-h-screen antialiased">
-        <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#0b0f19]/85 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-            <Link href="/" className="flex items-center gap-2.5 font-semibold">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 text-sm text-white shadow-lg shadow-blue-900/40">
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-[#04060c]/70 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+            <Link href="/" className="group flex items-center gap-3">
+              <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-sky-400 via-sky-500 to-indigo-600 font-display text-[13px] font-bold text-white shadow-lg shadow-sky-500/30 transition-shadow duration-300 group-hover:shadow-sky-400/50">
                 AZ
+                <span className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/25" />
               </span>
-              <span className="text-slate-100">
-                AZ-104 <span className="text-sky-400">Academy</span>
+              <span className="font-display text-lg font-semibold tracking-tight text-slate-100">
+                AZ-104 <span className="text-gradient">Academy</span>
               </span>
             </Link>
             <nav className="flex items-center gap-1 text-sm">
               <Link
                 href="/"
-                className="rounded-md px-3 py-1.5 text-slate-300 transition hover:bg-slate-800/70 hover:text-white"
+                className="nav-link rounded-lg px-3 py-2 text-slate-300 transition hover:text-white"
               >
                 Dashboard
               </Link>
               <Link
                 href="/exam"
-                className="rounded-md px-3 py-1.5 text-slate-300 transition hover:bg-slate-800/70 hover:text-white"
+                className="nav-link rounded-lg px-3 py-2 text-slate-300 transition hover:text-white"
               >
                 Exam Simulator
               </Link>
-              <a
-                href="https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/"
-                target="_blank"
-                rel="noreferrer"
-                className="ml-2 rounded-md bg-sky-600 px-3 py-1.5 font-medium text-white transition hover:bg-sky-500"
+              <Link
+                href="/learn/foundations"
+                className="btn btn-primary ml-2 px-4 py-2 text-[13px]"
               >
-                Official exam page ↗
-              </a>
+                Start learning
+              </Link>
             </nav>
           </div>
         </header>
-        <main className="mx-auto max-w-5xl px-4 pb-20 pt-8">{children}</main>
-        <footer className="border-t border-slate-800/80 py-8 text-center text-sm text-slate-500">
-          AZ-104 Academy · unofficial study aid · always verify facts against{" "}
-          <a
-            className="underline underline-offset-2 hover:text-sky-400"
-            href="https://learn.microsoft.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Microsoft Learn
-          </a>
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-28 sm:px-6">
+          {children}
+        </main>
+        <footer className="border-t border-white/5 py-10 text-center text-sm text-slate-500">
+          <p>
+            AZ-104 Academy · unofficial study aid · always verify facts against{" "}
+            <a
+              className="underline decoration-slate-600 underline-offset-4 transition hover:text-sky-400 hover:decoration-sky-400"
+              href="https://learn.microsoft.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Microsoft Learn
+            </a>
+          </p>
         </footer>
       </body>
     </html>

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getModules, getLesson } from "@/lib/content";
 import { Markdown } from "@/components/Markdown";
 import { LessonClient } from "@/components/LessonClient";
+import { ReadingProgress } from "@/components/ReadingProgress";
+import { Reveal } from "@/components/Reveal";
 
 export function generateStaticParams() {
   const params: { module: string; lesson: string }[] = [];
@@ -44,51 +46,60 @@ export default async function LessonPage({
   const next = module.lessons[index + 1] ?? null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
+      <ReadingProgress />
+
       <div className="flex items-center justify-between text-sm">
         <Link
           href={`/learn/${module.id}`}
-          className="text-slate-400 transition hover:text-sky-400"
+          className="inline-flex items-center gap-1.5 text-slate-500 transition hover:text-sky-400"
         >
           ← {module.icon} {module.title}
         </Link>
-        <span className="text-slate-500">
-          Lesson {index + 1} of {module.lessons.length}
+        <span className="text-xs tabular-nums text-slate-600">
+          Lesson {index + 1} / {module.lessons.length}
         </span>
       </div>
 
-      <header>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">
-          {lesson.title}
-        </h1>
-        <p className="mt-1 text-slate-400">{lesson.description}</p>
-        <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
-          <span>⏱ {lesson.duration} min read</span>
-          {lesson.examTopics.map((t) => (
-            <span
-              key={t}
-              className="rounded-full border border-slate-700 px-2.5 py-0.5"
-            >
-              {t}
+      <Reveal y={14}>
+        <header>
+          <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            {lesson.title}
+          </h1>
+          <p className="mt-2 text-lg text-slate-400">{lesson.description}</p>
+          <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-500">
+            <span className="rounded-md bg-white/[0.04] px-2.5 py-1">
+              ⏱ {lesson.duration} min read
             </span>
-          ))}
-        </div>
-      </header>
+            {lesson.examTopics.map((t) => (
+              <span
+                key={t}
+                className="rounded-full border border-sky-400/20 bg-sky-400/[0.06] px-2.5 py-1 text-sky-300/80"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </header>
+      </Reveal>
 
       {lesson.objectives.length > 0 && (
-        <aside className="rounded-xl border border-sky-900/50 bg-sky-950/30 p-5">
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-sky-400">
-            🎯 Learning objectives
-          </h2>
-          <ul className="space-y-1 text-sm text-slate-300">
-            {lesson.objectives.map((o, i) => (
-              <li key={i}>
-                <span className="mr-2 text-sky-500">▸</span>
-                {o}
-              </li>
-            ))}
-          </ul>
-        </aside>
+        <Reveal y={14} delay={0.06}>
+          <aside className="card relative overflow-hidden p-6">
+            <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
+            <h2 className="relative mb-3 font-display text-xs font-bold uppercase tracking-[0.18em] text-sky-400">
+              🎯 Learning objectives
+            </h2>
+            <ul className="relative space-y-1.5 text-sm text-slate-300">
+              {lesson.objectives.map((o, i) => (
+                <li key={i} className="flex gap-2.5">
+                  <span className="mt-0.5 text-sky-500">▸</span>
+                  {o}
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </Reveal>
       )}
 
       <article className="markdown">

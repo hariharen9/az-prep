@@ -27,48 +27,59 @@ export function LessonClient({
 }) {
   const progress = useProgress();
   const done = Boolean(progress.completed[lessonId]);
+  const [celebrate, setCelebrate] = useState(false);
+
+  function toggle() {
+    if (done) {
+      markIncomplete(lessonId);
+      return;
+    }
+    markComplete(lessonId);
+    setCelebrate(true);
+    setTimeout(() => setCelebrate(false), 1600);
+  }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {quiz && <QuizView quiz={quiz} lessonId={lessonId} />}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-6">
-        <button
-          onClick={() =>
-            done ? markIncomplete(lessonId) : markComplete(lessonId)
-          }
-          className={`rounded-lg px-5 py-2.5 font-medium transition ${
-            done
-              ? "border border-emerald-700 bg-emerald-950/50 text-emerald-400 hover:bg-emerald-900/50"
-              : "bg-sky-600 text-white hover:bg-sky-500"
-          }`}
-        >
-          {done ? "✓ Completed — undo" : "Mark lesson as complete"}
-        </button>
-        <div className="flex gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/5 pt-8">
+        <div className="relative">
+          <button
+            onClick={toggle}
+            className={`btn px-6 py-3 ${
+              done
+                ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-400 hover:bg-emerald-400/15"
+                : "btn-primary"
+            }`}
+          >
+            {done ? "✓ Completed — undo" : "Mark lesson as complete"}
+          </button>
+          {celebrate && (
+            <span className="pointer-events-none absolute -right-2 -top-3 animate-[float_1.6s_ease-in-out] text-lg">
+              🎉
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap gap-3">
           {prevHref && (
-            <a
-              href={prevHref}
-              className="max-w-[45vw] rounded-lg border border-slate-700 px-4 py-2.5 text-sm text-slate-300 transition hover:border-sky-600 hover:text-white"
-            >
-              ← {prevTitle && <span className="hidden sm:inline">{prevTitle}</span>}
+            <a href={prevHref} className="btn btn-ghost px-4 py-2.5 text-sm">
+              ← <span className="hidden max-w-[220px] truncate sm:inline">{prevTitle}</span>
               <span className="sm:hidden">Previous</span>
             </a>
           )}
           {nextHref ? (
             <a
               href={nextHref}
-              className="max-w-[45vw] truncate rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-sky-500"
+              className="btn btn-primary max-w-[45vw] px-4 py-2.5 text-sm"
             >
-              {nextTitle && <span className="hidden sm:inline">{nextTitle}</span>}
+              <span className="hidden max-w-[220px] truncate sm:inline">{nextTitle}</span>
               <span className="sm:hidden">Next lesson</span>
-              <span className="hidden sm:inline"> →</span>
+              <span className="hidden sm:inline">→</span>
             </a>
           ) : (
-            <a
-              href="/exam"
-              className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-500"
-            >
+            <a href="/exam" className="btn btn-primary px-5 py-2.5 text-sm">
               🎓 Try the exam simulator →
             </a>
           )}

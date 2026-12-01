@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { useProgress } from "@/lib/progress";
 
 export interface LessonListItem {
@@ -28,44 +29,52 @@ export function LessonList({
         const done = Boolean(progress.completed[id]);
         const quiz = progress.quizScores[id];
         return (
-          <li key={lesson.slug}>
+          <motion.li
+            key={lesson.slug}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: Math.min(i * 0.04, 0.4), ease: [0.22, 1, 0.36, 1] }}
+          >
             <Link
               href={`/learn/${moduleId}/${lesson.slug}`}
-              className="group flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/40 p-4 transition hover:border-sky-700/60 hover:bg-slate-900/70"
+              className="card group flex items-start gap-4 p-5"
             >
               <span
-                className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${
+                className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl border font-display text-sm font-bold transition-all duration-300 ${
                   done
-                    ? "bg-emerald-500/15 text-emerald-400"
-                    : "bg-slate-800 text-slate-400 group-hover:text-sky-300"
+                    ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
+                    : "border-white/10 bg-white/[0.04] text-slate-500 group-hover:border-sky-400/40 group-hover:bg-sky-400/10 group-hover:text-sky-300"
                 }`}
               >
                 {done ? "✓" : lesson.order || i + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="font-medium text-white group-hover:text-sky-300">
+                <h3 className="font-display font-medium text-slate-100 transition-colors group-hover:text-sky-300">
                   {lesson.title}
                 </h3>
-                <p className="mt-0.5 line-clamp-1 text-sm text-slate-400">
+                <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">
                   {lesson.description}
                 </p>
-                <div className="mt-1.5 flex flex-wrap gap-2 text-xs text-slate-500">
-                  <span>⏱ {lesson.duration} min</span>
+                <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-slate-600">
+                  <span className="rounded-md bg-white/[0.04] px-2 py-0.5">
+                    ⏱ {lesson.duration} min
+                  </span>
                   {lesson.quizCount > 0 && (
-                    <span>
-                      · ❓ {lesson.quizCount} questions
+                    <span className="rounded-md bg-white/[0.04] px-2 py-0.5">
+                      ❓ {lesson.quizCount} questions
                       {quiz
-                        ? ` · last score ${quiz.score}/${quiz.total}`
+                        ? ` · best ${quiz.score}/${quiz.total}`
                         : ""}
                     </span>
                   )}
                 </div>
               </div>
-              <span className="mt-1 text-slate-600 transition group-hover:translate-x-0.5 group-hover:text-sky-400">
+              <span className="mt-2 text-slate-700 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sky-400">
                 →
               </span>
             </Link>
-          </li>
+          </motion.li>
         );
       })}
     </ol>

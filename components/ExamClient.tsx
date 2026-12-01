@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import type { ExamQuestion } from "@/lib/content";
 import { useProgress, recordExam } from "@/lib/progress";
@@ -128,10 +129,10 @@ function Setup({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white sm:text-3xl">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
           🎓 Exam Simulator
         </h1>
-        <p className="mt-2 max-w-2xl text-slate-400">
+        <p className="mt-3 max-w-2xl leading-relaxed text-slate-400">
           Timed, randomized practice built from every quiz question in the
           course ({questions.length} questions across {byModule.length}{" "}
           modules). The real AZ-104 has 40–60 questions, 100 minutes and a
@@ -142,34 +143,37 @@ function Setup({
       <div className="grid gap-4 sm:grid-cols-2">
         <button
           onClick={() => onStart("quick")}
-          className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 text-left transition hover:border-sky-600 hover:bg-slate-900"
+          className="card group p-7 text-left"
         >
-          <p className="text-lg font-semibold text-white">⚡ Quick drill</p>
-          <p className="mt-1 text-sm text-slate-400">
-            15 random questions · 20 minutes · instant feedback-free, reviewed
-            at the end
+          <p className="font-display text-xl font-semibold text-white transition-colors group-hover:text-sky-300">
+            ⚡ Quick drill
           </p>
-          <p className="mt-3 text-xs text-sky-400">
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
+            15 random questions · 20 minutes · reviewed at the end
+          </p>
+          <p className="mt-4 text-xs font-medium text-sky-400 opacity-80 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
             Good for daily practice between lessons →
           </p>
         </button>
         <button
           onClick={() => onStart("full")}
-          className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 text-left transition hover:border-emerald-600 hover:bg-slate-900"
+          className="card group p-7 text-left"
         >
-          <p className="text-lg font-semibold text-white">🏆 Full simulation</p>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="font-display text-xl font-semibold text-white transition-colors group-hover:text-emerald-300">
+            🏆 Full simulation
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
             40 random questions · 60 minutes · exam pacing, flag questions,
             countdown timer
           </p>
-          <p className="mt-3 text-xs text-emerald-400">
+          <p className="mt-4 text-xs font-medium text-emerald-400 opacity-80 transition-all duration-300 group-hover:translate-x-1 group-hover:opacity-100">
             Take when all modules are complete →
           </p>
         </button>
       </div>
 
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
-        <h2 className="mb-3 text-lg font-semibold text-white">
+      <section className="card p-6">
+        <h2 className="mb-3 font-display text-lg font-semibold text-white">
           Question pool by module
         </h2>
         <div className="flex flex-wrap gap-2 text-sm">
@@ -185,8 +189,8 @@ function Setup({
       </section>
 
       {progress.exams.length > 0 && (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
-          <h2 className="mb-3 text-lg font-semibold text-white">
+        <section className="card p-6">
+          <h2 className="mb-3 font-display text-lg font-semibold text-white">
             Previous attempts
           </h2>
           <ul className="space-y-2 text-sm">
@@ -254,7 +258,7 @@ function Running({
   return (
     <div className="space-y-4">
       {/* status bar */}
-      <div className="sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-[#0d1424]/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-[72px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#070d18]/90 px-4 py-3 backdrop-blur-xl">
         <div className="flex items-center gap-3 text-sm">
           <span
             className={`rounded-lg px-3 py-1 font-mono font-semibold ${
@@ -306,7 +310,7 @@ function Running({
       </div>
 
       {/* question */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+      <div className="card p-6 sm:p-7">
         <p className="font-medium text-slate-100">
           <span className="mr-2 text-sky-500">Q{current + 1}.</span>
           {q.question}
@@ -413,18 +417,28 @@ function Review({
   return (
     <div className="space-y-6">
       <header
-        className={`rounded-2xl border p-8 text-center ${
-          pass
-            ? "border-emerald-800/60 bg-emerald-950/30"
-            : "border-amber-800/60 bg-amber-950/30"
+        className={`card relative overflow-hidden p-10 text-center ${
+          pass ? "border-emerald-400/25" : "border-amber-400/25"
         }`}
       >
-        <p className="text-5xl font-bold">
-          <span className={pass ? "text-emerald-400" : "text-amber-400"}>
-            {percent}%
-          </span>
-        </p>
-        <p className="mt-2 text-lg font-semibold text-white">
+        <div
+          className={`pointer-events-none absolute left-1/2 top-0 h-56 w-[520px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl ${
+            pass ? "bg-emerald-500/15" : "bg-amber-500/15"
+          }`}
+        />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: "spring", stiffness: 220, damping: 18 }}
+          className="relative"
+        >
+          <p className="font-display text-6xl font-bold tabular-nums">
+            <span className={pass ? "text-emerald-400" : "text-amber-400"}>
+              {percent}%
+            </span>
+          </p>
+        </motion.div>
+        <p className="mt-3 font-display text-lg font-semibold text-white">
           {score} / {picked.length} correct · completed in {minutes} min
         </p>
         <p className="mt-1 text-sm text-slate-400">
@@ -432,16 +446,16 @@ function Review({
             ? "Above the 700/1000 pass line — you are on track. Keep drilling for margin."
             : "Below the 700/1000 pass line. Review the explanations below, then retake."}
         </p>
-        <div className="mt-5 flex justify-center gap-3">
+        <div className="mt-7 flex justify-center gap-3">
           <button
             onClick={onRestart}
-            className="rounded-lg bg-sky-600 px-5 py-2.5 font-medium text-white transition hover:bg-sky-500"
+            className="btn btn-primary px-6 py-3"
           >
             ↻ New attempt
           </button>
           <Link
             href="/"
-            className="rounded-lg border border-slate-700 px-5 py-2.5 text-slate-300 transition hover:text-white"
+            className="btn btn-ghost px-6 py-3"
           >
             Back to dashboard
           </Link>
