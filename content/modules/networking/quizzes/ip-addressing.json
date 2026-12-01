@@ -2,6 +2,7 @@
   "lessonSlug": "ip-addressing",
   "questions": [
     {
+      "type": "mcq",
       "question": "Which statement about Standard SKU public IP addresses is true?",
       "options": [
         "They support dynamic allocation",
@@ -13,6 +14,7 @@
       "explanation": "Standard public IPs are always static and secure by default — inbound must be explicitly allowed via an NSG. Basic IPs supported dynamic allocation and were open by default, but are retired for new deployments."
     },
     {
+      "type": "mcq",
       "question": "A VM with a dynamically allocated private IP is rebooted. What happens to the IP?",
       "options": [
         "It changes to a new address on every reboot",
@@ -24,50 +26,7 @@
       "explanation": "Dynamic private IPs persist across reboots and deallocation for the lifetime of the NIC. The IP only changes if the NIC is deleted and recreated, or you change the allocation method."
     },
     {
-      "question": "Where is a public IP address associated on an Azure virtual machine?",
-      "options": [
-        "Directly on the VM resource",
-        "On the VM's operating system network adapter only",
-        "On a NIC IP configuration",
-        "On the subnet"
-      ],
-      "answer": 2,
-      "explanation": "Public IPs attach to an IP configuration of a network interface (or to a load balancer/gateway frontend). A VM itself never holds the public IP resource directly."
-    },
-    {
-      "question": "When can you add a second NIC to an existing Azure VM?",
-      "options": [
-        "Any time, with the VM running",
-        "Only while the VM is deallocated (stopped), and only if the VM size supports that NIC count",
-        "Only during VM creation",
-        "Only if the VM has a public IP"
-      ],
-      "answer": 1,
-      "explanation": "NICs are added or removed while the VM is stopped (deallocated), and the maximum number of NICs is determined by the VM size (generally tied to vCPU count)."
-    },
-    {
-      "question": "You must guarantee that a public IP never changes and will be used for a firewall rule at a partner site. What should you configure?",
-      "options": [
-        "A Basic dynamic public IP",
-        "A Standard static public IP",
-        "A dynamic private IP",
-        "A subnet delegation"
-      ],
-      "answer": 1,
-      "explanation": "A Standard static public IP is reserved for as long as the resource exists, keeping the address predictable. Dynamic Basic IPs (now retired) could change on deallocation."
-    },
-    {
-      "question": "What is a benefit of accelerated networking on a NIC?",
-      "options": [
-        "It increases the subnet size",
-        "It provides SR-IOV pass-through for lower latency and reduced CPU usage",
-        "It adds a second public IP",
-        "It enables BGP on the VM"
-      ],
-      "answer": 1,
-      "explanation": "Accelerated networking uses single-root I/O virtualization (SR-IOV) to bypass the virtual switch, lowering latency and CPU overhead. It is enabled per NIC, typically at creation or on a stopped VM."
-    },
-    {
+      "type": "mcq",
       "question": "You need to reserve a contiguous block of 16 public IP addresses for predictable outbound access from a load balancer. What should you create?",
       "options": [
         "16 individual public IPs",
@@ -77,6 +36,64 @@
       ],
       "answer": 1,
       "explanation": "A public IP prefix reserves a contiguous block (/28 to /26 range) from which you carve out Standard public IPs — ideal for partner allow-listing of outbound addresses."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which statements about Azure network interfaces (NICs) are true?",
+      "options": [
+        "A NIC can be added to or removed from an existing VM only while the VM is deallocated",
+        "A public IP address is associated with a NIC IP configuration, never with the VM resource directly",
+        "The maximum number of NICs per VM is determined by the VM size",
+        "Every VM must have at least one public IP address",
+        "Accelerated networking can be enabled on a running VM without stopping it"
+      ],
+      "answers": [0, 1, 2],
+      "explanation": "NICs are attached/detached on a stopped (deallocated) VM, sized by the VM's NIC limit. Public IPs live on NIC IP configurations, and public IPs are optional. Accelerated networking (SR-IOV) is a per-NIC feature enabled at creation or on a deallocated VM — never on a running one."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to add a second NIC to an EXISTING Azure virtual machine.",
+      "steps": [
+        "Deallocate (stop) the virtual machine",
+        "Confirm the VM size supports the desired number of NICs",
+        "Create (or select) the NIC and attach it to the VM",
+        "Start the virtual machine again"
+      ],
+      "explanation": "NIC attachment is a deallocated-only operation. Check the size's NIC limit first, attach while stopped, then restart. Enabling accelerated networking on an existing NIC similarly requires the VM to be deallocated."
+    },
+    {
+      "type": "match",
+      "question": "Match each IP addressing feature to its correct behavior.",
+      "pairs": [
+        { "left": "Standard public IP", "right": "Static allocation, secure by default, requires NSG allow rules for inbound" },
+        { "left": "Basic public IP", "right": "Dynamic allocation, open by default — retired for new deployments" },
+        { "left": "Public IP prefix", "right": "Reserves a contiguous /28 to /26 block for allow-listing and outbound SNAT" },
+        { "left": "Accelerated networking", "right": "SR-IOV pass-through on the NIC for lower latency and less CPU usage" },
+        { "left": "Dynamic private IP", "right": "Stays with the NIC across reboots and deallocation, but can change if the NIC is deleted" }
+      ],
+      "explanation": "Exam questions often hinge on SKU behavior: Standard = static + secure by default; Basic = dynamic + open by default (retired). Prefixes guarantee contiguity; dynamic private IPs follow the NIC."
+    },
+    {
+      "type": "yesno",
+      "question": "A partner company will add your outbound addresses to its firewall allow-list, so your egress IP must never change. Evaluate each option — does it meet the goal?",
+      "statements": [
+        {
+          "statement": "Assigning a Standard static public IP to the load balancer frontend meets the goal.",
+          "answer": "Yes",
+          "explanation": "A Standard static public IP is reserved for the lifetime of the resource and stays predictable — exactly what allow-listing needs."
+        },
+        {
+          "statement": "Using a Basic dynamic public IP meets the goal.",
+          "answer": "No",
+          "explanation": "Dynamic Basic IPs could change on deallocation, breaking the partner's allow-list (and Basic SKUs are retired for new deployments anyway)."
+        },
+        {
+          "statement": "Creating a public IP prefix and assigning Standard public IPs from it meets the goal.",
+          "answer": "Yes",
+          "explanation": "A prefix (e.g. /28 for 16 addresses) guarantees the block stays reserved and contiguous — the partner can even allow-list the whole CIDR range."
+        }
+      ],
+      "explanation": "Overall note: for predictable egress, think static IPs and public IP prefixes; for a whole block, the prefix is the cleaner answer."
     }
   ]
 }

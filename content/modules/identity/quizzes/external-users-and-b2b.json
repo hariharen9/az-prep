@@ -2,6 +2,7 @@
   "lessonSlug": "external-users-and-b2b",
   "questions": [
     {
+      "type": "mcq",
       "question": "How does a B2B collaboration guest user authenticate to your tenant's resources?",
       "options": [
         "With a password created by your administrator",
@@ -13,6 +14,7 @@
       "explanation": "B2B guests keep their existing identity — your tenant just holds a Guest object pointing at their external identity. You never manage their credentials (A), no shared accounts (C), and Entra Connect sync is for internal hybrid users (D)."
     },
     {
+      "type": "mcq",
       "question": "A guest was invited last week but reports they cannot access any resources. Their user object shows invitation state 'Pending acceptance'. What should you do?",
       "options": [
         "Delete and recreate the guest account",
@@ -24,28 +26,7 @@
       "explanation": "A pending (unredeemed) invitation means the guest never completed redemption — resending the invitation is the fix. Recreating (A) is unnecessary churn, roles (C) don't affect redemption, and changing user type (D) is irrelevant to an account that hasn't been accepted."
     },
     {
-      "question": "Which is the DEFAULT guest user access level in Microsoft Entra ID?",
-      "options": [
-        "Guests have the same access as members",
-        "Guests have limited access to properties and memberships of directory objects",
-        "Guests are restricted to viewing only their own directory objects",
-        "Guests cannot access the directory at all"
-      ],
-      "answer": 1,
-      "explanation": "Limited access is the default: guests see properties and memberships but cannot fully browse the directory. 'Same as members' (A) is the most permissive optional level, 'restricted' (C) is the most restrictive optional level, and D is not a real option."
-    },
-    {
-      "question": "A vendor's staff use Google identities. Which feature lets them sign in to your tenant after invitation?",
-      "options": [
-        "Password hash synchronization with Google",
-        "Google federation configured as an identity provider under External identities",
-        "Adding them as member users",
-        "Email one-time passcode is the only option for Google accounts"
-      ],
-      "answer": 1,
-      "explanation": "External identities supports Google federation as an identity provider. PHS (A) is an on-premises AD sync technology, not a Google bridge; converting to members (C) doesn't give them credentials; and while email OTP (D) can serve guests without any identity, Google federation is the direct answer."
-    },
-    {
+      "type": "mcq",
       "question": "The security team wants inactive guest users automatically removed from the Vendors group every quarter unless reviewers confirm otherwise. What should you configure?",
       "options": [
         "A bulk delete of all guests each quarter",
@@ -57,37 +38,74 @@
       "explanation": "Access reviews with recurrence, 'Guest users only' scope, and auto-apply of results do exactly this (Entra ID P2 required). Bulk delete (A) isn't automatic or conditional; Conditional Access (C) blocks sign-ins, not group membership; dynamic membership (D) rules can't judge 'activity'."
     },
     {
-      "question": "Which license is required for users to create and respond to access reviews of guest users?",
+      "type": "multi",
+      "question": "Select all that apply. Which three identity providers can a B2B guest use to authenticate after being invited?",
       "options": [
-        "Microsoft Entra ID Free",
-        "Microsoft Entra ID P1",
-        "Microsoft Entra ID P2",
-        "No license — access reviews are free"
+        "Their home Microsoft Entra tenant",
+        "Email one-time passcode (OTP)",
+        "Google federation",
+        "A password created for them by your administrators",
+        "Password hash synchronization from your on-premises AD"
       ],
-      "answer": 2,
-      "explanation": "Access reviews are an Identity Governance feature requiring Entra ID P2 (for creators/reviewers of guest reviews). P1 covers dynamic groups and Conditional Access but not access reviews."
+      "answers": [0, 1, 2],
+      "explanation": "Guests redeem with their OWN identity: home Entra tenant, Microsoft account, email OTP (default for identity-less guests), Google/Facebook federation, or SAML/WS-Fed IdPs. You never create or manage passwords for guests (D), and PHS is an internal hybrid sync technology, not a B2B mechanism (E)."
     },
     {
-      "question": "Which Azure CLI/REST call sends a B2B invitation?",
-      "options": [
-        "az ad user create with --user-type Guest",
-        "POST to https://graph.microsoft.com/v1.0/invitations via az rest",
-        "az ad group member add with the guest's email",
-        "az account create-invitation"
+      "type": "order",
+      "question": "Order the steps of the B2B guest invitation and redemption process from first to last.",
+      "steps": [
+        "An administrator (or a user with invite rights) sends the invitation to the guest's email address",
+        "The guest clicks the redemption link in the invitation email",
+        "The guest authenticates with their own identity provider (home tenant, Microsoft account, Google, or email OTP)",
+        "The guest accepts the consent and privacy terms",
+        "A Guest user object is created in your directory and the guest can access the shared resources"
       ],
-      "answer": 1,
-      "explanation": "B2B invitations go through the Microsoft Graph invitations endpoint (POST /invitations), callable via `az rest` or `New-MgInvitation` in PowerShell. Creating a user directly (A) doesn't send an invitation, adding to a group (C) presumes an existing guest object, and `az account create-invitation` (D) doesn't exist."
+      "explanation": "The flow: invite → redeem link → authenticate with their own IdP → accept consent terms → Guest object created with access granted. Your tenant never holds the guest's credentials."
     },
     {
-      "question": "You need to onboard 50 partner guests at once. Which feature is designed for this?",
-      "options": [
-        "Bulk invite with the downloadable CSV template under Users > Bulk operations",
-        "Access review with quarterly recurrence",
-        "External collaboration settings allow-list",
-        "Per-user MFA in bulk"
+      "type": "match",
+      "question": "Match each guest-related concept to its correct description.",
+      "pairs": [
+        {
+          "left": "Guest access: same as members",
+          "right": "Guests can browse the full directory like any member user"
+        },
+        {
+          "left": "Guest access: limited (default)",
+          "right": "Guests can view properties and memberships of other objects but not browse the full directory"
+        },
+        {
+          "left": "Guest access: restricted",
+          "right": "Guests can see only their own profile and no other directory objects"
+        },
+        {
+          "left": "Access review (Guest users only, auto-apply)",
+          "right": "Recurring certification that automatically removes guests who no longer need access"
+        }
       ],
-      "answer": 0,
-      "explanation": "Bulk invite uses a CSV template (invited user email, display name, redirect URL) to send many invitations at once. Access reviews (B) remove stale access rather than onboarding, the allow-list (C) restricts which domains may be invited, and bulk MFA (D) is unrelated to invitations."
+      "explanation": "The three access levels are set in External collaboration settings (limited is the default), while access reviews are the Identity Governance (P2) mechanism for recurring automatic guest cleanup."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nFabrikam's Vendors group contains guests from three partner companies. The goal is that every quarter, guests who still need access are kept and everyone else is removed from the group automatically, without an administrator manually reviewing each account.",
+      "statements": [
+        {
+          "statement": "Create an access review on the Vendors group scoped to 'Guest users only', recurring quarterly, with auto-apply results set to remove access (reviewers: group owners).",
+          "answer": "Yes",
+          "explanation": "This is the designed pattern: recurring guest-only reviews with auto-apply remove unconfirmed guests automatically (Entra ID P2 required for creators/reviewers)."
+        },
+        {
+          "statement": "Convert the Vendors group to dynamic membership with a rule on user.userType -eq \"Guest\".",
+          "answer": "No",
+          "explanation": "A dynamic rule can match attributes like userType, but it cannot judge activity or 'still needs access'. It would also keep every guest in the group, the opposite of the cleanup goal."
+        },
+        {
+          "statement": "Run a bulk delete of all guest users each quarter, then bulk-invite the partners again.",
+          "answer": "No",
+          "explanation": "Bulk delete is manual, not conditional — it removes guests who still need access and forces every partner through re-invitation and redemption. It doesn't meet the 'keep those who need access, automatically' goal."
+        }
+      ],
+      "explanation": "Exam pattern: 'periodically verify guests still need access and remove the rest automatically' = access review, guest users only, auto-apply."
     }
   ]
 }

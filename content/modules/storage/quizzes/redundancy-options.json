@@ -2,39 +2,7 @@
   "lessonSlug": "redundancy-options",
   "questions": [
     {
-      "question": "Which redundancy option stores three copies of your data across three availability zones in the primary region, with no copy in a second region?",
-      "options": [
-        "LRS",
-        "ZRS",
-        "GRS",
-        "GZRS"
-      ],
-      "answer": 1,
-      "explanation": "ZRS replicates synchronously across three availability zones in the primary region and does not replicate to a secondary region."
-    },
-    {
-      "question": "You must be able to read data from the secondary region for reporting while the primary region is healthy. Which SKU should you choose?",
-      "options": [
-        "GRS",
-        "GZRS",
-        "RA-GRS",
-        "ZRS"
-      ],
-      "answer": 2,
-      "explanation": "Read-access geo-redundant storage (RA-GRS) exposes the -secondary endpoint for read access to the paired region at all times. GRS/GZRS secondaries are not readable until failover."
-    },
-    {
-      "question": "What is the secondary endpoint URL for blob storage on an account named 'stgdata' with RA-GRS?",
-      "options": [
-        "https://stgdata.blob-secondary.core.windows.net",
-        "https://stgdata-secondary.blob.core.windows.net",
-        "https://secondary.stgdata.blob.core.windows.net",
-        "https://stgdata2.blob.core.windows.net"
-      ],
-      "answer": 1,
-      "explanation": "The read-access secondary endpoint inserts '-secondary' before the service suffix: https://<account>-secondary.blob.core.windows.net."
-    },
-    {
+      "type": "mcq",
       "question": "What happens to the storage account's replication configuration after a customer-initiated account failover completes?",
       "options": [
         "It remains RA-GRS with roles swapped",
@@ -46,17 +14,7 @@
       "explanation": "After failover, the promoted secondary region is the new primary and the account is LRS. You must reconfigure geo-redundancy to re-replicate."
     },
     {
-      "question": "An application writes data to a GRS account at time T. The primary region fails at time T+5 minutes. What is the risk?",
-      "options": [
-        "All data written since time T is guaranteed to be in the secondary",
-        "Writes made after the last asynchronous replication may be lost at failover",
-        "Failover cannot happen until replication catches up",
-        "The secondary automatically promotes without any data risk because replication is synchronous"
-      ],
-      "answer": 1,
-      "explanation": "Geo-replication is asynchronous (typically <15 min lag, no SLA), so recent writes that were not yet replicated can be lost during failover."
-    },
-    {
+      "type": "mcq",
       "question": "You need to convert an existing ZRS storage account to GRS. How do you proceed?",
       "options": [
         "Convert directly from ZRS to GRS in one step",
@@ -68,17 +26,19 @@
       "explanation": "Direct ZRS-to-GRS/GZRS conversion is not supported. You must pass through LRS as an intermediate configuration."
     },
     {
-      "question": "Which redundancy option provides zone resilience in the primary region AND a read-accessible secondary region?",
+      "type": "mcq",
+      "question": "An application writes data to a GRS account at time T. The primary region fails at time T+5 minutes. What is the risk?",
       "options": [
-        "RA-GRS",
-        "GZRS",
-        "RA-GZRS",
-        "ZRS"
+        "All data written since time T is guaranteed to be in the secondary",
+        "Writes made after the last asynchronous replication may be lost at failover",
+        "Failover cannot happen until replication catches up",
+        "The secondary automatically promotes without any data risk because replication is synchronous"
       ],
-      "answer": 2,
-      "explanation": "RA-GZRS combines zone-redundant storage in the primary region with geo-replication to a paired region that is readable (-secondary endpoint)."
+      "answer": 1,
+      "explanation": "Geo-replication is asynchronous (typically <15 min lag, no SLA), so recent writes that were not yet replicated can be lost during failover."
     },
     {
+      "type": "mcq",
       "question": "How is the secondary region for geo-redundant storage chosen?",
       "options": [
         "You select any region when creating the account",
@@ -88,6 +48,79 @@
       ],
       "answer": 1,
       "explanation": "The secondary region is fixed by Microsoft's region pairing — you cannot choose an arbitrary secondary region."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which statements about geo-redundant storage (GRS/GZRS) are correct?",
+      "options": [
+        "Replication to the secondary region is asynchronous",
+        "The secondary region is fixed by Azure region pairing and cannot be chosen freely",
+        "After a customer-initiated failover, the account is LRS in the new primary region until you reconfigure geo-redundancy",
+        "GRS secondary data is readable at all times through the -secondary endpoint",
+        "Failover to the secondary completes with zero data loss"
+      ],
+      "answers": [0, 1, 2],
+      "explanation": "Geo-replication is asynchronous (possible data loss on failover), the secondary follows Azure region pairing, and a post-failover account is LRS until geo-redundancy is re-enabled. Only RA-GRS/RA-GZRS expose a readable secondary."
+    },
+    {
+      "type": "order",
+      "question": "Order the configuration changes needed to take an existing ZRS account to a read-accessible geo-redundant configuration, from first to last.",
+      "steps": [
+        "Convert the account from ZRS to LRS",
+        "Convert the account from LRS to GRS",
+        "Enable read access to the secondary region (upgrade to RA-GRS)",
+        "Verify the -secondary endpoint returns data from the paired region"
+      ],
+      "explanation": "ZRS cannot convert directly to GRS: the path is ZRS → LRS → GRS → RA-GRS, then confirm the -secondary endpoint serves reads."
+    },
+    {
+      "type": "match",
+      "question": "Match each redundancy SKU to its durability model.",
+      "pairs": [
+        {
+          "left": "LRS",
+          "right": "3 copies in a single datacenter in one region"
+        },
+        {
+          "left": "ZRS",
+          "right": "3 copies across availability zones in one region, no secondary region"
+        },
+        {
+          "left": "GRS",
+          "right": "LRS in the primary region plus asynchronous LRS copies in a paired region"
+        },
+        {
+          "left": "GZRS",
+          "right": "ZRS in the primary region plus asynchronous LRS copies in a paired region"
+        },
+        {
+          "left": "RA-GZRS",
+          "right": "GZRS with the secondary region continuously readable"
+        }
+      ],
+      "explanation": "LRS and ZRS protect within the primary region only (single datacenter vs zones); GRS/GZRS add an asynchronously replicated secondary; RA- variants make that secondary readable at all times."
+    },
+    {
+      "type": "yesno",
+      "question": "An RA-GRS account serves a reporting workload from the secondary region. The primary region suffers an outage and you perform a customer-initiated account failover. The goal: keep the application running immediately and restore full geo-redundancy afterwards. Does each action meet the goal?",
+      "statements": [
+        {
+          "statement": "Point the application at the primary endpoint immediately after failover — the account name and endpoints do not change.",
+          "answer": "Yes",
+          "explanation": "Customer-initiated failover preserves the account name and endpoints; the promoted secondary becomes the new primary and serves traffic."
+        },
+        {
+          "statement": "Expect the account to remain RA-GRS automatically after failover.",
+          "answer": "No",
+          "explanation": "After failover the account is LRS in the new primary region; geo-redundancy must be explicitly reconfigured."
+        },
+        {
+          "statement": "Assume writes submitted in the 5 minutes before the outage are guaranteed present in the promoted region.",
+          "answer": "No",
+          "explanation": "Geo-replication is asynchronous; writes not yet replicated to the secondary are lost at failover."
+        }
+      ],
+      "explanation": "Failover keeps endpoints intact, but leaves the account LRS in the new primary and can lose the most recent unreplicated writes."
     }
   ]
 }

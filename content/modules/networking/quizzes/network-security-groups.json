@@ -2,6 +2,7 @@
   "lessonSlug": "network-security-groups",
   "questions": [
     {
+      "type": "mcq",
       "question": "Inbound traffic to a VM is evaluated by an NSG on the subnet and an NSG on the NIC. What must be true for the traffic to be allowed?",
       "options": [
         "Only the subnet NSG must allow it",
@@ -13,6 +14,7 @@
       "explanation": "For inbound traffic, the subnet NSG is evaluated first, then the NIC NSG. Both must allow the traffic. Outbound is evaluated NIC first, then subnet."
     },
     {
+      "type": "mcq",
       "question": "An NSG contains: rule A (priority 100, Deny, port 80), rule B (priority 200, Allow, port 80), and the default DenyAllInBound (65500). A request to port 80 arrives. What happens?",
       "options": [
         "Allowed by rule B",
@@ -21,9 +23,10 @@
         "Blocked because priorities conflict"
       ],
       "answer": 2,
-      "explanation": "Rules are processed lowest priority first and the first match wins. Rule A at priority 100 matches first and denies the traffic — rule B and the default rule are never evaluated."
+      "explanation": "Rules are processed lowest priority number first and the first match wins. Rule A at priority 100 matches first and denies the traffic — rule B and the default rule are never evaluated."
     },
     {
+      "type": "mcq",
       "question": "A newly created VM cannot be reached via RDP from the internet. No custom NSG rules have been added. What is the most likely cause?",
       "options": [
         "The VM does not have a private IP",
@@ -35,59 +38,51 @@
       "explanation": "The default NSG posture denies all inbound and allows all outbound. You must add an allow rule with a priority lower than 65500 permitting RDP (3389) from your chosen source."
     },
     {
-      "question": "Which service tag includes traffic from peered VNets and on-premises networks connected via gateway?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about application security groups (ASGs) are true?",
       "options": [
-        "Internet",
-        "AzureLoadBalancer",
-        "VirtualNetwork",
-        "AzureCloud"
+        "All NICs in an ASG must exist in the same Azure region as the ASG",
+        "NSG rules can reference ASG names as source or destination instead of IP addresses",
+        "An ASG can contain NICs from multiple VNets, as long as they are in the same region",
+        "ASG membership is restricted to NICs within a single subnet",
+        "A single NIC can be a member of multiple ASGs"
       ],
-      "answer": 2,
-      "explanation": "The VirtualNetwork service tag covers the VNet itself, all peered VNets, and on-premises networks reachable through gateways."
+      "answers": [0, 1, 2],
+      "explanation": "ASGs are a regional logical grouping of NICs: same-region NICs from different VNets and subnets can share an ASG, a NIC can join several ASGs, and NSG rules use the group names. Route tables take IP prefixes, not ASGs."
     },
     {
-      "question": "You want NSG rules that reference logical groups of VMs by role instead of IP addresses. What should you use?",
-      "options": [
-        "Service tags",
-        "Application security groups",
-        "Delegated subnets",
-        "Private endpoints"
+      "type": "match",
+      "question": "Match each NSG rule property to its role.",
+      "pairs": [
+        { "left": "Priority", "right": "Processing order — the lowest number is evaluated first and the first match wins (100–4096 for custom rules)" },
+        { "left": "Direction", "right": "Inbound or outbound relative to the network interface or subnet" },
+        { "left": "Source / Destination", "right": "An IP address, CIDR range, service tag, or application security group" },
+        { "left": "Action", "right": "Allow or Deny the matching traffic" },
+        { "left": "Port ranges", "right": "Destination ports such as 3389, 443, or ranges like 8000-8080" }
       ],
-      "answer": 1,
-      "explanation": "Application security groups (ASGs) group NICs logically. NSG rules reference the group names, so rules survive IP changes and new VMs just join the group."
+      "explanation": "Every NSG rule combines priority, direction, source/destination (IP, CIDR, service tag or ASG), protocol, ports and action. Mis-set priority numbers are a classic troubleshooting trap."
     },
     {
-      "question": "Which restriction applies to NICs assigned to an application security group?",
-      "options": [
-        "They must all be in the same VNet region",
-        "They must all have static public IPs",
-        "They must be in different subscriptions",
-        "They must use accelerated networking"
+      "type": "yesno",
+      "question": "A subnet NSG and a NIC NSG are both applied to a VM's interface. Evaluate each statement about rule evaluation.",
+      "statements": [
+        {
+          "statement": "Inbound traffic allowed by the subnet NSG but denied by the NIC NSG is blocked.",
+          "answer": "Yes",
+          "explanation": "For inbound flows, both NSGs must allow: subnet NSG first, then NIC NSG. One deny ends the evaluation."
+        },
+        {
+          "statement": "Outbound traffic is evaluated by the NIC NSG first, then the subnet NSG.",
+          "answer": "Yes",
+          "explanation": "The order flips for outbound: NIC NSG first, then subnet NSG — and again both must allow."
+        },
+        {
+          "statement": "The default rules (such as AllowVnetInBound and DenyAllInBound) can be deleted from the NSG.",
+          "answer": "No",
+          "explanation": "Default rules cannot be removed. You override them by creating custom rules with a priority number lower than 65500."
+        }
       ],
-      "answer": 0,
-      "explanation": "All NICs in an ASG must be in the same Azure region as the ASG, and NSGs using ASG-based rules must also be in that region."
-    },
-    {
-      "question": "You added an allow rule but traffic is still blocked. Which Network Watcher feature shows the merged NSG rules actually applied to the NIC?",
-      "options": [
-        "Next hop",
-        "Packet capture",
-        "Effective security rules",
-        "Connection monitor"
-      ],
-      "answer": 2,
-      "explanation": "Effective security rules shows the merged result of the NIC NSG, subnet NSG and default rules — the authoritative view of what Azure enforces. Priority conflicts and wrong-level rules are visible there."
-    },
-    {
-      "question": "What do NSG flow logs provide?",
-      "options": [
-        "Full packet payloads for forensic analysis",
-        "Metadata records of allowed and denied flows through an NSG, analyzable with traffic analytics",
-        "Automatic NSG rule recommendations that are applied immediately",
-        "DNS query logs for the VNet"
-      ],
-      "answer": 1,
-      "explanation": "Flow logs capture flow metadata (5-tuple, decision, byte counts) to a storage account, optionally enriched by traffic analytics in Log Analytics. Full payloads come from packet capture instead."
+      "explanation": "Overall note: remember the two-level evaluation (subnet then NIC inbound; NIC then subnet outbound) and that default rules are permanent — override, never delete."
     }
   ]
 }

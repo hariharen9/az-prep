@@ -35,7 +35,7 @@ export default async function ModulePage({
     <div className="space-y-8">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-sky-400"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition hover:text-emerald-400"
       >
         <span className="transition-transform duration-300 hover:-translate-x-0.5">←</span> All
         modules
@@ -43,15 +43,15 @@ export default async function ModulePage({
 
       <Reveal>
         <header className="card relative overflow-hidden p-8 sm:p-10">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-teal-500/10 blur-3xl" />
           <div className="relative">
             <div className="flex items-center gap-5">
               <span className="animate-[float_7s_ease-in-out_infinite] grid h-16 w-16 place-items-center rounded-2xl border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] text-4xl shadow-inner">
                 {module.icon}
               </span>
               <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-sky-400/80">
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-emerald-400/80">
                   Module · {module.examWeight}
                 </p>
                 <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">

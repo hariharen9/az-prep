@@ -2,6 +2,7 @@
   "lessonSlug": "azure-resource-manager-and-bicep",
   "questions": [
     {
+      "type": "mcq",
       "question": "What does it mean for an ARM deployment to be idempotent?",
       "options": [
         "It runs faster each time it is repeated",
@@ -13,28 +14,7 @@
       "explanation": "Idempotent means safe to repeat: the template describes the desired state, so a second run converges to it and typically changes nothing. Deleting pre-existing resources is Complete mode, not idempotency."
     },
     {
-      "question": "What is the relationship between Bicep and ARM templates?",
-      "options": [
-        "Bicep is a separate engine that bypasses ARM",
-        "Bicep is a cleaner language that compiles to ARM JSON and uses the same deployment engine",
-        "ARM JSON compiles to Bicep",
-        "Bicep only works in Azure Government regions"
-      ],
-      "answer": 1,
-      "explanation": "Bicep compiles down to an ARM template; the ARM engine still does the deployment. Bicep is authoring sugar, not a new platform."
-    },
-    {
-      "question": "Which deployment mode deletes resources in a resource group that are not present in the template?",
-      "options": [
-        "Incremental mode (the default)",
-        "Complete mode",
-        "what-if mode",
-        "Read-only mode"
-      ],
-      "answer": 1,
-      "explanation": "Complete mode makes the resource group match the template exactly, deleting unmentioned resources. Incremental (the default) leaves them alone, and what-if changes nothing at all."
-    },
-    {
+      "type": "mcq",
       "question": "You are about to deploy an updated template to a shared production resource group. Which ARM feature should you run first to see creates, modifies, and deletes without changing anything?",
       "options": [
         "A deployment stack with denyWriteAndDelete",
@@ -46,48 +26,50 @@
       "explanation": "what-if previews exactly what the deployment would create, modify, delete, or ignore, with zero changes. Deployment stacks are for locking and lifecycle; Complete mode actually deploys; Export template reads the current state but can't preview your new template's impact."
     },
     {
-      "question": "Which section of a template contains the list of resources ARM should manage?",
+      "type": "multi",
+      "question": "Select all that apply. Which values can be declared in a Bicep or ARM template so every deployment stays consistent?",
       "options": [
-        "parameters",
-        "variables",
-        "resources",
-        "outputs"
+        "Parameters, accepted as inputs at deploy time",
+        "Tags applied to the resources on each deployment",
+        "Outputs returning values such as a connection string to the caller",
+        "The hypervisor version of the physical host",
+        "The physical rack location of the server"
       ],
-      "answer": 2,
-      "explanation": "The resources array/section is the core desired-state list. parameters are inputs, variables are internal values, outputs return results to the caller."
+      "answers": [0, 1, 2],
+      "explanation": "Templates declare parameters (inputs), variables, resources, tags, and outputs — all applied by ARM. Hypervisor and rack placement are infrastructure details Microsoft manages and never part of a template."
     },
     {
-      "question": "What is a deployment stack in Azure?",
-      "options": [
-        "A template that must be written only in JSON",
-        "A managed unit of ARM-deployed resources that can be locked and deleted together",
-        "A special resource group reserved for Microsoft",
-        "A load balancer for template deployments"
+      "type": "order",
+      "question": "Order the steps of a safe template deployment to a shared production resource group, from first to last.",
+      "steps": [
+        "Run what-if to preview the creates, modifies, and deletes the deployment would perform",
+        "Confirm the deployment mode is Incremental so resources not in the template are left untouched",
+        "Deploy with az deployment group create (or New-AzResourceGroupDeployment)",
+        "Inspect the resulting deployment object's logs and outputs in the portal"
       ],
-      "answer": 1,
-      "explanation": "Deployment stacks group template-deployed resources into one managed unit supporting deny settings and one-command deletion of everything. They work with Bicep or JSON, and they are unrelated to networking."
+      "explanation": "The safe pattern: preview with what-if, verify the mode (Complete would delete unmentioned resources), deploy, then review the deployment object — each run is inspectable, including failures."
     },
     {
-      "question": "Exam-style scenario: a dev/test environment is deployed with Bicep and must be destroyed every Friday and rebuilt Monday, and engineers must not manually edit its resources. Which combination fits best?",
-      "options": [
-        "A what-if run plus Incremental mode deployments",
-        "A deployment stack with denyWriteAndDelete settings, deleted and recreated by pipeline",
-        "Manual portal deployments with enforced tagging policy",
-        "An imperative bash script run weekly"
+      "type": "yesno",
+      "question": "A resource group contains a storage account and a VM that were created manually and are not in your template. Your goal is to make the resource group exactly match the template, removing anything the template does not declare. Does each proposed action meet the goal?",
+      "statements": [
+        {
+          "statement": "Deploy the template with Complete mode, which deletes resources in the group that the template does not mention.",
+          "answer": "Yes",
+          "explanation": "Complete mode makes the resource group match the template exactly — including deleting unmanaged resources. This is precisely the behavior, and the danger, of Complete mode."
+        },
+        {
+          "statement": "Deploy the template with Incremental mode, the default.",
+          "answer": "No",
+          "explanation": "Incremental mode leaves resources not in the template untouched, so the manually created VM and storage account would remain."
+        },
+        {
+          "statement": "Run what-if with Complete mode first to preview exactly which resources would be deleted.",
+          "answer": "Yes",
+          "explanation": "what-if changes nothing but reports the delete actions a Complete deployment would take — the recommended preview before committing to a destructive Complete deployment."
+        }
       ],
-      "answer": 1,
-      "explanation": "Deployment stacks give one-command teardown of the whole environment and deny settings block manual edits. what-if changes nothing; manual deployments don't prevent edits; imperative scripts lack declarative safety and locking."
-    },
-    {
-      "question": "Which CLI command deploys a Bicep template to a resource group?",
-      "options": [
-        "az group create --template-file main.bicep",
-        "az deployment group create --resource-group rg1 --template-file main.bicep",
-        "az resource deploy --file main.bicep",
-        "az stack build --template main.bicep"
-      ],
-      "answer": 1,
-      "explanation": "az deployment group create deploys a template at resource group scope. az group create only makes the (empty) group, and the other commands don't exist."
+      "explanation": "Incremental adds and updates; Complete converges the group to the template, deleting extras. Always what-if first — especially before Complete mode on shared groups."
     }
   ]
 }

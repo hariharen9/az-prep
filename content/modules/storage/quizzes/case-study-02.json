@@ -1,0 +1,133 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Proseware Ltd — global file services consolidation",
+    "scenario": "Proseware Ltd is an engineering consultancy with 12 branch offices. Each office runs an aging Windows file server that is backed up locally only; two servers failed last year and project data was lost. The company will consolidate everything into Azure Files with Azure File Sync: hot project files stay on local servers, cold files live only in Azure. Users must keep signing in with their existing hybrid accounts (synced from on-premises Active Directory to Microsoft Entra ID), and current NTFS permissions must be preserved. Separately, the London office must move 60 TB of project archives from an old storage account (proseware-old, in UK South) to a new account (proseware-eu, in West Europe) with minimal user impact.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "12 Windows Server 2019 file servers, one per branch, each with 2–8 TB of project data. All user accounts are hybrid identities synced from on-premises AD DS to Microsoft Entra ID. NTFS permissions are actively managed by each office. The London office also hosts proseware-old (a GPv2 storage account in UK South) holding 60 TB of archived block blobs."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "• Reduce local disk usage at branch offices by at least 70% without changing how users open files.\n• Preserve existing NTFS permissions and let IT keep managing them.\n• Authenticate users to Azure file shares with their existing hybrid identities — no new passwords or per-share keys.\n• Recurring nightly backups of file data must exist offsite."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "• Cloud tiering must be enabled on every branch server endpoint.\n• The sync topology must be centrally manageable from Azure.\n• The London archive migration must not re-transfer unchanged data and must leave proseware-old intact as a fallback.\n• Network throttling is required during business hours so migration traffic does not saturate the office uplink."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "Which identity source should Proseware configure on the Azure file shares so users authenticate with their existing hybrid accounts and NTFS permissions are preserved?",
+      "options": [
+        "Microsoft Entra Kerberos, which syncs NTFS ACLs to Entra ID",
+        "On-premises AD DS domain services, which Azure Files recognizes for Kerberos authentication",
+        "Storage account keys embedded in a group-policy login script",
+        "NFS source-IP authorization mapped to user SIDs"
+      ],
+      "answer": 1,
+      "explanation": "With AD DS (or Entra Domain Services) identity on the share, domain identities authenticate via Kerberos and existing NTFS ACLs are honored end to end — the standard pattern for organizations managing ACLs in AD. Entra Kerberos does not manage NTFS ACLs through AD the same way, keys are stored secrets, and NFS is not SMB identity auth."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which configuration decisions meet Proseware's file services requirements?",
+      "options": [
+        "Create one sync group per office with the office's file share as cloud endpoint and its server as server endpoint",
+        "Enable cloud tiering with a volume free-space policy of 30% on each server endpoint",
+        "Assign Storage File Data SMB Share Elevated Contributor to the IT ACL-administration group",
+        "Use NFS 4.1 shares so Linux engineers can also join the sync groups",
+        "Back up the Azure file shares by copying them nightly to each office's local disk"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "A sync group per office gives clean central management; the free-space policy meets the 70% local-disk reduction; Elevated Contributor lets IT manage NTFS ACLs. NFS shares cannot be cloud endpoints in Azure File Sync, and nightly copies to the local disk are not offsite protection — backups must live in Azure (e.g. Azure Backup)."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to onboard one branch office into the Azure File Sync topology, from first to last.",
+      "steps": [
+        "Deploy a Storage Sync Service in the Azure region closest to the branch",
+        "Install the Azure File Sync agent on the branch server and register the server",
+        "Create a sync group and add the Azure file share as the cloud endpoint",
+        "Add the project folder on the branch server as a server endpoint with cloud tiering enabled",
+        "Confirm cold files are tiered to Azure and the local namespace remains fully visible"
+      ],
+      "explanation": "Deployment order is fixed: Storage Sync Service → register the server (agent) → sync group + cloud endpoint → server endpoint (with tiering) → verify tiering behavior."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to migrate the 60 TB London archive from proseware-old (UK South) to proseware-eu (West Europe), from first to last.",
+      "steps": [
+        "Authenticate with azcopy login --identity using a managed identity that has data-plane access to both accounts",
+        "Run azcopy copy from proseware-old to proseware-eu with --cap-mbps to throttle business-hours traffic",
+        "Run azcopy sync each night so only new or changed blobs are transferred",
+        "Validate counts and checksums with azcopy list against the destination",
+        "Repoint applications to proseware-eu while keeping proseware-old untouched as fallback"
+      ],
+      "explanation": "Managed identity avoids stored secrets; copy performs the bulk transfer throttled during the day; sync picks up the delta without re-transferring unchanged data; verification precedes the cutover, and the source account remains intact as fallback."
+    },
+    {
+      "type": "match",
+      "question": "Match each Azure File Sync component to its role in the Proseware design.",
+      "pairs": [
+        {
+          "left": "Storage Sync Service",
+          "right": "Top-level Azure resource that groups all sync management for the subscription"
+        },
+        {
+          "left": "Sync group",
+          "right": "Defines the set of endpoints that sync with each other"
+        },
+        {
+          "left": "Cloud endpoint",
+          "right": "The Azure file share that anchors the sync group"
+        },
+        {
+          "left": "Server endpoint",
+          "right": "The registered branch server's folder path, where cloud tiering is configured"
+        }
+      ],
+      "explanation": "StorageSync Service → sync groups → cloud endpoint (Azure file share) + server endpoints (registered server folders); tiering policies live on the server endpoint."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? Goal: reduce the Dublin branch's local disk usage by at least 70% while every user can still open any project file as usual.",
+      "statements": [
+        {
+          "statement": "Enable cloud tiering on the Dublin server endpoint with a 30% volume free-space policy.",
+          "answer": "Yes",
+          "explanation": "Cloud tiering evicts cold file content to the Azure share, keeps the full namespace visible, and recalls files transparently on open — meeting the space goal without changing user experience."
+        },
+        {
+          "statement": "Disable cloud tiering and mark all Dublin files as locally pinned.",
+          "answer": "No",
+          "explanation": "Locally pinned files always remain on disk, so no local space is reclaimed."
+        },
+        {
+          "statement": "Replace the Dublin sync group's cloud endpoint with an NFS share to save capacity.",
+          "answer": "No",
+          "explanation": "Azure File Sync requires SMB shares for cloud endpoints; an NFS share cannot participate in the sync group at all."
+        }
+      ],
+      "explanation": "A free-space tiering policy is exactly the mechanism designed for this goal; pinned files defeat it, and NFS shares break the sync topology."
+    },
+    {
+      "type": "mcq",
+      "question": "After the migration, Proseware wants a specific set of archived blobs in proseware-eu to be continuously mirrored back to proseware-old in UK South for compliance. Which feature should they use?",
+      "options": [
+        "Azure File Sync with a second cloud endpoint",
+        "Object replication between the two accounts, with blob versioning enabled on both",
+        "RA-GZRS with failover to UK South",
+        "A lifecycle management policy on proseware-old"
+      ],
+      "answer": 1,
+      "explanation": "Object replication asynchronously copies block blobs between two storage accounts (even cross-region); it requires blob versioning on both the source and destination. File Sync works on file shares, failover is an outage response, and lifecycle policies only tier/delete within one account."
+    }
+  ]
+}

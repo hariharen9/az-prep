@@ -22,18 +22,18 @@ export default function Dashboard() {
   return (
     <div className="space-y-16">
       {/* ---------------- Hero ---------------- */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1428] via-[#070d1a] to-[#05080f] px-6 py-16 sm:px-12 sm:py-20">
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#08170f] via-[#06110c] to-[#050806] px-6 py-16 sm:px-12 sm:py-20">
         {/* aurora blobs */}
-        <div className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[520px] rounded-full bg-sky-500/25 blur-[110px] animate-[aurora-a_22s_ease-in-out_infinite_alternate]" />
-        <div className="pointer-events-none absolute -bottom-40 left-[-8%] h-[380px] w-[480px] rounded-full bg-indigo-500/20 blur-[120px] animate-[aurora-b_26s_ease-in-out_infinite_alternate]" />
+        <div className="pointer-events-none absolute -top-32 right-[-10%] h-[420px] w-[520px] rounded-full bg-emerald-500/25 blur-[110px] animate-[aurora-a_22s_ease-in-out_infinite_alternate]" />
+        <div className="pointer-events-none absolute -bottom-40 left-[-8%] h-[380px] w-[480px] rounded-full bg-teal-500/20 blur-[120px] animate-[aurora-b_26s_ease-in-out_infinite_alternate]" />
         <div className="grid-bg pointer-events-none absolute inset-0" />
 
         <div className="relative">
           <Reveal>
             <span className="chip animate-[float_7s_ease-in-out_infinite]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-sky-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
               </span>
               Microsoft Azure Administrator · AZ-104
             </span>
@@ -82,7 +82,7 @@ export default function Dashboard() {
           <Stagger className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {stats.map((s) => (
               <StaggerItem key={s.label}>
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-sm transition-colors duration-300 hover:border-sky-400/30 hover:bg-sky-400/[0.05]">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-sm transition-colors duration-300 hover:border-emerald-400/30 hover:bg-emerald-400/[0.05]">
                   <p className="font-display text-3xl font-bold text-white">
                     <Counter value={s.value} suffix={s.suffix} className="text-gradient" />
                   </p>
@@ -126,7 +126,7 @@ export default function Dashboard() {
       {/* ---------------- How to use ---------------- */}
       <Reveal>
         <section className="card overflow-hidden p-8">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-sky-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-emerald-500/10 blur-3xl" />
           <h2 className="relative font-display text-xl font-semibold text-white">
             How to use this course
           </h2>
@@ -138,7 +138,7 @@ export default function Dashboard() {
               ["Use the exam simulator", "until you consistently score above 80% — that mirrors the real 700/1000 pass mark."],
             ].map(([bold, rest], i) => (
               <li key={i} className="flex gap-4 text-sm text-slate-400">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-sky-400/30 bg-sky-400/10 font-display text-xs font-bold text-sky-300">
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 font-display text-xs font-bold text-emerald-300">
                   {i + 1}
                 </span>
                 <p className="pt-1">
@@ -152,7 +152,7 @@ export default function Dashboard() {
             Your progress is saved in this browser. The exam blueprint changes —
             cross-check the official{" "}
             <a
-              className="underline decoration-slate-600 underline-offset-2 transition hover:text-sky-400"
+              className="underline decoration-slate-600 underline-offset-2 transition hover:text-emerald-400"
               href="https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/"
               target="_blank"
               rel="noreferrer"

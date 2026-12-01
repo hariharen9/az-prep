@@ -52,7 +52,7 @@ export default async function LessonPage({
       <div className="flex items-center justify-between text-sm">
         <Link
           href={`/learn/${module.id}`}
-          className="inline-flex items-center gap-1.5 text-slate-500 transition hover:text-sky-400"
+          className="inline-flex items-center gap-1.5 text-slate-500 transition hover:text-emerald-400"
         >
           ← {module.icon} {module.title}
         </Link>
@@ -74,7 +74,7 @@ export default async function LessonPage({
             {lesson.examTopics.map((t) => (
               <span
                 key={t}
-                className="rounded-full border border-sky-400/20 bg-sky-400/[0.06] px-2.5 py-1 text-sky-300/80"
+                className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.06] px-2.5 py-1 text-emerald-300/80"
               >
                 {t}
               </span>
@@ -86,14 +86,14 @@ export default async function LessonPage({
       {lesson.objectives.length > 0 && (
         <Reveal y={14} delay={0.06}>
           <aside className="card relative overflow-hidden p-6">
-            <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
-            <h2 className="relative mb-3 font-display text-xs font-bold uppercase tracking-[0.18em] text-sky-400">
+            <div className="pointer-events-none absolute -left-16 -top-16 h-44 w-44 rounded-full bg-emerald-500/10 blur-3xl" />
+            <h2 className="relative mb-3 font-display text-xs font-bold uppercase tracking-[0.18em] text-emerald-400">
               🎯 Learning objectives
             </h2>
             <ul className="relative space-y-1.5 text-sm text-slate-300">
               {lesson.objectives.map((o, i) => (
                 <li key={i} className="flex gap-2.5">
-                  <span className="mt-0.5 text-sky-500">▸</span>
+                  <span className="mt-0.5 text-emerald-500">▸</span>
                   {o}
                 </li>
               ))}

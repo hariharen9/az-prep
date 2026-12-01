@@ -2,92 +2,87 @@
   "lessonSlug": "vm-extensions-and-automation",
   "questions": [
     {
-      "question": "You used the Custom Script Extension to install nginx on a VM, but the script failed to install the latest package. You update the script file in blob storage. What happens when the extension runs again with unchanged settings?",
+      "type": "mcq",
+      "question": "You used the Custom Script Extension to install nginx on a VM, but the script failed. Where should you look first for the extension's output and errors?",
       "options": [
-        "The updated script runs, because it is downloaded fresh each time",
-        "The extension will not re-run the script unless the extension settings change",
-        "The extension automatically detects the file hash change and re-runs",
-        "The VM must be recreated for the extension to run again"
+        "The Azure Activity Log of the VM resource group",
+        "The extension's log files under the Azure VM agent's extension directory on the VM",
+        "The Azure Monitor Agent's data-collection rule",
+        "The cloud-init output in /var/log/cloud-init.log"
       ],
       "answer": 1,
-      "explanation": "The Custom Script Extension runs only once for a given configuration. To re-run it you must change the settings (e.g. a timestamp parameter) or remove and re-add the extension."
+      "explanation": "Custom Script Extension writes its stdout/stderr into log files under the extension directory managed by the VM agent on the VM itself — that is the first place to troubleshoot."
     },
     {
-      "question": "Which extension should you use to declaratively define a VM's desired configuration (Windows features, packages) and have Azure automatically remediate configuration drift?",
+      "type": "mcq",
+      "question": "You pass a cloud-init YAML file as custom data to an Ubuntu VM. When does the configuration run?",
+      "options": [
+        "Every time the VM reboots",
+        "Only on first boot of the VM",
+        "Only when you explicitly run cloud-init manually",
+        "Continuously as a background service"
+      ],
+      "answer": 1,
+      "explanation": "cloud-init consumes custom data on first boot only. Custom data also remains readable from the Instance Metadata Service, so it must not contain secrets."
+    },
+    {
+      "type": "mcq",
+      "question": "Which extension should you use to declaratively define a VM's desired configuration (Windows features, registry settings, packages) and have the VM enforce it?",
       "options": [
         "Custom Script Extension",
         "PowerShell Desired State Configuration (DSC) extension",
-        "VMAccess extension",
-        "Application Health extension"
+        "Azure Monitor Agent",
+        "Dependency Agent"
       ],
       "answer": 1,
-      "explanation": "DSC declares desired state and enforces it, remediating drift. The Custom Script Extension is a one-shot script runner."
+      "explanation": "The DSC extension applies a declarative desired-state configuration (compiled .mof/.zip) and enforces it, unlike the imperative Custom Script Extension."
     },
     {
-      "question": "Where should you place a storage account key that the Custom Script Extension needs, and why?",
+      "type": "multi",
+      "question": "Select all that apply. Which of the following are valid ways to automate configuration of a newly created VM?",
       "options": [
-        "In settings, because protectedSettings is only for Linux",
-        "In protectedSettings, because it is encrypted and not returned in plain text by queries",
-        "In the ARM template variables section, which is always encrypted",
-        "In an environment variable on the VM created with Run Command"
+        "Custom Script Extension with a script URL and file hashes",
+        "PowerShell DSC extension with a configuration zip",
+        "cloud-init passed as custom data for Linux VMs",
+        "Setting the VM's priority to Low",
+        "Azure Monitor Agent for collecting logs and performance counters"
       ],
-      "answer": 1,
-      "explanation": "protectedSettings is encrypted and not shown in plain-text queries (az vm extension show, portal). Secrets must never go in plain settings."
+      "answers": [0, 1, 2],
+      "explanation": "Custom Script Extension, DSC and cloud-init all configure VMs. The Azure Monitor Agent collects telemetry but does not configure the VM, and VM priority (Spot vs standard) is a billing/eviction setting, not configuration automation."
     },
     {
-      "question": "You pass a cloud-init YAML file as custom data to an Ubuntu VM. When does the configuration run?",
-      "options": [
-        "On every boot",
-        "Only once, during first boot/provisioning",
-        "Weekly via a built-in schedule",
-        "Only when manually invoked with az vm run-command"
+      "type": "order",
+      "question": "Order the steps of using the Custom Script Extension to install software on a new VM from first to last.",
+      "steps": [
+        "Upload the installation script to Azure Blob Storage (or an accessible location)",
+        "Note the script's SHA-256 hashes of fileUrl and fileName for integrity validation",
+        "Deploy the VM with the Custom Script Extension referencing the script URL",
+        "The VM agent downloads and executes the script on the VM",
+        "Check the extension's log files and provisioning state to verify success"
       ],
-      "answer": 1,
-      "explanation": "cloud-init consumes custom data during first boot only. Subsequent reboots do not re-apply it."
+      "explanation": "The flow is: stage the script in storage, supply its hash for integrity, deploy the extension, let the VM agent download and run it, then verify via logs and provisioning state."
     },
     {
-      "question": "An application running on a VM must read configuration data from the Instance Metadata Service at any time during the VM's life, and the data must be updatable without recreating the VM. What should you use?",
-      "options": [
-        "Custom data",
-        "User data",
-        "Custom Script Extension",
-        "Azure Files share"
+      "type": "yesno",
+      "question": "A team is deciding between custom data, user data and the Instance Metadata Service for a fleet of VMs. Answer Yes or No for each statement.",
+      "statements": [
+        {
+          "statement": "Custom data is retrievable from the Instance Metadata Service after the VM has been created.",
+          "answer": "Yes",
+          "explanation": "Custom data is placed on the VM at provisioning time and remains readable from the IM S (instance metadata endpoint), so it must never hold secrets."
+        },
+        {
+          "statement": "User data can be updated on an existing VM without recreating it.",
+          "answer": "Yes",
+          "explanation": "Unlike custom data, user data is not consumed by provisioning agents — it can be set and updated via the API at any time during the VM's lifecycle."
+        },
+        {
+          "statement": "cloud-init configuration passed as custom data reruns on every VM reboot.",
+          "answer": "No",
+          "explanation": "cloud-init runs on first boot only; reboots do not re-trigger the configuration."
+        }
       ],
-      "answer": 1,
-      "explanation": "User data is persisted on the VM resource, retrievable via IMDS at any time and updatable. Custom data is consumed only at first boot."
-    },
-    {
-      "question": "You deploy a VM in a deallocated (stopped) state via an ARM template that also includes a Custom Script Extension. What is the outcome?",
-      "options": [
-        "The extension installs successfully while the VM is stopped",
-        "The extension is queued and installs when the VM starts",
-        "The extension fails because the VM must be running to install extensions",
-        "The extension forces the VM to start automatically"
-      ],
-      "answer": 2,
-      "explanation": "The VM Agent must be running for extensions to install; a deallocated VM causes the extension deployment to fail."
-    },
-    {
-      "question": "Which agent collects logs and performance counters from a VM and routes them according to Data Collection Rules?",
-      "options": [
-        "Microsoft Monitoring Agent (MMA)",
-        "Azure Diagnostics extension (WAD/LAD)",
-        "Azure Monitor Agent (AMA)",
-        "Dependency agent"
-      ],
-      "answer": 2,
-      "explanation": "The Azure Monitor Agent is the current standard, configured through Data Collection Rules; MMA and the diagnostics extensions are legacy/deprecated."
-    },
-    {
-      "question": "You create a Linux VM for production. Which authentication method should you choose and why?",
-      "options": [
-        "Password, because it is easier to rotate",
-        "SSH keys, because they resist brute-force attacks and the private key never leaves your machine",
-        "Password, because SSH keys require Bastion",
-        "SSH keys stored on the VM by the Custom Script Extension"
-      ],
-      "answer": 1,
-      "explanation": "SSH public-key authentication is the recommended security practice: keys cannot be brute-forced like passwords and the private key stays with the client (or Key Vault)."
+      "explanation": "Custom data persists in the metadata service but is consumed once by cloud-init; user data is lifecycle-manageable metadata. Neither belongs to the same category as reboot-triggered scripts."
     }
   ]
 }

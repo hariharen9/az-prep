@@ -2,6 +2,7 @@
   "lessonSlug": "securing-blob-access",
   "questions": [
     {
+      "type": "mcq",
       "question": "Which type of SAS is signed with Microsoft Entra credentials instead of a storage account key?",
       "options": [
         "Service SAS",
@@ -13,6 +14,7 @@
       "explanation": "User delegation SAS is secured with Entra credentials via a user delegation key — no account key involved. Service and account SAS are signed with the account key."
     },
     {
+      "type": "mcq",
       "question": "You issued an ad-hoc SAS token (not tied to a stored access policy) to a partner and must revoke it immediately. What is the only way?",
       "options": [
         "Edit the stored access policy on the container",
@@ -24,61 +26,7 @@
       "explanation": "Ad-hoc SAS tokens can only be invalidated by rotating the signing account key or deleting the resource. Only SAS referencing a stored access policy can be revoked by editing the policy."
     },
     {
-      "question": "How can you revoke all SAS tokens that reference a stored access policy without regenerating account keys?",
-      "options": [
-        "Delete or modify the stored access policy on the container",
-        "Toggle 'Secure transfer required'",
-        "Disable blob versioning",
-        "Update the account's minimum TLS version"
-      ],
-      "answer": 0,
-      "explanation": "Modifying or deleting the stored access policy immediately invalidates every SAS that references it — the key revocation advantage of stored access policies."
-    },
-    {
-      "question": "A developer needs temporary access to perform account-level operations across multiple storage services. Which SAS type should you use?",
-      "options": [
-        "User delegation SAS",
-        "Service SAS",
-        "Account SAS",
-        "OAuth 2.0 bearer token from a Data Reader role"
-      ],
-      "answer": 2,
-      "explanation": "Account SAS is the only SAS type that can span multiple services and delegate account-level operations. User delegation SAS is blob-only."
-    },
-    {
-      "question": "Which Azure RBAC role allows a user to read blob data but never write or delete it?",
-      "options": [
-        "Reader",
-        "Storage Account Contributor",
-        "Storage Blob Data Reader",
-        "Storage Blob Data Owner"
-      ],
-      "answer": 2,
-      "explanation": "Storage Blob Data Reader grants read-only data-plane access. 'Reader' is management-plane only and cannot read blob data; Storage Account Contributor manages the account, not the data."
-    },
-    {
-      "question": "You disable 'Allow storage account key access' on a storage account. Which access method continues to work unchanged?",
-      "options": [
-        "Service SAS signed with the account key",
-        "Account SAS signed with the account key",
-        "Access via the Storage Blob Data Contributor role",
-        "Connection strings using the account key"
-      ],
-      "answer": 2,
-      "explanation": "Disabling shared key access blocks key-based authorization (including key-signed SAS and connection strings). Entra RBAC data roles and user delegation SAS still work."
-    },
-    {
-      "question": "Where are customer-managed encryption keys for a storage account stored?",
-      "options": [
-        "In Azure App Configuration",
-        "In Azure Key Vault",
-        "In the storage account itself, encrypted twice",
-        "In Microsoft Entra ID"
-      ],
-      "answer": 1,
-      "explanation": "Customer-managed keys reside in Azure Key Vault (or Managed HSM); the storage account uses a managed identity with wrapKey/unwrapKey/get permissions to use them."
-    },
-    {
+      "type": "mcq",
       "question": "An application running on an Azure VM must read blobs from a container with no credentials stored in code. What do you configure?",
       "options": [
         "A service SAS embedded in the application config",
@@ -88,6 +36,75 @@
       ],
       "answer": 2,
       "explanation": "A managed identity with a data-plane RBAC role gives the VM credential-free access — the recommended pattern. SAS/keys are stored secrets; public access exposes data to everyone."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. 'Allow storage account key access' has been disabled on a storage account. Which access methods still work?",
+      "options": [
+        "Requests authorized by the Storage Blob Data Contributor RBAC role",
+        "A user delegation SAS issued by an administrator",
+        "An application using a managed identity with a data-plane RBAC role",
+        "A connection string containing the account key",
+        "A service SAS signed with the account key"
+      ],
+      "answers": [0, 1, 2],
+      "explanation": "Disabling shared key access blocks all key-based authorization, including connection strings and key-signed service/account SAS. Entra-based access — RBAC data roles, managed identities and user delegation SAS — is unaffected."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to lock down a storage account and grant a vendor time-limited blob access without shared keys, from first to last.",
+      "steps": [
+        "Disable 'Allow storage account key access' and 'Allow blob public access' on the account",
+        "Assign the Storage Blob Data Reader role to internal users at the container scope",
+        "Request a user delegation key and issue a user delegation SAS for the vendor",
+        "Verify access using az storage blob list with --auth-mode login"
+      ],
+      "explanation": "Harden the account first (kill keys and public access), then grant Entra-based access (RBAC roles for users, user delegation SAS for external parties), then verify with --auth-mode login."
+    },
+    {
+      "type": "match",
+      "question": "Match each delegated access method to its defining property.",
+      "pairs": [
+        {
+          "left": "Service SAS",
+          "right": "Delegates access to one storage service (blob, file, queue or table), signed with an account key"
+        },
+        {
+          "left": "Account SAS",
+          "right": "Delegates operations across multiple services, signed with an account key"
+        },
+        {
+          "left": "User delegation SAS",
+          "right": "Blob-only SAS signed with a Microsoft Entra user delegation key"
+        },
+        {
+          "left": "Managed identity with RBAC data role",
+          "right": "Entra-based access with no secret in code, unaffected by key rotation"
+        }
+      ],
+      "explanation": "Service and account SAS are signed with account keys (scope differs); user delegation SAS is Entra-signed and blob-only; managed identities use Entra authorization entirely."
+    },
+    {
+      "type": "yesno",
+      "question": "A storage account has shared key access disabled. A partner application must read specific blobs for the next 7 days, and the security team must be able to revoke the access immediately if the token leaks. Does each approach meet the goal?",
+      "statements": [
+        {
+          "statement": "Issue a user delegation SAS valid for 7 days, attached to a stored access policy you can modify to revoke it.",
+          "answer": "Yes",
+          "explanation": "A user delegation SAS works without account keys; when associated with a stored access policy, changing or deleting the policy revokes all tokens referencing it."
+        },
+        {
+          "statement": "Issue an ad-hoc service SAS signed with the account key.",
+          "answer": "No",
+          "explanation": "With shared key access disabled, key-signed SAS tokens are rejected — and an ad-hoc token cannot be revoked without rotating the key."
+        },
+        {
+          "statement": "Give the partner's service principal the Storage Blob Data Reader role for 7 days.",
+          "answer": "Yes",
+          "explanation": "An RBAC data-plane role grants Entra-authorized read access without any account key; the assignment can be removed at any time to revoke access."
+        }
+      ],
+      "explanation": "When shared key access is disabled, only Entra-based authorization works: RBAC data roles and user delegation SAS (preferably tied to a stored access policy for revocation)."
     }
   ]
 }

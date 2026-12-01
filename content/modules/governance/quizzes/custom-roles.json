@@ -2,17 +2,7 @@
   "lessonSlug": "custom-roles",
   "questions": [
     {
-      "question": "When should you create a custom role instead of using a built-in role?",
-      "options": [
-        "Whenever a user needs access to more than one resource type",
-        "Whenever you want to audit user activity",
-        "Only when no built-in role matches the least-privilege permission set required",
-        "Only when you need to grant access at the management group scope"
-      ],
-      "answer": 2,
-      "explanation": "Best practice is to prefer built-ins and only build a custom role when no built-in role satisfies the least-privilege requirement."
-    },
-    {
+      "type": "mcq",
       "question": "In a role definition, what does the NotActions property do?",
       "options": [
         "It denies the listed actions for the user even if other roles allow them",
@@ -24,65 +14,63 @@
       "explanation": "Effective permissions of a role = Actions minus NotActions. NotActions is NOT a deny list — another role's explicit allow still applies to the user."
     },
     {
-      "question": "Role A allows Microsoft.Compute/* and Role B has Microsoft.Compute/virtualMachines/delete in its NotActions. A user holds both roles. Can the user delete virtual machines?",
-      "options": [
-        "No — NotActions always blocks the action",
-        "No — Microsoft.Compute/* excludes deletes automatically",
-        "Yes — NotActions only subtracts within a single role; Role A's allow still applies",
-        "Only if the user is also assigned Reader"
-      ],
-      "answer": 2,
-      "explanation": "NotActions subtracts only within its own role definition. If any other assigned role explicitly allows the action, the user can perform it."
-    },
-    {
+      "type": "mcq",
       "question": "Which property of a custom role controls where the role can be assigned?",
-      "options": ["Actions", "DataActions", "AssignableScopes", "NotActions"],
+      "options": [
+        "Actions",
+        "DataActions",
+        "AssignableScopes",
+        "NotActions"
+      ],
       "answer": 2,
       "explanation": "AssignableScopes limits the management group, subscription, resource group, or resource levels where the custom role is available for assignment."
     },
     {
-      "question": "You want a role that permits reading and writing blob data (data plane) but not managing the storage account itself. Which part of the role definition do you use?",
+      "type": "multi",
+      "question": "Which two properties of a role definition govern data-plane permissions (for example, access to blob contents)?",
       "options": [
         "Actions",
-        "DataActions and NotDataActions",
-        "AssignableScopes only",
+        "DataActions",
+        "NotDataActions",
+        "AssignableScopes",
         "NotActions"
       ],
-      "answer": 1,
-      "explanation": "DataActions/NotDataActions define data-plane permissions (e.g., Microsoft.Storage/storageAccounts/blobs/*), separate from management-plane Actions."
+      "answers": [1, 2],
+      "explanation": "DataActions and NotDataActions define data-plane permissions (e.g., Microsoft.Storage/storageAccounts/blobServices/containers/blobs/*). Actions/NotActions are management-plane, and AssignableScopes only controls where the role can be assigned."
     },
     {
-      "question": "Which CLI command creates a custom role from a JSON definition file?",
-      "options": [
-        "az role assignment create --role-definition restarter.json",
-        "az role definition create --role-definition restarter.json",
-        "az role create --input-file restarter.json",
-        "az custom role create --file restarter.json"
+      "type": "order",
+      "question": "Order the steps of creating and rolling out a custom role from a JSON definition, from first to last.",
+      "steps": [
+        "Author the role definition JSON: Name, Description, Actions/NotActions, DataActions, and AssignableScopes",
+        "Create the role with az role definition create --role-definition <file>.json (or New-AzRoleDefinition)",
+        "Assign the role to a test user at a narrow scope and verify the effective permissions",
+        "Refine Actions/NotActions as needed and update the definition with az role definition update",
+        "Roll the role out to the real groups at production scopes"
       ],
-      "answer": 1,
-      "explanation": "az role definition create --role-definition <file> creates a custom role; New-AzRoleDefinition is the PowerShell equivalent."
+      "explanation": "The safe custom-role workflow is: define → create → test at a small scope → refine and update → deploy broadly. AssignableScopes keeps the role available only where it should be."
     },
     {
-      "question": "You try to delete a custom role and the operation fails. What is the most likely cause?",
-      "options": [
-        "Custom roles can never be deleted",
-        "The role is still assigned to one or more principals — remove the assignments first",
-        "You must set Id to null before deleting",
-        "Only Microsoft can delete custom roles"
+      "type": "yesno",
+      "question": "Role A grants Microsoft.Compute/* and Role B contains Microsoft.Compute/virtualMachines/delete in its NotActions. A user holds both role assignments. Does each conclusion about the user's effective permissions hold?",
+      "statements": [
+        {
+          "statement": "The user can delete virtual machines, because NotActions is not a deny list across roles — an allow in any assigned role still applies.",
+          "answer": "Yes",
+          "explanation": "NotActions only subtracts from the permissions of its own role definition. Role A's explicit allow of Microsoft.Compute/* grants the delete operation; the union of allowed actions applies."
+        },
+        {
+          "statement": "Role B's NotActions blocks the delete action granted by Role A.",
+          "answer": "No",
+          "explanation": "NotActions is not a cross-role deny. To block an operation regardless of other roles you would need a deny assignment (used by services such as Azure Blueprints), not NotActions."
+        },
+        {
+          "statement": "Setting AssignableScopes on Role B to a single resource group prevents Role B from being assigned at the subscription scope.",
+          "answer": "Yes",
+          "explanation": "AssignableScopes controls where the role definition can be used for assignment. With only that resource group listed, the role cannot be assigned at broader scopes (unless the assigner has Microsoft.Authorization/roleDefinitions/write rights there)."
+        }
       ],
-      "answer": 1,
-      "explanation": "A custom role with active assignments cannot be deleted. Remove the role assignments, then delete the definition."
-    },
-    {
-      "question": "You are creating a new custom role via JSON. What should the Id property contain, and what is the limit on custom roles per tenant?",
-      "options": [
-        "Any GUID you generate; unlimited custom roles",
-        "null for creation; approximately 5,000 custom roles per tenant",
-        "The subscription ID; 100 custom roles",
-        "The tenant ID; 4,000 custom roles"
-      ],
-      "answer": 1,
-      "explanation": "When creating, set Id to null (Azure assigns the GUID). For updates you must supply the existing role's Id. The tenant limit is roughly 5,000 custom roles."
+      "explanation": "Custom-role semantics: effective permissions = Actions − NotActions per role, roles combine with union (no cross-role deny), and AssignableScopes limits assignment locations."
     }
   ]
 }

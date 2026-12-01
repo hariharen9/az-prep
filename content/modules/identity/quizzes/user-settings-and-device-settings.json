@@ -2,6 +2,7 @@
   "lessonSlug": "user-settings-and-device-settings",
   "questions": [
     {
+      "type": "mcq",
       "question": "Your security team requires that guests cannot browse the directory or see other users' information, beyond their own profile. Where do you configure this?",
       "options": [
         "Entra ID > Users > User settings — restrict app registrations",
@@ -13,6 +14,7 @@
       "explanation": "The three guest access levels (same as members / limited / restricted) are in External collaboration settings. App registration (A), device join (C), and self-service groups (D) govern different capabilities entirely."
     },
     {
+      "type": "mcq",
       "question": "You want only IT administrators to be able to invite guest users. Which setting achieves this?",
       "options": [
         "Guest user access: restricted",
@@ -24,6 +26,7 @@
       "explanation": "Guest invite settings control WHO may send invitations. Guest access level (A) controls what guests see after arriving; self-service sign-up (C) is about external users joining via user flows; domain restrictions (D) control which domains can be invited, not who invites."
     },
     {
+      "type": "mcq",
       "question": "A least-privilege review concludes that ordinary users should not be able to create service principals. Which setting should you change?",
       "options": [
         "Disable 'Users can register applications' in User settings",
@@ -35,59 +38,62 @@
       "explanation": "App registration is what creates app objects and service principals — the toggle is under Users > User settings. User consent (B) controls approving permissions for apps, not creating them; guest access (C) and admin center access (D) are unrelated."
     },
     {
-      "question": "Which is the default guest user access level in Microsoft Entra ID?",
+      "type": "multi",
+      "question": "Select all that apply. Which three statements about device join states and settings are correct?",
       "options": [
-        "Guests have the same access as members",
-        "Guests have limited access to properties and memberships of directory objects",
-        "Guests can only see their own directory objects",
-        "Guests cannot see any directory objects including their own"
+        "Microsoft Entra registered describes BYOD: a work account is added to a personally owned device",
+        "Microsoft Entra joined requires on-premises AD DS and Entra Connect synchronization",
+        "Hybrid Entra joined devices are domain-joined and synchronized to Entra ID, signing in with domain credentials",
+        "Entra registered devices sign in at the device level with Entra credentials",
+        "Device settings can require multifactor authentication to register or join devices with Entra ID"
       ],
-      "answer": 1,
-      "explanation": "Limited access is the default: guests can view properties and memberships but not fully browse the directory. 'Same as members' (A) must be enabled deliberately, 'restricted to own objects' (C) is the tighter level, and D is not a real level."
+      "answers": [0, 2, 4],
+      "explanation": "Registered = BYOD work account on a personal device; hybrid joined = domain-joined plus sync; and Device settings has a dedicated require-MFA-to-join/register toggle. Entra joined (B) is the cloud-first state that needs no on-prem AD, and registered devices don't sign in with Entra credentials at the device level (D) — that's Entra joined."
     },
     {
-      "question": "A corporate device should sign in with Entra credentials and be managed by Intune, with no on-premises domain controller. Which device state is this?",
-      "options": [
-        "Microsoft Entra registered",
-        "Microsoft Entra joined",
-        "Hybrid Microsoft Entra joined",
-        "Workgroup joined"
+      "type": "match",
+      "question": "Match each device concept to its correct description.",
+      "pairs": [
+        {
+          "left": "Microsoft Entra registered",
+          "right": "BYOD state: the user adds a work account to a personally owned device via Access work or school"
+        },
+        {
+          "left": "Microsoft Entra joined",
+          "right": "Cloud-first corporate device that signs in with Entra credentials; no on-premises domain controller needed"
+        },
+        {
+          "left": "Hybrid Microsoft Entra joined",
+          "right": "Corporate device that is domain-joined to AD DS and synchronized to Entra ID via Entra Connect"
+        },
+        {
+          "left": "Require MFA to register or join devices",
+          "right": "Device settings toggle that forces multifactor authentication during the join/registration flow"
+        }
       ],
-      "answer": 1,
-      "explanation": "Entra joined is for cloud-first corporate devices signing in with Entra credentials. Entra registered (A) is BYOD where a work account is added to a personal device; hybrid joined (C) requires on-prem AD plus sync; workgroup (D) is not a managed Entra state."
+      "explanation": "The three join states map to personal/BYOD, cloud-first corporate, and domain-joined-plus-sync — and the MFA requirement is a separate toggle in Devices > Device settings, not part of any join state."
     },
     {
-      "question": "Which setting forces multifactor authentication when users join or register devices with Entra ID?",
-      "options": [
-        "Security defaults only — there is no device-specific setting",
-        "Entra ID > Devices > Device settings — require MFA to register or join devices",
-        "Entra ID > Users > Per-user MFA — enable for all users",
-        "Entra ID > Roles and administrators — Device Administrator"
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nWoodgrove Bank requires that guest users can see only their own directory objects (no browsing of other users or groups), and that only IT administrators may send guest invitations.",
+      "statements": [
+        {
+          "statement": "In External identities > External collaboration settings, set guest user access to 'Guests are restricted to their own directory objects' and set guest invite settings so only users assigned to specific admin roles can invite.",
+          "answer": "Yes",
+          "explanation": "These are precisely the two controls for the two requirements: what guests can see (access level) and who may invite (invite settings)."
+        },
+        {
+          "statement": "In Users > User settings, disable 'Users can register applications'.",
+          "answer": "No",
+          "explanation": "That toggle governs app registration rights for members — it has no effect on what guests see or who can invite guests."
+        },
+        {
+          "statement": "In External collaboration settings, set collaboration restrictions to an allow-list of partner domains.",
+          "answer": "No",
+          "explanation": "Domain restrictions control WHICH external domains may be invited. They do not change guest directory visibility or who may send invitations."
+        }
       ],
-      "answer": 1,
-      "explanation": "There is a dedicated toggle in Device settings for requiring MFA at join/registration time. Per-user MFA (C) would enforce MFA at all sign-ins, which is broader than required, and the other options don't address the join flow."
-    },
-    {
-      "question": "Where do you configure whether users can consent to applications accessing company data, and set up admin consent requests?",
-      "options": [
-        "Entra ID > Users > User settings",
-        "Entra ID > Enterprise applications > Consent and permissions",
-        "Entra ID > External identities > External collaboration settings",
-        "Entra ID > Protection > Password reset"
-      ],
-      "answer": 1,
-      "explanation": "Consent and permissions (under Enterprise applications) holds user consent options, admin consent requests, and group-owner consent. User settings (A) governs app registration rights — a separate control that exam questions like to swap in as a distractor."
-    },
-    {
-      "question": "Which device state describes an employee adding their work account to a personal Windows laptop for BYOD access?",
-      "options": [
-        "Microsoft Entra joined",
-        "Hybrid Microsoft Entra joined",
-        "Microsoft Entra registered",
-        "Domain joined"
-      ],
-      "answer": 2,
-      "explanation": "Entra registered is the BYOD state: the work account is added to a personally owned device. Entra joined (A) means the device itself signs in with Entra credentials, hybrid joined (B) requires on-prem AD, and domain joined (D) is a pure AD DS state."
+      "explanation": "Exam pattern: 'what guests can see' → guest user access level; 'who can invite' → guest invite settings; 'which domains' → collaboration restrictions. Don't swap them."
     }
   ]
 }

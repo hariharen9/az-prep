@@ -1,0 +1,131 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Margie's Travel — BCDR program: backup and disaster recovery",
+    "scenario": "Following the observability rollout, Margie's Travel's board approved the second phase of the BCDR program for subscription MT-Prod. The 12 production VMs in West Europe (including one finance file server and one SQL database VM) must be protected against both data loss and a regional outage. The business has set a maximum tolerable data loss of 15 minutes and a maximum tolerable downtime of 2 hours for the booking platform. The finance department additionally requires the ability to recover single deleted files within 30 minutes, and IT must validate the DR plan quarterly without touching production.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Subscription: MT-Prod, primary region West Europe (paired region: North Europe). Compute: 12 production Azure VMs — 10 web/API VMs, 1 finance file server VM, 1 SQL database VM. No VMs are currently enrolled in Azure Backup; no replication is configured. Storage: a general-purpose v2 storage account holds archived booking exports. Log Analytics workspace MT-LAW collects monitoring data."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "In a regional disaster, at most 15 minutes of booking data may be lost (RPO). The booking platform must be restored to service within 2 hours (RTO). During failover, the SQL database VM must be running and reachable before the web/API VMs start. IT must be able to prove the DR plan works each quarter without impacting production. Backups must survive accidental or malicious deletion of backup data."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "Back up all 12 VMs so that single files can be recovered from any recovery point within 30 minutes. Enable replication of all 12 VMs to North Europe with near-continuous asynchronous copy. Provide a path to restore VMs in North Europe even if West Europe is entirely unavailable. Automate the failover boot order (SQL VM first) including a step that repoints the application connection string."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "You enable Azure Site Recovery replication for the 12 VMs to North Europe. Which component captures disk writes on each protected VM and forwards them to the cache storage account in West Europe?",
+      "options": [
+        "The Azure Monitor Agent",
+        "The mobility service, installed automatically when replication is enabled",
+        "The MARS agent",
+        "The VMSnapshot backup extension"
+      ],
+      "answer": 1,
+      "explanation": "The mobility service is pushed to each VM when you enable ASR replication; it captures disk writes and sends them to the cache storage account, which feeds the target storage in North Europe."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? Goal: meet the business RPO of 15 minutes maximum data loss for the booking platform in a regional disaster.",
+      "statements": [
+        {
+          "statement": "IT enables Azure Site Recovery Azure-to-Azure replication of all 12 VMs, which performs near-continuous asynchronous replication to North Europe with a typical RPO of minutes.",
+          "answer": "Yes",
+          "explanation": "ASR Azure-to-Azure replication copies writes continuously to the paired region; typical recovery points are in minutes, meeting a 15-minute RPO."
+        },
+        {
+          "statement": "IT relies solely on nightly Azure Backup jobs of the 12 VMs to satisfy the 15-minute RPO.",
+          "answer": "No",
+          "explanation": "Nightly backups can lose up to ~24 hours of data. Backup addresses recoverability, not a minutes-level RPO; only continuous replication (ASR) meets that target."
+        },
+        {
+          "statement": "IT enables GRS on the VMs' storage accounts and plans to manually re-create the VMs in North Europe from the replicated disks during an outage.",
+          "answer": "No",
+          "explanation": "GRS replicates blobs/page blobs asynchronously but does not replicate VM state or automate recovery; manual rebuild would blow past the 2-hour RTO and is not a supported VM failover path."
+        }
+      ],
+      "explanation": "RPO questions hinge on continuous replication: ASR meets minutes-level RPOs; nightly backups and storage-level GRS alone do not."
+    },
+    {
+      "type": "mcq",
+      "question": "The business requires that during a failover the SQL database VM starts and is reachable before the 10 web/API VMs, and that a step repoints the application connection string. Which ASR feature should you use?",
+      "options": [
+        "A recovery plan with the SQL VM in an earlier group, followed by a manual or scripted step before the web/API group",
+        "A replication policy with a 15-minute RPO threshold",
+        "An availability set containing the SQL VM",
+        "An alert processing rule that delays web VM notifications"
+      ],
+      "answer": 0,
+      "explanation": "Recovery plans order VMs into groups and allow manual actions or Azure Automation runbooks between groups — exactly the boot-order and connection-string orchestration required."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps of the quarterly DR drill for the booking platform, from first to last.",
+      "steps": [
+        "Create a recovery plan placing the SQL VM in group 1 and the web/API VMs in group 2",
+        "Run a test failover of the recovery plan into an isolated test virtual network in North Europe",
+        "Verify the application: check boot order, database connectivity, and booking flows on the test VMs",
+        "Run cleanup test failover to remove the test VMs, leaving production and replication untouched"
+      ],
+      "explanation": "A quarterly drill: orchestrate with a recovery plan (SQL first), test failover into an isolated network (same IPs, no production impact), verify the app, then clean up — replication continues undisturbed."
+    },
+    {
+      "type": "match",
+      "question": "Match each recovery path to the Margie's Travel scenario it fits best.",
+      "pairs": [
+        {
+          "left": "File-level recovery",
+          "right": "A finance user deleted a single spreadsheet from the file server; restore just that file within 30 minutes"
+        },
+        {
+          "left": "Replace existing VM",
+          "right": "The file server's OS is corrupted but the VM must keep its name, IP, and settings"
+        },
+        {
+          "left": "Restore as new VM",
+          "right": "Stand up a copy of a web VM from a recent recovery point for patch validation"
+        },
+        {
+          "left": "Cross-region restore",
+          "right": "West Europe is down entirely; restore a VM in North Europe from the GRS replica"
+        }
+      ],
+      "explanation": "Smallest sufficient recovery wins: single files → file-level recovery; same identity, broken OS → replace existing; a copy for testing → restore as new; full regional outage → cross-region restore from GRS."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which statements about the backup design for the 12 VMs are true?",
+      "options": [
+        "Azure VM backups are stored in a Recovery Services vault",
+        "Soft delete retains deleted backup data for 14 days by default, protecting against malicious deletion",
+        "The MARS agent must be installed on each Azure VM to enable backups",
+        "Cross-region restore requires the vault to use GRS storage"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "VMs are protected by Recovery Services vaults; soft delete defaults to 14 days; and cross-region restore needs GRS. Azure VMs use the VMSnapshot extension, not the MARS agent (which is for on-premises Windows files/system state)."
+    },
+    {
+      "type": "mcq",
+      "question": "A real outage hits West Europe. You run an unplanned failover of the recovery plan and the booking platform is now serving users from North Europe. What must you do to finalize the failover so the North Europe VMs become authoritative?",
+      "options": [
+        "Run a test failover from North Europe",
+        "Commit the failover",
+        "Delete the cache storage account in West Europe",
+        "Create a new replication policy in North Europe"
+      ],
+      "answer": 1,
+      "explanation": "A failover is not final until committed; commit makes the secondary-region VMs authoritative. Afterwards you reprotect toward North Europe and plan the failback when West Europe recovers."
+    }
+  ]
+}

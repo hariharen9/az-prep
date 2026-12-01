@@ -1,0 +1,121 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Adventure Works — media archive storage redesign",
+    "scenario": "Adventure Works is a film studio that produces about 40 TB of raw footage per month. Today all raw footage, edited masters and compliance dailies sit on aging on-premises SANs that have no offsite copy and are near capacity. The studio is moving its media archive to Azure Blob Storage. An ingest application on an Azure VM uploads new footage, editors access recent projects constantly, and a regulator requires that compliance footage be unmodifiable for 7 years and readable on short notice during audits. The CIO wants the design to eliminate stored secrets and survive the loss of an entire Azure region without losing recent uploads.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "On-premises SANs hold 800 TB of archived footage with no offsite copy. A single Azure VM (adventure-ingest01) runs the ingest application that uploads raw footage via HTTPS. Editors in Seattle and Dublin work with the last 90 days of footage throughout the day. Older footage has not been opened in over a year. No Azure Storage accounts exist yet."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "• Minimize storage cost for footage older than 90 days without losing any file.\n• Comply with the regulator: compliance footage must be write-once, unmodifiable for 7 years, and readable within one hour during audits.\n• Editors in Seattle and Dublin must have fast access to the last 90 days of footage.\n• The archive must survive a full regional outage with no more than a few minutes of possible upload loss."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "• No secrets (account keys or SAS tokens) may be stored in the ingest application's code or config.\n• Shared key access will be disabled on the storage account.\n• Tier transitions and deletion must be automated — no scheduled scripts.\n• Compliance footage must be protected at the container level with a WORM policy.\n• Auditors must be able to read a specific compliance file within one hour of request."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "Which storage account configuration should Adventure Works deploy for the archive?",
+      "options": [
+        "General-purpose v2, Standard performance, RA-GZRS redundancy",
+        "General-purpose v1, Standard performance, GRS redundancy",
+        "FileStorage, Premium performance, ZRS redundancy",
+        "BlockBlobStorage, Premium performance, LRS redundancy"
+      ],
+      "answer": 0,
+      "explanation": "Only GPv2 Standard supports blob access tiers and lifecycle management; RA-GZRS adds zone redundancy in the primary region plus a continuously readable secondary, meeting the regional-outage requirement. Premium accounts have no tiering, GPv1 lacks tiers, and GRS leaves the secondary unreadable for editors/auditors."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which design decisions meet Adventure Works' requirements?",
+      "options": [
+        "Configure a lifecycle policy: tierToCool at 30 days, tierToCold at 90 days, tierToArchive at 180 days",
+        "Grant the ingest VM's managed identity the Storage Blob Data Contributor role on the ingest container",
+        "Store a 12-month user delegation SAS token in the ingest application's config file",
+        "Apply a time-based immutability policy with 7-year retention to the compliance container",
+        "Allow blob public access on the compliance container so auditors can browse it"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Lifecycle policies automate tiering with no scripts; the VM's managed identity with a data-plane RBAC role meets the no-secrets rule; the WORM immutability policy satisfies the 7-year unmodifiable requirement. A SAS stored in config is a stored secret (and violates shared-key-off design), and public access exposes footage to everyone."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps Adventure Works should follow to migrate the 800 TB on-premises archive to the new storage account, from first to last.",
+      "steps": [
+        "Create the General-purpose v2 storage account with RA-GZRS redundancy and configure the immutability policy on the compliance container",
+        "Order an Azure Data Box and copy the 800 TB archive to it on-premises",
+        "Ship the Data Box to Microsoft and let the appliance's data be uploaded into the account",
+        "Re-run azcopy sync over the office link to copy only the footage added since the Data Box was sealed",
+        "Enable the lifecycle management policy and switch editors to the Azure endpoints"
+      ],
+      "explanation": "Prepare the account and WORM protection first, move the bulk dataset offline with Data Box (800 TB is impractical over a WAN), catch up the delta with azcopy sync, then enable automation and cut over."
+    },
+    {
+      "type": "match",
+      "question": "Match each workload requirement to the setting that satisfies it.",
+      "pairs": [
+        {
+          "left": "Ingest VM uploads footage with no stored secrets",
+          "right": "System-assigned managed identity with the Storage Blob Data Contributor role"
+        },
+        {
+          "left": "Auditors read one compliance file within an hour",
+          "right": "High-priority rehydration of the archived blob"
+        },
+        {
+          "left": "Compliance footage unmodifiable for 7 years",
+          "right": "Time-based immutability (WORM) policy on the container"
+        },
+        {
+          "left": "Vendor reads a single dailies blob for one day",
+          "right": "User delegation SAS with a 24-hour expiry"
+        }
+      ],
+      "explanation": "Managed identities remove stored secrets; high-priority rehydration meets the one-hour audit deadline for archived blobs; WORM time-based retention enforces the 7-year hold; a user delegation SAS scopes short-term access without account keys."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? Goal: editors must be able to open any archived compliance file within one hour of an audit request, with shared key access disabled on the account.",
+      "statements": [
+        {
+          "statement": "Auditors request the file and you rehydrate it using Standard priority.",
+          "answer": "No",
+          "explanation": "Standard-priority rehydration can take up to ~15 hours, which blows the one-hour audit deadline."
+        },
+        {
+          "statement": "Auditors request the file and you rehydrate it using High priority, then share it via a user delegation SAS.",
+          "answer": "Yes",
+          "explanation": "High-priority rehydration typically completes in under an hour, and the user delegation SAS grants scoped read access that works with shared key access disabled."
+        },
+        {
+          "statement": "Auditors browse the compliance container directly with a shared access signature signed by the account key.",
+          "answer": "No",
+          "explanation": "Key-signed SAS tokens are rejected once shared key access is disabled, and archive blobs are unreadable until rehydrated in any case."
+        }
+      ],
+      "explanation": "For archived blobs on a tight deadline, high-priority rehydration plus Entra-based access (user delegation SAS or an RBAC data role) is the only combination that meets the goal."
+    },
+    {
+      "type": "mcq",
+      "question": "Twelve months after migration, a lifecycle rule deletes a footage blob from the archive tier after only 100 days there. What is the financial consequence?",
+      "options": [
+        "No fee — archive blobs can be deleted at any time",
+        "An early deletion penalty for the 80 remaining days of the 180-day archive minimum",
+        "The blob is automatically restored and the deletion is retried next day",
+        "The account is billed the full hot-tier rate for the blob's lifetime"
+      ],
+      "answer": 1,
+      "explanation": "Archive has a 180-day minimum retention; deleting (or tiering out) earlier incurs a prorated early deletion fee for the remainder — here 80 days."
+    }
+  ]
+}

@@ -2,6 +2,7 @@
   "lessonSlug": "azure-backup",
   "questions": [
     {
+      "type": "mcq",
       "question": "Your company needs to back up 50 Azure VMs and, separately, an Azure Blob storage account. Which vault types should you use?",
       "options": [
         "Recovery Services vault for the VMs and a Backup vault for the blobs",
@@ -13,6 +14,7 @@
       "explanation": "Recovery Services vaults protect VMs, SQL/SAP HANA in VMs, Azure Files, and MARS workloads. Backup vaults (enhanced) are the modern choice for blobs and managed disks."
     },
     {
+      "type": "mcq",
       "question": "A user deleted a production file on an Azure VM. You need to restore just that file with the least effort. Which restore option should you use?",
       "options": [
         "Replace existing VM",
@@ -24,6 +26,7 @@
       "explanation": "File-level recovery mounts a script inside the VM that exposes the backup's volumes as drive letters, letting you copy out individual files without replacing the VM or disks."
     },
     {
+      "type": "mcq",
       "question": "What is the default retention period of a deleted backup under soft delete in a Recovery Services vault?",
       "options": [
         "3 days",
@@ -35,6 +38,7 @@
       "explanation": "Soft delete retains deleted backup data for 14 days by default at no extra cost, protecting against accidental or malicious deletion of backups."
     },
     {
+      "type": "mcq",
       "question": "You need to back up an on-premises Windows server's files and system state directly to Azure. Which component should you install?",
       "options": [
         "The Azure Monitor Agent",
@@ -46,17 +50,7 @@
       "explanation": "The Microsoft Azure Recovery Services (MARS) agent backs up Windows files, folders, and system state from on-premises servers or Azure VMs directly into a Recovery Services vault, protected with a passphrase you keep."
     },
     {
-      "question": "What is the purpose of the instant restore feature in a VM backup policy?",
-      "options": [
-        "It keeps VM snapshots in the source region for up to 5 days so restores start in minutes",
-        "It replicates backups to a secondary region automatically",
-        "It allows restoring files without a Recovery Services vault",
-        "It reduces the backup schedule to one per hour"
-      ],
-      "answer": 0,
-      "explanation": "Instant restore retains recovery-point snapshots in the VM's own region (1–5 days) so file-level and VM restores can begin immediately without waiting for vault storage transfer."
-    },
-    {
+      "type": "mcq",
       "question": "A VM's operating system is corrupted, but the VM must keep its name, IP, and settings. You want the fastest recovery. Which restore option fits best?",
       "options": [
         "Restore as a new VM with the same name",
@@ -68,6 +62,7 @@
       "explanation": "Replace existing overwrites the current VM's disks from the recovery point, keeping the VM identity; Azure snapshots the existing disks first. Restoring as a new VM changes the name and requires redeployment."
     },
     {
+      "type": "mcq",
       "question": "Your Recovery Services vault uses GRS storage with cross-region restore enabled. The primary region has a disaster. What can you do?",
       "options": [
         "Nothing until Microsoft performs a regional failover",
@@ -79,15 +74,73 @@
       "explanation": "Cross-region restore lets you restore VMs and other protected items in the secondary (paired) region from GRS replica data without waiting for a full regional failover."
     },
     {
-      "question": "You need to verify backup job success, usage, and policy compliance across vaults. Which built-in feature provides these dashboards?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about Azure Backup configuration and safety features are true?",
       "options": [
-        "Backup reports in the vault",
-        "Smart groups",
-        "VM insights",
-        "Backup Center compliance scoring"
+        "Soft delete keeps deleted backup data for 14 days by default",
+        "Cross-region restore requires the vault to use GRS storage",
+        "Soft delete keeps deleted backup data for 30 days by default",
+        "The MARS agent is required to back up Azure virtual machines",
+        "Instant restore keeps recovery-point snapshots in the source region for 1–5 days"
       ],
-      "answer": 0,
-      "explanation": "Backup reports (backed by a storage account and Log Analytics) provide built-in dashboards for jobs, usage, policies, and compliance across vaults."
+      "answers": [0, 1, 4],
+      "explanation": "Soft delete is 14 days (not 30), and Azure VMs are backed up via the VMSnapshot extension, not MARS. GRS is required for cross-region restore, and instant restore retains snapshots 1–5 days for fast restores."
+    },
+    {
+      "type": "match",
+      "question": "Match each Azure Backup restore path to the scenario it fits best.",
+      "pairs": [
+        {
+          "left": "File-level recovery",
+          "right": "Recover a few accidentally deleted files quickly without touching the VM itself"
+        },
+        {
+          "left": "Replace existing VM",
+          "right": "Restore disks in place when the OS is corrupted but the VM must keep its name, IP, and settings"
+        },
+        {
+          "left": "Restore as new VM",
+          "right": "Recreate a VM from a recovery point under a different name for validation or cloning"
+        },
+        {
+          "left": "Cross-region restore",
+          "right": "Restore VMs in the paired secondary region during a full primary-region outage"
+        }
+      ],
+      "explanation": "Pick the smallest recovery that meets the need: files → file-level recovery; same identity, broken OS → replace existing; a copy/clone → restore as new; regional disaster → cross-region restore from GRS replicas."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to recover a single deleted file from an Azure VM backup using file-level recovery, from first to last.",
+      "steps": [
+        "Open the backup item in the Recovery Services vault and select a recovery point from the list",
+        "Choose File Recovery and download the generated script for the VM's OS",
+        "Run the script on the VM to mount the recovery point's volumes as local drives",
+        "Browse the mounted drives, copy the needed files back, then unmount to close the connection"
+      ],
+      "explanation": "File-level recovery flow: pick the recovery point, generate and run the mount script on the VM, copy the files out, and unmount the volumes when done."
+    },
+    {
+      "type": "yesno",
+      "question": "A colleague makes claims about Azure Backup behavior. For each statement, select Yes if it is true, otherwise No.",
+      "statements": [
+        {
+          "statement": "Instant restore keeps VM recovery-point snapshots in the source region for up to 5 days so restores start in minutes.",
+          "answer": "Yes",
+          "explanation": "The instant restore snapshot tier (1–5 days) lets file-level and VM restores begin immediately without waiting for vault storage transfer."
+        },
+        {
+          "statement": "Using Replace existing VM preserves the original VM's name, NIC, and IP configuration.",
+          "answer": "Yes",
+          "explanation": "Replace existing overwrites the current VM's disks in place, keeping its identity; the pre-restore disks are snapshotted for safety."
+        },
+        {
+          "statement": "A Backup vault (not a Recovery Services vault) is required to back up Azure virtual machines.",
+          "answer": "No",
+          "explanation": "Azure VMs are protected by Recovery Services vaults. Backup vaults are the modern vault type for blobs and managed disks."
+        }
+      ],
+      "explanation": "Remember: instant restore = 1–5 day snapshot tier, replace existing keeps VM identity, and Azure VMs live in Recovery Services vaults while blobs/disks use Backup vaults."
     }
   ]
 }

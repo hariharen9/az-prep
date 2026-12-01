@@ -2,6 +2,7 @@
   "lessonSlug": "storage-account-fundamentals",
   "questions": [
     {
+      "type": "mcq",
       "question": "A colleague tries to create a storage account named 'My-Storage-Prod' and the deployment is rejected. What is the reason?",
       "options": [
         "Storage account names cannot contain hyphens or uppercase letters",
@@ -13,6 +14,7 @@
       "explanation": "Storage account names must be 3–24 characters, lowercase letters and digits only, globally unique in Azure. Uppercase letters and hyphens are invalid."
     },
     {
+      "type": "mcq",
       "question": "You need a storage account that supports hot, cool and archive access tiers for blob data at the lowest possible cost. Which account kind should you choose?",
       "options": [
         "General-purpose v1",
@@ -24,39 +26,7 @@
       "explanation": "Only General-purpose v2 supports blob access tiers. GPv1 lacks them, and BlockBlobStorage/FileStorage are premium accounts without tiering."
     },
     {
-      "question": "Which endpoint does a storage account named 'stgappdata' expose for its file shares?",
-      "options": [
-        "https://stgappdata.file.core.windows.net",
-        "https://stgappdata.files.core.windows.net",
-        "https://stgappdata.blob.core.windows.net",
-        "https://file.stgappdata.core.windows.net"
-      ],
-      "answer": 0,
-      "explanation": "Azure Files uses the 'file' subdomain: https://<account>.file.core.windows.net. Blob is 'blob', queue 'queue', table 'table'."
-    },
-    {
-      "question": "You need premium SSD performance for enterprise SMB file shares with provisioned IOPS. Which configuration should you deploy?",
-      "options": [
-        "General-purpose v2 with Standard performance",
-        "BlockBlobStorage account",
-        "FileStorage account (Premium file shares)",
-        "General-purpose v1 with Premium performance"
-      ],
-      "answer": 2,
-      "explanation": "Premium file shares require the FileStorage account kind. Premium block blobs use BlockBlobStorage; premium page blobs use StorageV2 premium."
-    },
-    {
-      "question": "Which statement about encryption at rest for Azure Storage is correct?",
-      "options": [
-        "Encryption must be explicitly enabled when creating the account",
-        "All data is encrypted at rest by default using Microsoft-managed keys",
-        "Customer-managed keys are stored in Azure App Configuration",
-        "Only blob data is encrypted; file shares are not"
-      ],
-      "answer": 1,
-      "explanation": "Encryption at rest is enabled by default for all services and cannot be disabled. Microsoft-managed keys are the default; CMK lives in Azure Key Vault."
-    },
-    {
+      "type": "mcq",
       "question": "Your company requires that all client connections to the storage account use TLS 1.2 or higher. What should you configure?",
       "options": [
         "Disable shared key access",
@@ -68,6 +38,7 @@
       "explanation": "'Secure transfer required' forces HTTPS/SMB encryption, and the account's minimum TLS version setting enforces TLS 1.2+. Shared key access is unrelated to TLS."
     },
     {
+      "type": "mcq",
       "question": "After creating a storage account, an administrator wants to rename it from 'stg-old' to 'stg-new'. What should they do?",
       "options": [
         "Rename the account in the portal Configuration blade",
@@ -79,15 +50,62 @@
       "explanation": "Storage account names cannot be changed after creation. The only option is to create a new account and copy/move the data."
     },
     {
-      "question": "Which service in a storage account is designed for asynchronous application messaging with decoupled components?",
+      "type": "multi",
+      "question": "Select all that apply. Which naming rules apply to Azure storage account names?",
       "options": [
-        "Blob storage",
-        "Table storage",
-        "Queue storage",
-        "File storage"
+        "Names must be 3–24 characters long",
+        "Names may contain only lowercase letters and digits",
+        "Names must be globally unique across all of Azure",
+        "Hyphens are allowed after the first character",
+        "Uppercase letters are allowed if the name is quoted"
       ],
-      "answer": 2,
-      "explanation": "Queue storage stores messages for asynchronous, decoupled communication between application components. Table is NoSQL data, File is SMB/NFS shares."
+      "answers": [0, 1, 2],
+      "explanation": "Storage account names are 3–24 characters of lowercase letters and digits only, and must be unique across Azure because the name forms part of the public endpoint URL. Hyphens and uppercase letters are never permitted."
+    },
+    {
+      "type": "match",
+      "question": "Match each storage service in a storage account to the workload it is designed for.",
+      "pairs": [
+        {
+          "left": "Blob storage",
+          "right": "Massive unstructured object data such as documents, images and backups"
+        },
+        {
+          "left": "File storage",
+          "right": "Fully managed SMB and NFS file shares, mountable in the cloud or on-premises"
+        },
+        {
+          "left": "Queue storage",
+          "right": "Asynchronous messaging that decouples application components"
+        },
+        {
+          "left": "Table storage",
+          "right": "NoSQL key/attribute storage for large volumes of semi-structured data"
+        }
+      ],
+      "explanation": "Each storage account exposes four data services: Blobs for objects, Files for SMB/NFS shares, Queues for decoupled asynchronous messaging, and Tables for NoSQL key/attribute data."
+    },
+    {
+      "type": "yesno",
+      "question": "A team wants to host a public-facing website's images in blob storage and is preparing the account. The goal: comply with Azure naming rules and enable access-tier support while minimizing cost. Does the proposed approach meet the goal?",
+      "statements": [
+        {
+          "statement": "Name the account 'mediaimages2024'.",
+          "answer": "Yes",
+          "explanation": "The name is 14 characters of lowercase letters and digits only, and satisfies the 3–24 character rule."
+        },
+        {
+          "statement": "Name the account 'Media-Images-2024'.",
+          "answer": "No",
+          "explanation": "Uppercase letters and hyphens are invalid in storage account names; the deployment would be rejected."
+        },
+        {
+          "statement": "Create the account as General-purpose v2 with Standard performance.",
+          "answer": "Yes",
+          "explanation": "GPv2 with Standard performance supports hot/cool/cold/archive blob tiers at the lowest cost; premium accounts do not support tiering."
+        }
+      ],
+      "explanation": "Valid names are 3–24 lowercase letters/digits, globally unique; only GPv2 Standard supports blob access tiers."
     }
   ]
 }

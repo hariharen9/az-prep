@@ -16,6 +16,86 @@ export interface Lesson {
   content: string;
 }
 
+/* ---------------- question types ---------------- */
+
+export interface McqQuestion {
+  type: "mcq";
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+}
+
+export interface MultiQuestion {
+  type: "multi";
+  question: string;
+  options: string[];
+  answers: number[];
+  explanation: string;
+}
+
+export interface OrderQuestion {
+  type: "order";
+  question: string;
+  /** steps listed in the CORRECT order; the UI shuffles them */
+  steps: string[];
+  explanation: string;
+}
+
+export interface MatchQuestion {
+  type: "match";
+  question: string;
+  pairs: { left: string; right: string }[];
+  explanation: string;
+}
+
+export interface YesNoStatement {
+  statement: string;
+  answer: "Yes" | "No";
+  explanation: string;
+}
+
+export interface YesNoQuestion {
+  type: "yesno";
+  question: string;
+  statements: YesNoStatement[];
+  explanation?: string;
+}
+
+export type Question =
+  | McqQuestion
+  | MultiQuestion
+  | OrderQuestion
+  | MatchQuestion
+  | YesNoQuestion;
+
+export function normalizeQuestion(raw: unknown): Question | null {
+  const q = raw as Record<string, unknown>;
+  if (!q || typeof q.question !== "string") return null;
+  switch (q.type) {
+    case "multi":
+      if (!Array.isArray(q.options) || !Array.isArray(q.answers)) return null;
+      return q as unknown as MultiQuestion;
+    case "order":
+      if (!Array.isArray(q.steps)) return null;
+      return q as unknown as OrderQuestion;
+    case "match":
+      if (!Array.isArray(q.pairs)) return null;
+      return q as unknown as MatchQuestion;
+    case "yesno":
+      if (!Array.isArray(q.statements)) return null;
+      return q as unknown as YesNoQuestion;
+    default:
+      if (!Array.isArray(q.options) || typeof q.answer !== "number") return null;
+      return { ...(q as unknown as McqQuestion), type: "mcq" };
+  }
+}
+
+/** True when a question type is self-contained enough for the exam pool. */
+export function isExamEligible(q: Question): boolean {
+  return q.type !== "yesno";
+}
+
 export interface QuizQuestion {
   question: string;
   options: string[];
@@ -25,7 +105,13 @@ export interface QuizQuestion {
 
 export interface Quiz {
   lessonSlug: string;
-  questions: QuizQuestion[];
+  questions: Question[];
+  /** optional attached case study rendered with tabs before its questions */
+  caseStudy?: {
+    title: string;
+    scenario: string;
+    tabs: { name: string; content: string }[];
+  };
 }
 
 export interface ModuleData {
@@ -105,14 +191,23 @@ export function getModule(moduleId: string): ModuleData | null {
     for (const file of fs.readdirSync(quizzesDir)) {
       if (!file.endsWith(".json")) continue;
       const slug = file.replace(/\.json$/, "");
-      const quiz = safeJsonParse<Quiz>(
+      const raw = safeJsonParse<Record<string, unknown>>(
         fs.readFileSync(path.join(quizzesDir, file), "utf-8"),
-        { lessonSlug: slug, questions: [] }
+        {}
       );
-      if (quiz.questions.length > 0) {
-        quizzes[slug] = quiz;
-        questionCount += quiz.questions.length;
+      const questions = Array.isArray(raw.questions)
+        ? (raw.questions
+            .map(normalizeQuestion)
+            .filter((q): q is Question => q !== null))
+        : [];
+      if (questions.length === 0) continue;
+      const quiz: Quiz = { lessonSlug: slug, questions };
+      const cs = raw.caseStudy as Quiz["caseStudy"] | undefined;
+      if (cs && Array.isArray(cs.tabs) && cs.title) {
+        quiz.caseStudy = cs;
       }
+      quizzes[slug] = quiz;
+      questionCount += questions.length;
     }
   }
 
@@ -149,8 +244,10 @@ export function getLesson(
   return { module, lesson: module.lessons[index], index };
 }
 
-/** Flat list of every question across all modules — used by the exam simulator. */
-export interface ExamQuestion extends QuizQuestion {
+/** Flat list of every exam-eligible question — used by the exam simulator. */
+export interface ExamQuestion {
+  key: string;
+  q: Question;
   moduleId: string;
   lessonSlug: string;
   lessonTitle: string;
@@ -163,11 +260,27 @@ export function getAllQuestions(): ExamQuestion[] {
       const quiz = module.quizzes[lesson.slug];
       if (!quiz) continue;
       for (const q of quiz.questions) {
+        if (!isExamEligible(q)) continue;
         out.push({
-          ...q,
+          key: `${module.id}/${lesson.slug}/${q.type}/${q.question.slice(0, 40)}`,
+          q,
           moduleId: module.id,
           lessonSlug: lesson.slug,
           lessonTitle: lesson.title,
+        });
+      }
+    }
+    // case studies are self-contained exam items too
+    for (const [slug, quiz] of Object.entries(module.quizzes)) {
+      if (!quiz.caseStudy) continue;
+      for (const q of quiz.questions) {
+        if (!isExamEligible(q)) continue;
+        out.push({
+          key: `${module.id}/${slug}/${q.type}/${q.question.slice(0, 40)}`,
+          q,
+          moduleId: module.id,
+          lessonSlug: slug,
+          lessonTitle: quiz.caseStudy.title,
         });
       }
     }

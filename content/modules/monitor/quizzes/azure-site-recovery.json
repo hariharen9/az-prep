@@ -2,6 +2,7 @@
   "lessonSlug": "azure-site-recovery",
   "questions": [
     {
+      "type": "mcq",
       "question": "Your organization requires that no more than 15 minutes of data can be lost in a disaster, and services must be back online within 2 hours. What are these two values called?",
       "options": [
         "RTO = 15 minutes, RPO = 2 hours",
@@ -13,6 +14,7 @@
       "explanation": "RPO (Recovery Point Objective) is the acceptable data loss measured backward in time (15 minutes). RTO (Recovery Time Objective) is the acceptable downtime until the service is restored (2 hours)."
     },
     {
+      "type": "mcq",
       "question": "You are replicating an Azure VM to a secondary region. Which component installed on the VM captures disk writes and forwards them to the cache storage account?",
       "options": [
         "The Azure Monitor Agent",
@@ -24,6 +26,7 @@
       "explanation": "The mobility service, pushed automatically when you enable replication, captures disk writes on each protected VM and sends them to the cache storage account, which feeds the target storage in the secondary region."
     },
     {
+      "type": "mcq",
       "question": "You want to validate your disaster recovery setup by bringing up replicas in the secondary region without affecting production. Which operation should you run?",
       "options": [
         "Planned failover",
@@ -35,6 +38,7 @@
       "explanation": "Test failover creates VMs in a separate test network without affecting the source VMs or replication. After verification you run cleanup test failover."
     },
     {
+      "type": "mcq",
       "question": "Why should a test failover use a separate virtual network rather than the production DR network in the target region?",
       "options": [
         "Test failover only works with vNets that have NSGs",
@@ -46,6 +50,7 @@
       "explanation": "Test failover VMs use the same IP configuration as the source VMs; placing them in the production network causes IP conflicts and real disruptions. Use an isolated test vNet."
     },
     {
+      "type": "mcq",
       "question": "A real disaster affects the primary region. Which failover type should you run, and what happens to the source VMs?",
       "options": [
         "Planned failover; source VMs perform a final sync and shut down",
@@ -57,6 +62,7 @@
       "explanation": "Unplanned failover is for real outages where the source region is unavailable. Replicas start in the secondary region from the latest recovered point, accepting data loss up to the RPO."
     },
     {
+      "type": "mcq",
       "question": "During failback you need a database VM to start before the web VMs, with a script updating connection strings in between. Which ASR feature orchestrates this?",
       "options": [
         "A recovery plan with ordered groups",
@@ -68,6 +74,7 @@
       "explanation": "Recovery plans group VMs into ordered groups with manual or scripted steps between them, automating boot order and dependencies to reduce RTO."
     },
     {
+      "type": "mcq",
       "question": "What must you do after a failover job completes to make the replica VMs in the secondary region authoritative?",
       "options": [
         "Run a test failover",
@@ -79,15 +86,74 @@
       "explanation": "A failover isn't finalized until you commit. Commit makes the target VMs authoritative; then you can reprotect/fail back when the source region recovers."
     },
     {
-      "question": "Which statement best describes the difference between Azure Backup and Azure Site Recovery?",
+      "type": "multi",
+      "question": "Select all that apply. Which of the following belong to Azure Site Recovery rather than Azure Backup?",
       "options": [
-        "Backup restores data from points in time; ASR keeps workloads running via replication and failover",
-        "Backup replicates VMs to another region; ASR restores individual files",
-        "They are the same service with different pricing tiers",
-        "Backup requires a mobility agent; ASR uses snapshots only"
+        "The mobility service capturing disk writes on protected VMs",
+        "Test failover into an isolated virtual network",
+        "Soft delete retaining deleted backup data for 14 days",
+        "A cache storage account in the source region for replication writes",
+        "The instant restore snapshot tier for fast restores"
       ],
-      "answer": 0,
-      "explanation": "Azure Backup protects data with recovery points (VM, disk, file restores). Azure Site Recovery protects workload availability by replicating VMs and failing them over to a secondary region. Mature designs use both."
+      "answers": [0, 1, 3],
+      "explanation": "Mobility service, test failover, and the cache storage account are ASR replication concepts. Soft delete and the instant restore snapshot tier are Azure Backup safety features."
+    },
+    {
+      "type": "order",
+      "question": "Order the lifecycle of protecting an Azure VM with Azure Site Recovery, from first to last.",
+      "steps": [
+        "Enable replication — the mobility service installs and the initial replication copies the disks",
+        "Run a test failover into an isolated network, verify the workload, then clean up",
+        "During an actual outage, run an unplanned failover to bring replicas online in the secondary region",
+        "Commit the failover so the secondary-region VMs become authoritative",
+        "Reprotect the VMs and fail back to the primary region once it recovers"
+      ],
+      "explanation": "The ASR lifecycle: enable replication (initial copy) → validate with test failover → unplanned failover in a real outage → commit to finalize → reprotect and fail back when the primary is healthy."
+    },
+    {
+      "type": "match",
+      "question": "Match each ASR / BCDR concept to its correct description.",
+      "pairs": [
+        {
+          "left": "RPO",
+          "right": "Maximum acceptable data loss, measured backward in time since the last recovered point"
+        },
+        {
+          "left": "RTO",
+          "right": "Maximum acceptable downtime from failure until the service is restored"
+        },
+        {
+          "left": "Recovery plan",
+          "right": "Ordered groups of VMs with manual or scripted steps that automate boot order during failover"
+        },
+        {
+          "left": "Cache storage account",
+          "right": "Staging location in the source region where the mobility service sends disk writes before replication"
+        }
+      ],
+      "explanation": "RPO is about data loss, RTO about downtime, recovery plans orchestrate boot order, and the cache storage account buffers replication traffic from the source region."
+    },
+    {
+      "type": "yesno",
+      "question": "Your DR lead makes claims about ASR failover behavior. For each statement, select Yes if it is true, otherwise No.",
+      "statements": [
+        {
+          "statement": "An unplanned failover can lose data, up to the RPO, because replication is asynchronous.",
+          "answer": "Yes",
+          "explanation": "Azure-to-Azure replication is asynchronous with near-continuous copy; an unplanned failover recovers to the latest recovered point, accepting data loss within the RPO."
+        },
+        {
+          "statement": "A test failover affects the production VMs in the primary region and should be scheduled during maintenance.",
+          "answer": "No",
+          "explanation": "Test failover creates isolated VMs in a separate network and has zero impact on production VMs or ongoing replication — that is exactly why it is safe to run anytime."
+        },
+        {
+          "statement": "A failover must be committed before the replica VMs in the secondary region become the authoritative copies.",
+          "answer": "Yes",
+          "explanation": "Commit finalizes the failover and makes the target VMs authoritative; only after commit can you reprotect and plan the failback."
+        }
+      ],
+      "explanation": "Core failover facts: unplanned failover accepts RPO-level data loss, test failover is non-disruptive by design, and commit finalizes every failover."
     }
   ]
 }

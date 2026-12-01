@@ -2,92 +2,86 @@
   "lessonSlug": "managing-vms",
   "questions": [
     {
-      "question": "You resize a VM from Standard_B2s to Standard_D4s_v5. The target size is not available on the hardware cluster hosting the VM. What happens?",
+      "type": "mcq",
+      "question": "You resize a VM from Standard_B2s to Standard_D4s_v5. The target size is not available on the cluster where the VM currently runs. What happens?",
       "options": [
-        "The resize completes online with no interruption",
-        "The VM is deallocated, resized and restarted, causing full downtime",
-        "The resize request is rejected and you must create a new VM",
-        "Azure migrates the VM to another region where the size exists"
+        "The resize fails permanently and you must redeploy the VM from scratch",
+        "The resize requires the VM to be deallocated (restarted) so it can be placed on a cluster that offers the new size",
+        "Azure automatically switches the VM to another region",
+        "You must first delete all data disks"
       ],
       "answer": 1,
-      "explanation": "When the new size isn't available on the current cluster, the VM must be stopped (deallocated) first, resized, then restarted — resulting in full downtime and possibly a changed dynamic public IP."
+      "explanation": "If the new size is unavailable on the current cluster, the VM must be deallocated so it can be reallocated to a cluster that has the size — a restart-level action."
     },
     {
-      "question": "You want to move a VM with its NIC, disks and public IP to a different resource group. What must you include in the move operation?",
+      "type": "mcq",
+      "question": "You must run a diagnostic script inside a VM that has no public IP, no Bastion, and no jumpbox. Which feature lets you execute it remotely from the portal, CLI or PowerShell?",
       "options": [
-        "Only the VM resource; dependencies move automatically",
-        "The VM and all its dependent resources (NIC, disks, public IP, availability set) together",
-        "Nothing; VMs cannot move between resource groups",
-        "Only the VM and its OS disk; NICs stay behind"
-      ],
-      "answer": 1,
-      "explanation": "Resource moves validate the dependency chain — all dependent resources must be moved in the same operation with the VM."
-    },
-    {
-      "question": "A VM is unreachable via RDP/SSH and you suspect a problem with the underlying host. You need to move it to a new host. Which action should you take?",
-      "options": [
-        "Restart the VM from the portal",
-        "Redeploy the VM",
-        "Resize the VM",
-        "Delete and recreate the VM from the snapshot"
-      ],
-      "answer": 1,
-      "explanation": "Redeploying moves the VM to a new physical host within the same cluster, designed exactly for host-related unreachability. It reboots the VM and clears the temp disk."
-    },
-    {
-      "question": "You must run a diagnostic script inside a VM that has no public IP, no Bastion, and no jumpbox access. What should you use?",
-      "options": [
-        "Azure Bastion",
-        "Run Command (az vm run-command invoke)",
         "Custom Script Extension",
-        "Serial console via the public IP"
+        "Run command",
+        "Redeploy the VM",
+        "Serial Console"
       ],
       "answer": 1,
-      "explanation": "Run Command executes scripts inside the VM through the VM Agent over the Azure fabric, requiring no inbound connectivity to the VM."
+      "explanation": "Run command executes scripts in the VM through the VM agent over the Azure fabric — no inbound connectivity, public IP or SSH/RDP session required."
     },
     {
-      "question": "You expand a VM's OS disk from 128 GB to 256 GB in the portal. What else must you do?",
-      "options": [
-        "Nothing; the guest volume grows automatically",
-        "Deallocate the VM first (for OS disks), then extend the volume inside the guest OS",
-        "Restart the VM and the filesystem extends automatically",
-        "Format the new space as a separate partition in Disk Management"
-      ],
-      "answer": 1,
-      "explanation": "OS disk expansion requires the VM to be deallocated, and the volume/filesystem inside the guest must still be extended (Resize-Partition on Windows, growpart/resize2fs on Linux)."
-    },
-    {
-      "question": "What is the key difference between full and incremental snapshots?",
-      "options": [
-        "Full snapshots copy every block; incremental snapshots store only blocks changed since the last snapshot",
-        "Full snapshots are crash-consistent; incremental snapshots are application-consistent",
-        "Incremental snapshots can only be taken when the disk is detached",
-        "Full snapshots work only on Ultra Disks"
-      ],
-      "answer": 0,
-      "explanation": "Incremental snapshots capture only changed blocks since the last snapshot, making them faster and cheaper for frequent backups. Full snapshots copy the entire disk."
-    },
-    {
+      "type": "mcq",
       "question": "You delete a VM using az vm delete. Which resources remain and continue to incur charges?",
       "options": [
-        "Nothing; all related resources are deleted automatically",
-        "Only the OS disk",
-        "The managed disks (OS and data), NIC(s) and public IP address",
-        "The NIC and public IP only; disks are deleted"
+        "Nothing; everything is deleted with the VM",
+        "Only the NIC; disks and public IP are deleted",
+        "The OS and data disks, NICs and public IP addresses remain and are billed",
+        "Only the resource group"
       ],
       "answer": 2,
-      "explanation": "Deleting a VM leaves its disks, NICs and public IP behind — all of which keep billing. This is the classic cleanup trap."
+      "explanation": "Deleting a VM leaves the managed disks, NICs and public IPs behind — the classic billing trap. Remove them explicitly if they are not needed."
     },
     {
-      "question": "You need point-in-time copies of a VM's disks before a risky application upgrade, with application-consistent multi-disk snapshots. Which approach is correct?",
+      "type": "multi",
+      "question": "Select all that apply. Which actions can you perform on a running Azure VM's disks?",
       "options": [
-        "Take individual snapshots of each disk with the VM running",
-        "Use Azure Backup, which coordinates VSS-based application-consistent snapshots across disks",
-        "Run az disk update --snapshot on each disk",
-        "Copy the VHD blobs with az storage blob copy while the VM runs"
+        "Attach a data disk while the VM is running",
+        "Expand a data disk's size in Azure, then extend the partition inside the OS",
+        "Create an incremental snapshot of a data disk while the VM is running",
+        "Shrink an existing managed disk's size in place",
+        "Convert a Standard HDD data disk to Premium SSD without downtime"
       ],
-      "answer": 1,
-      "explanation": "Individual snapshots are per-disk and only crash-consistent. Application-consistent multi-disk recovery requires Azure Backup (or a comparable orchestrated backup solution)."
+      "answers": [0, 1, 2],
+      "explanation": "Disks can be attached, expanded (with an in-OS partition/filesystem extension afterwards) and snapshotted live. Managed disks cannot be shrunk in place, and SKU changes such as Standard HDD to Premium SSD require the disk to be detached or the VM stopped, so they are not zero-downtime running-VM actions."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps needed to expand a VM's OS disk from 128 GB to 256 GB and actually use the new space, from first to last.",
+      "steps": [
+        "Increase the OS disk size to 256 GB in the portal, CLI or PowerShell (running or stopped, depending on the disk)",
+        "Restart the VM if the change required a deallocation",
+        "Extend the partition inside the operating system (Disk Management on Windows, growpart/parted on Linux)",
+        "Extend the filesystem to fill the grown partition (xfs_growfs or resize2fs on Linux, automatic on Windows)"
+      ],
+      "explanation": "Resizing the disk in Azure only makes the space available; the OS-level partition and filesystem must then be extended to use it."
+    },
+    {
+      "type": "yesno",
+      "question": "Before a risky application upgrade, an administrator plans VM maintenance tasks. Answer Yes or No for each statement.",
+      "statements": [
+        {
+          "statement": "An incremental snapshot stores only the blocks that changed since the last snapshot.",
+          "answer": "Yes",
+          "explanation": "Incremental snapshots copy only changed blocks after the initial full backup, making them cheaper and faster than full snapshots."
+        },
+        {
+          "statement": "Snapshots of a disk can be taken while the VM is running with no downtime.",
+          "answer": "Yes",
+          "explanation": "Snapshots are point-in-time copies taken against the disk and work on a running VM, though flushing application state first gives a more consistent copy."
+        },
+        {
+          "statement": "Redeploying a VM preserves its data and moves it to a new host in Azure.",
+          "answer": "Yes",
+          "explanation": "Redeploy shuts down the VM, moves it to a new node in the same region, and powers it back on — disks and configuration are preserved. It is used to fix host-level problems."
+        }
+      ],
+      "explanation": "Snapshots (full or incremental) can be taken live, and redeploy is the safe way to escape a bad host without touching data."
     }
   ]
 }

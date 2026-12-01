@@ -1,0 +1,115 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Fabrikam Inc — Entra ID tenant cleanup",
+    "scenario": "Fabrikam Inc is a manufacturing company with 4,500 employees across three regions — Sydney, London, and Chicago — plus about 60 guest users from three vendor partners. All employees are licensed with Microsoft Entra ID P1. A recent internal audit found that groups are maintained manually, regional IT staff hold tenant-wide administrator roles, 22 guests have not signed in for over 120 days, and a deleted employee's group memberships were lost last month. You are the Azure administrator engaged to clean up and modernize the tenant.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Fabrikam has a single Microsoft Entra tenant with a verified custom domain, fabrikam.com. All security groups use assigned membership, maintained by hand by the helpdesk; a Sales group must currently be updated manually whenever a salesperson is hired, leaves, or transfers between the Chicago and London offices. Each region's two IT staff members hold the tenant-wide User Administrator role. The 60 vendor guests are members of a Vendors security group; 22 of them have had no sign-ins for more than 120 days. New hires are created one at a time by the helpdesk, and last month a deleted employee was recreated with the same UPN, which produced a new account with none of the old group memberships."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "Fabrikam wants to minimize administrative effort for all identity operations. Regional IT staff must be able to administer only the users in their own region — never users in other regions. No guest should retain access to Fabrikam resources indefinitely without a periodic review. Onboarding of large groups of seasonal workers must be fast and repeatable."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "Membership of the Sales group must be derived automatically from each user's department and country attributes. Seasonal workers must be created in bulk, with Microsoft 365 licenses assigned as part of onboarding. When an employee account is deleted by mistake, it must be recoverable with its group memberships intact. Guest cleanup must run automatically every quarter without an administrator manually reviewing each guest account."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "Fabrikam HR needs to onboard 250 seasonal workers at once, and each worker must receive a Microsoft 365 license as part of onboarding. Which approach should you recommend?",
+      "options": [
+        "Use Bulk create under Users > Bulk operations with a CSV template that includes each user's usage location",
+        "Use Bulk invite under Users > Bulk operations to invite the workers as guests",
+        "Create a dynamic security group whose rule matches the seasonal workers' department",
+        "Have the helpdesk create the 250 accounts one at a time with auto-generated passwords"
+      ],
+      "answer": 0,
+      "explanation": "Bulk create uses a CSV template (UPN, display name, initial password, usage location) and runs asynchronously. Usage location in the CSV is what makes the subsequent license assignment possible. Bulk invite (B) is for B2B guests, a dynamic group (C) controls membership of existing accounts rather than creating them, and manual creation (D) fails the efficiency requirement."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. You convert the Sales security group to dynamic user membership with the rule (user.department -eq \"Sales\") -and (user.country -eq \"United States\") for the Chicago office. Which two outcomes are correct?",
+      "options": [
+        "Users whose department and country attributes match are added to and removed from the group automatically",
+        "Administrators can no longer manually add or remove members of the group",
+        "The group requires Microsoft Entra ID P2 licenses for its members",
+        "The rule also automatically matches guest users from the London office"
+      ],
+      "answers": [0, 1],
+      "explanation": "Dynamic membership is rule-driven: matching attribute changes update membership automatically, and manual member editing is disabled. Dynamic groups require P1, not P2 (C), and this rule targets department Sales and country United States — London guests match neither condition (D)."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps of delegating administration for the Sydney region, from first to last.",
+      "steps": [
+        "Create an administrative unit named Sydney and add the Sydney users to it",
+        "Assign the User Administrator and Helpdesk Administrator roles to the Sydney IT staff, scoped to the Sydney administrative unit",
+        "Remove the tenant-wide User Administrator role assignments from the Sydney IT staff",
+        "Verify that the Sydney IT staff see and can manage only the Sydney users in the Microsoft Entra admin center"
+      ],
+      "explanation": "Delegate in this sequence: create and populate the AU, assign the roles at AU scope, then remove the over-privileged tenant-wide assignments, and finally verify the scoped experience. Skipping the removal step would leave the staff with rights over all 4,500 employees."
+    },
+    {
+      "type": "match",
+      "question": "Match each Fabrikam requirement to the Microsoft Entra feature that satisfies it.",
+      "pairs": [
+        {
+          "left": "Sydney IT staff manage only Sydney users",
+          "right": "Administrative unit with User Administrator and Helpdesk Administrator assigned at AU scope"
+        },
+        {
+          "left": "Sales group membership derived from department and country",
+          "right": "Security group with dynamic user membership rule"
+        },
+        {
+          "left": "Inactive guests removed automatically every quarter",
+          "right": "Access review scoped to Guest users only with auto-apply results"
+        },
+        {
+          "left": "250 seasonal workers created at once with license-ready attributes",
+          "right": "Bulk create with the CSV template, including usage location"
+        }
+      ],
+      "explanation": "Regional role delegation = administrative units; attribute-driven membership = dynamic groups; recurring guest certification = access reviews; mass account creation = bulk create. Each is the only feature that meets its requirement."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nThe 22 Fabrikam guests that have been inactive for over 120 days must lose access to the Vendors group automatically every quarter, unless a reviewer confirms they still need access.",
+      "statements": [
+        {
+          "statement": "Create an access review on the Vendors group scoped to 'Guest users only', recurring quarterly, with auto-apply results set to remove access.",
+          "answer": "Yes",
+          "explanation": "A recurring guest-only access review with auto-apply removes guests the reviewer does not confirm, automatically (Entra ID P2 is required for the reviewers/creators)."
+        },
+        {
+          "statement": "Convert the Vendors group to dynamic membership with the rule (user.userType -eq \"Guest\").",
+          "answer": "No",
+          "explanation": "The rule would match every guest, including the 22 inactive ones, and dynamic rules cannot evaluate sign-in activity or 'still needs access'. Nothing would be removed."
+        },
+        {
+          "statement": "Have an administrator select all 60 guests under Users each quarter and run Bulk delete.",
+          "answer": "No",
+          "explanation": "Bulk delete is manual and unconditional: it would also remove the 38 active guests, forcing partners through re-invitation, and it isn't the automated quarterly review the goal requires."
+        }
+      ],
+      "explanation": "Exam pattern: periodic verification plus automatic removal = access review, Guest users only, auto-apply."
+    },
+    {
+      "type": "mcq",
+      "question": "A Fabrikam helpdesk agent deletes an employee's account in error. The employee must be back to work with all group memberships and license assignments intact. What should the agent do?",
+      "options": [
+        "Recreate the account with the same UPN and ask each group owner to re-add the user",
+        "Restore the account from Entra ID > Users > Deleted users within 30 days of the deletion",
+        "Submit a support ticket to Microsoft to restore the object from backup",
+        "Nothing — deleted accounts are permanently removed immediately"
+      ],
+      "answer": 1,
+      "explanation": "Deletion is a soft delete: the account sits in Deleted users for 30 days and restoring it brings back the memberships and relationships. Recreating with the same UPN creates a new object ID with no memberships (A) — exactly the mistake Fabrikam made last month; there is no Microsoft-side backup restore (C), and immediate permanent removal is false (D)."
+    }
+  ]
+}

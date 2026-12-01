@@ -2,62 +2,19 @@
   "lessonSlug": "rbac-roles-and-assignments",
   "questions": [
     {
+      "type": "mcq",
       "question": "A user must be able to create and manage virtual machines in a resource group but must NOT be able to grant access to other users. Which role should you assign?",
-      "options": ["Owner", "Contributor", "Reader", "User Access Administrator"],
+      "options": [
+        "Owner",
+        "Contributor",
+        "Reader",
+        "User Access Administrator"
+      ],
       "answer": 1,
       "explanation": "Contributor can create and manage all resources but cannot manage role assignments. Owner adds access management, which is explicitly excluded here."
     },
     {
-      "question": "Users must upload and download blobs in a storage account using their Microsoft Entra credentials. You assigned them Contributor on the storage account, but they cannot access blobs. Why?",
-      "options": [
-        "Contributor is a read-only role",
-        "Contributor is a management-plane role; blob content access requires a data-plane role such as Storage Blob Data Contributor",
-        "Blobs can only be accessed with account keys",
-        "The users need Owner instead"
-      ],
-      "answer": 1,
-      "explanation": "Management-plane roles (Contributor, Owner) do not grant data-plane access. Assign a data role like Storage Blob Data Contributor (or Reader for read-only) for Entra-authenticated content access."
-    },
-    {
-      "question": "Which role can view Azure resources and manage role assignments, but cannot create or modify resources?",
-      "options": ["Reader", "Contributor", "User Access Administrator", "Owner"],
-      "answer": 2,
-      "explanation": "User Access Administrator manages access only — viewing and assigning roles (and locks) — without rights to manage the resources themselves."
-    },
-    {
-      "question": "You must assign a role to a team of 25 users with a single role assignment, minimizing assignments against the subscription limit. What should you do?",
-      "options": [
-        "Create 25 individual assignments — limits are not a concern",
-        "Create a Microsoft Entra security group, add the 25 users, and assign the role to the group",
-        "Assign the role to the subscription and rely on inheritance",
-        "Create a custom role that includes all 25 users"
-      ],
-      "answer": 1,
-      "explanation": "Role assignments per subscription are limited to roughly 4,000; assigning to an Entra group covers many users with one assignment and simplifies onboarding/offboarding."
-    },
-    {
-      "question": "Which CLI command correctly assigns the Contributor role on resource group rg-prod to a user?",
-      "options": [
-        "az role assignment create --role Contributor --assignee user@contoso.com --resource-group rg-prod",
-        "az role create --name Contributor --user user@contoso.com --group rg-prod",
-        "az account set --role Contributor --scope rg-prod",
-        "az role assignment add --role Contributor --user user@contoso.com --resource-group rg-prod"
-      ],
-      "answer": 0,
-      "explanation": "az role assignment create takes the role, the assignee, and the scope (--resource-group, --subscription, or --scope)."
-    },
-    {
-      "question": "A developer left the company and their account was deleted. In the portal, their role assignments now show 'Identity not found'. What should you do?",
-      "options": [
-        "Nothing — the assignments automatically delete themselves",
-        "Recreate the user account with the same name",
-        "Remove the orphaned role assignments to clean up and free assignment slots",
-        "Convert the assignments to deny assignments"
-      ],
-      "answer": 2,
-      "explanation": "Deleting a principal without removing its assignments leaves orphaned entries ('Identity not found') that still count against limits until removed."
-    },
-    {
+      "type": "mcq",
       "question": "A CI/CD pipeline must deploy resources into one resource group only, with least privilege. What is the best configuration?",
       "options": [
         "Assign Owner to the pipeline's service principal at the subscription scope",
@@ -69,15 +26,51 @@
       "explanation": "Least privilege for pipelines: scope Contributor to just the target resource group, preferably via a managed identity so no secret is stored."
     },
     {
-      "question": "Which built-in role would you assign so a user can list and regenerate a storage account's access keys?",
+      "type": "multi",
+      "question": "Which two built-in roles include the ability to manage role assignments for other users?",
       "options": [
-        "Storage Blob Data Reader",
-        "Storage Account Key Operator Service Role",
+        "Owner",
+        "User Access Administrator",
+        "Contributor",
         "Reader",
         "Storage Blob Data Contributor"
       ],
-      "answer": 1,
-      "explanation": "The Storage Account Key Operator Service Role grants list/regenerate of account keys — a management-plane action that indirectly provides full data access through those keys."
+      "answers": [0, 1],
+      "explanation": "Only Owner and User Access Administrator can create and remove role assignments. Contributor manages resources but cannot delegate access; Storage Blob Data Contributor is a data-plane role with no access-management rights."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps of granting a group of 25 developers Contributor access to a resource group in the portal, from first to last.",
+      "steps": [
+        "Open the target resource group and select Access control (IAM)",
+        "Select Add → Add role assignment and choose the Contributor role",
+        "On the Members tab, set 'Assign access to' to User, group, or service principal and select the developers' Microsoft Entra group",
+        "Review the assignment details and select Review + assign to create the single group-based assignment",
+        "Verify the assignment appears in the Role assignments list for the resource group"
+      ],
+      "explanation": "Assigning the role to a group produces one assignment for all 25 users instead of 25 individual assignments — the correct way to stay under role-assignment limits and simplify offboarding (remove the user from the group)."
+    },
+    {
+      "type": "yesno",
+      "question": "Users must upload and download blobs in a storage account using their Microsoft Entra credentials. The team was assigned Contributor on the storage account, but blob access still fails. Does each proposed fix meet the goal?",
+      "statements": [
+        {
+          "statement": "Assign the Storage Blob Data Contributor role on the storage account (or its containers) to the users' group.",
+          "answer": "Yes",
+          "explanation": "Blob data access is a data-plane operation. Storage Blob Data Contributor grants read/write of blob data through Microsoft Entra credentials, which Contributor (management plane) does not."
+        },
+        {
+          "statement": "Assign the Contributor role again at the container scope instead of the account scope.",
+          "answer": "No",
+          "explanation": "Contributor is a management-plane role at every scope; it never grants data-plane blob access. Scoping it differently does not fix the problem."
+        },
+        {
+          "statement": "After adding Storage Blob Data Contributor, the users can immediately access blobs using tools that support Microsoft Entra authentication (e.g., az storage blob with --auth-mode login).",
+          "answer": "Yes",
+          "explanation": "Once the data-plane role is assigned (after brief propagation), tools authenticating with Microsoft Entra credentials work without account keys."
+        }
+      ],
+      "explanation": "Management-plane roles (Owner/Contributor/Reader) do not grant data-plane access. Data-plane roles such as Storage Blob Data Contributor are required for Entra-based blob access."
     }
   ]
 }

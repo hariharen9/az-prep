@@ -2,6 +2,7 @@
   "lessonSlug": "load-balancing",
   "questions": [
     {
+      "type": "mcq",
       "question": "You need to route requests with the URL path /images/* to one set of VMs and all other paths to another, on a regional web tier. Which service fits?",
       "options": [
         "Azure Load Balancer",
@@ -13,6 +14,7 @@
       "explanation": "Path-based (and multi-site host-based) routing is an Application Gateway (Layer 7) capability. Azure Load Balancer is Layer 4 and cannot inspect URLs."
     },
     {
+      "type": "mcq",
       "question": "After upgrading to a Standard SKU load balancer, backend VMs can no longer reach the internet. Why?",
       "options": [
         "The Standard SKU blocks all outbound traffic until outbound rules are configured (no default SNAT)",
@@ -24,28 +26,7 @@
       "explanation": "Standard Load Balancer is secure by default: backends without another outbound path receive no SNAT unless you define outbound rules, add a NAT Gateway, or give them public IPs."
     },
     {
-      "question": "A load balancer health probe points to /health.aspx, which returns HTTP 404. What happens?",
-      "options": [
-        "Nothing, only TCP probes matter",
-        "All backends are marked unhealthy and receive no new traffic",
-        "The load balancer auto-fixes the path",
-        "Traffic is distributed but slower"
-      ],
-      "answer": 1,
-      "explanation": "An HTTP/HTTPS probe expects a 200 response on the configured path. A 404 marks every backend unhealthy, taking the entire pool out of rotation."
-    },
-    {
-      "question": "Which load balancer feature allows load-balancing every TCP/UDP port in a single rule, typically used behind network virtual appliances?",
-      "options": [
-        "Floating IP",
-        "Session persistence",
-        "HA ports rule",
-        "Outbound SNAT"
-      ],
-      "answer": 2,
-      "explanation": "An HA ports rule (frontend/backend port 0) load-balances all ports, which is how NVAs in an HA pair receive all flows."
-    },
-    {
+      "type": "mcq",
       "question": "A global e-commerce site needs HTTP traffic served from the closest region, with CDN caching and WAF at the edge. Which service is the best choice?",
       "options": [
         "Azure Load Balancer",
@@ -57,37 +38,50 @@
       "explanation": "Front Door is a global, anycast-based Layer 7 service with edge caching, TLS termination and WAF. Traffic Manager is DNS-based only (no caching/WAF); App Gateway and LB are regional."
     },
     {
-      "question": "You must load-balance non-HTTP TCP traffic across global endpoints, including on-premises, with no HTTP awareness. What do you choose?",
+      "type": "multi",
+      "question": "Select all that apply. Which capabilities belong to Application Gateway rather than Azure Load Balancer?",
       "options": [
-        "Application Gateway",
-        "Traffic Manager",
-        "Front Door",
-        "Internal Load Balancer"
+        "Path-based URL routing (/images/* to one pool, the rest to another)",
+        "HA ports rule load-balancing every TCP/UDP port",
+        "Host-based multi-site routing for several domains on one listener set",
+        "Cookie-based session affinity for HTTP sessions",
+        "Pure TCP port forwarding with no HTTP awareness"
       ],
-      "answer": 1,
-      "explanation": "Traffic Manager operates at the DNS level, can route to any public endpoint (Azure, on-prem, other clouds) and is protocol-agnostic — ideal for non-HTTP global failover."
+      "answers": [0, 2, 3],
+      "explanation": "Path/host-based routing and cookie affinity are Layer 7 Application Gateway features. HA ports and protocol-agnostic TCP/UDP forwarding are Azure Load Balancer (Layer 4) capabilities."
     },
     {
-      "question": "Which statements about Application Gateway v2 are true? (Select the best answer.)",
-      "options": [
-        "It requires a Basic SKU public IP and manual scaling only",
-        "It supports autoscaling, zone redundancy, static public IP, and the WAF SKU",
-        "It can only route by host name",
-        "It shares its subnet with VMs"
+      "type": "match",
+      "question": "Match each load-balancing service to the scenario it fits best.",
+      "pairs": [
+        { "left": "Azure Load Balancer", "right": "Regional Layer 4 TCP/UDP distribution, including HA ports for NVAs" },
+        { "left": "Application Gateway", "right": "Regional Layer 7 routing by path or host, with WAF against SQL injection and XSS" },
+        { "left": "Front Door", "right": "Global anycast Layer 7 at the edge, with caching, TLS termination and WAF" },
+        { "left": "Traffic Manager", "right": "DNS-based global traffic distribution to any public endpoint, protocol-agnostic, no WAF" }
       ],
-      "answer": 1,
-      "explanation": "App Gateway v2 offers autoscaling (0-125 instances), zone redundancy, a static public IP, improved performance, and WAF_v2 with OWASP protection. It also requires its own dedicated subnet."
+      "explanation": "The four-way decision: L4 regional = Load Balancer; L7 regional = App Gateway; L7 global edge = Front Door; DNS-level global (any protocol, any endpoint type) = Traffic Manager."
     },
     {
-      "question": "Which service protects a web application against SQL injection and cross-site scripting at the regional Layer 7 tier?",
-      "options": [
-        "Azure Load Balancer Standard",
-        "Application Gateway WAF",
-        "Traffic Manager",
-        "VPN Gateway"
+      "type": "yesno",
+      "question": "A web tier sits behind a Standard load balancer with an HTTP health probe configured on /health.aspx. Evaluate each statement.",
+      "statements": [
+        {
+          "statement": "If /health.aspx returns HTTP 404 on every backend, all backends are marked unhealthy and the pool receives no new traffic.",
+          "answer": "Yes",
+          "explanation": "An HTTP/HTTPS probe expects a 200 on the configured path. A 404 marks backends unhealthy — with every instance failing, the whole pool goes out of rotation."
+        },
+        {
+          "statement": "With the Standard SKU, backend VMs get outbound internet SNAT by default without any extra configuration.",
+          "answer": "No",
+          "explanation": "Standard LB is secure by default: without outbound rules, a NAT Gateway, or public IPs on the backends, there is no default SNAT and egress breaks."
+        },
+        {
+          "statement": "An HA ports rule (frontend and backend port 0) load-balances all TCP/UDP ports in a single rule.",
+          "answer": "Yes",
+          "explanation": "HA ports is the standard pattern for HA pairs of network virtual appliances behind an internal Standard load balancer."
+        }
       ],
-      "answer": 1,
-      "explanation": "Application Gateway's WAF SKU inspects HTTP/HTTPS traffic and blocks OWASP Top 10 attacks such as SQL injection and XSS. Front Door also offers WAF but at the global edge."
+      "explanation": "Overall note: probe paths and the Standard SKU's secure-by-default outbound behavior are two of the most tested LB troubleshooting facts."
     }
   ]
 }

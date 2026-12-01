@@ -2,6 +2,7 @@
   "lessonSlug": "secure-identity-mfa-sspr-security-defaults",
   "questions": [
     {
+      "type": "mcq",
       "question": "A small organization with no premium licensing needs baseline MFA and legacy authentication protocols blocked for all users. What should you enable?",
       "options": [
         "Conditional Access policies",
@@ -13,6 +14,7 @@
       "explanation": "Security defaults are free and provide MFA registration, MFA for admins, and legacy auth blocking in one toggle. Conditional Access (A) requires Entra ID P1; per-user MFA (C) doesn't block legacy authentication; password writeback (D) is a hybrid SSPR component."
     },
     {
+      "type": "mcq",
       "question": "Finance users must require MFA only when signing in from outside the corporate network. Which feature meets this requirement?",
       "options": [
         "Security defaults",
@@ -24,39 +26,7 @@
       "explanation": "Conditional Access supports conditions (location, group, app, device) — exactly this granular 'only when' requirement. Security defaults (A) and per-user MFA (B) apply to all sign-ins with no conditions; SSPR (D) is about password reset, not sign-in enforcement."
     },
     {
-      "question": "You have adopted Conditional Access policies. What must you do with security defaults?",
-      "options": [
-        "Leave them enabled — they enhance Conditional Access",
-        "Disable them; security defaults and Conditional Access are mutually exclusive",
-        "Enable them only for guest users",
-        "Nothing; they are disabled automatically after 30 days"
-      ],
-      "answer": 1,
-      "explanation": "Security defaults and Conditional Access cannot coexist: enabling CA policies requires disabling security defaults, and vice versa. They don't stack (A), can't be scoped per user (C), and nothing disables them automatically (D)."
-    },
-    {
-      "question": "Which statement about per-user MFA is correct?",
-      "options": [
-        "It is configured via a group policy under Protection > Password reset",
-        "It is enabled, enforced, and disabled per user from Entra ID > Users > Per-user MFA",
-        "It requires Entra ID P2",
-        "It automatically replaces Conditional Access when both are configured"
-      ],
-      "answer": 1,
-      "explanation": "Per-user MFA is managed per account (Enable → Enforce → Disable) in the Users > Per-user MFA view. It isn't group-policy based (A), needs no P2 (C), and it coexists awkwardly with — never replaces — Conditional Access (D)."
-    },
-    {
-      "question": "You configure SSPR in 'Selected' mode. How many groups can you scope it to, and what kind?",
-      "options": [
-        "Multiple security groups",
-        "One security group",
-        "One Microsoft 365 group and one security group",
-        "One dynamic group"
-      ],
-      "answer": 1,
-      "explanation": "SSPR in Selected mode targets exactly ONE group — the classic exam answer and best practice is a security group (nested groups are not supported). Multiple groups (A) and combinations (C) are not allowed, and dynamic groups aren't the recommended scoping mechanism here."
-    },
-    {
+      "type": "mcq",
       "question": "For administrator accounts, which SSPR verification rules apply?",
       "options": [
         "One verification gate is sufficient, and security questions are allowed",
@@ -68,26 +38,50 @@
       "explanation": "Admin accounts always require two verification gates for SSPR and can never use security questions. Options A and D describe regular-user allowances that do NOT apply to admins, and admins CAN use SSPR (C) — just under stricter rules."
     },
     {
-      "question": "Users should be prompted to register SSPR methods when they sign in, and reconfirm them periodically. Which settings cover this?",
+      "type": "multi",
+      "question": "Select all that apply. Which two statements about SSPR configuration are correct?",
       "options": [
-        "Authentication methods: require 2 methods to reset",
-        "Registration: 'Require users to register when signing in' and reconfirmation interval (default 180 days)",
-        "Notifications: notify users on password resets",
-        "Customization: custom helpdesk link"
+        "In 'Selected' mode, SSPR is scoped to exactly one security group",
+        "Security questions are available to administrator accounts as a reset method",
+        "Administrators always require two verification gates to reset their password",
+        "In 'Selected' mode, SSPR can be scoped to several groups at once"
       ],
-      "answer": 1,
-      "explanation": "The Registration settings control the sign-in prompt and the reconfirm interval (default 180 days). Requiring 2 methods (A) governs reset difficulty, notifications (B) are reset alerts, and the helpdesk link (D) is page customization."
+      "answers": [0, 2],
+      "explanation": "Selected mode targets exactly ONE group (nested groups unsupported), and admins always face two verification gates with security questions disallowed. B and D are the classic swapped distractors."
     },
     {
-      "question": "In a hybrid tenant, users change passwords via SSPR but on-premises AD still has the old password. Which component is missing?",
-      "options": [
-        "Password hash synchronization is not enabled",
-        "Password writeback is not enabled",
-        "Security defaults are enabled",
-        "The users are missing usage location"
+      "type": "order",
+      "question": "Order the steps of rolling out SSPR to a pilot group from first to last.",
+      "steps": [
+        "Create a security group (e.g., SSPR-Pilot) and add the pilot users to it",
+        "Open Entra ID > Protection > Password reset and set Properties to 'Selected', choosing the SSPR-Pilot group",
+        "Under Authentication methods, require 2 methods to reset and select the allowed methods",
+        "Under Registration, enable 'Require users to register when signing in' with the reconfirmation interval",
+        "Have users register their methods at https://aka.ms/ssprsetup and verify the rollout in Password reset reports"
       ],
-      "answer": 1,
-      "explanation": "Password writeback (an Entra Connect / Cloud Sync component, requires P1) pushes SSPR password changes back to on-prem AD. Password hash sync (A) affects sign-in direction, not writeback; security defaults (C) and usage location (D) are unrelated."
+      "explanation": "The rollout sequence: scope group first, then point SSPR's Selected mode at it, set the two-method requirement, force registration at sign-in, and let users register at aka.ms/ssprsetup. Reports under Password reset prove coverage."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nFabrikam is a hybrid tenant: on-premises AD DS is synchronized to Microsoft Entra ID via Entra Connect. The goal is for pilot users to reset their own passwords via SSPR and have the new password work for on-premises sign-in too.",
+      "statements": [
+        {
+          "statement": "Enable password writeback in the Entra Connect configuration.",
+          "answer": "Yes",
+          "explanation": "Password writeback is the component that pushes SSPR password changes back to on-premises AD DS (requires Entra ID P1). Without it, cloud resets never reach on-prem."
+        },
+        {
+          "statement": "Enable password hash synchronization in Entra Connect.",
+          "answer": "No",
+          "explanation": "PHS affects the sign-in direction (cloud authentication with synced hashes). It does not write SSPR password changes back to on-premises AD — that is writeback's job."
+        },
+        {
+          "statement": "Set SSPR Properties to 'Selected' and scope it to two security groups: the pilot group and the legacy-contractors group.",
+          "answer": "No",
+          "explanation": "Selected mode supports exactly ONE group — the configuration with two groups is invalid. Use one group (or 'All')."
+        }
+      ],
+      "explanation": "Hybrid SSPR = writeback enabled; PHS is the classic distractor. Selected-mode scoping is one group only."
     }
   ]
 }

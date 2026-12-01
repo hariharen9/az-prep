@@ -2,6 +2,7 @@
   "lessonSlug": "alerts-and-action-groups",
   "questions": [
     {
+      "type": "mcq",
       "question": "You need to be notified within a minute when a VM's CPU exceeds 90%. Which alert type should you use?",
       "options": [
         "A log alert querying the Perf table",
@@ -13,6 +14,7 @@
       "explanation": "Metric alerts evaluate platform metrics near real time (as fast as every minute) and are the cheapest option for numeric thresholds like CPU percentage."
     },
     {
+      "type": "mcq",
       "question": "You must create an alert that fires when available memory on a Windows VM drops below 1 GB. Available memory is only collected from the guest OS via AMA into the Perf table. Which alert type is required?",
       "options": [
         "Metric alert with the Available Memory Bytes signal",
@@ -24,6 +26,7 @@
       "explanation": "Guest-collected data like available memory lives in the Log Analytics Perf table, so it requires a log alert (scheduled KQL query), not a platform metric alert."
     },
     {
+      "type": "mcq",
       "question": "You want to receive an email and trigger a Logic App whenever an alert fires. Where do you configure these notification targets?",
       "options": [
         "In the alert rule's condition",
@@ -35,6 +38,7 @@
       "explanation": "Action groups define the notification and action targets (email, SMS, voice, push, webhook, Logic Apps, Functions, runbooks, ITSM) and are attached to alert rules."
     },
     {
+      "type": "mcq",
       "question": "Your team wants to suppress notifications for all Severity 3 and 4 alerts in a resource group every Saturday night during maintenance. Which feature does this at scale without editing each alert rule?",
       "options": [
         "Smart groups",
@@ -46,6 +50,7 @@
       "explanation": "Alert processing rules suppress or reroute notifications at scale, are schedule-aware, and can filter by severity, resource group, or resource — without modifying individual alert rules."
     },
     {
+      "type": "mcq",
       "question": "A metric alert on a VM should fire only when the average CPU stays above 90% for 15 minutes, evaluated every minute. How do you configure it?",
       "options": [
         "Threshold 90, aggregation granularity 1m, frequency 15m",
@@ -57,17 +62,7 @@
       "explanation": "The window (aggregation granularity) defines the 'for 15 minutes' part — an Average over a 15-minute bucket above 90 — while the evaluation frequency of 1 minute checks it every minute."
     },
     {
-      "question": "You want to be notified when an Azure platform outage is affecting your region, based on Microsoft-issued service incidents. What should you create?",
-      "options": [
-        "An activity log alert on the Microsoft.Compute/virtualMachines/delete operation",
-        "A Service Health alert scoped to your subscription and region",
-        "A metric alert on resource health",
-        "A log alert on the AzureActivity table"
-      ],
-      "answer": 1,
-      "explanation": "Service Health alerts (a type of activity-log-scoped alert) notify you about platform-issued service issues, planned maintenance, and health advisories for your subscriptions."
-    },
-    {
+      "type": "mcq",
       "question": "During an incident, 300 related alerts fire at once and your team is overwhelmed. Which Azure Monitor feature automatically clusters related fired alerts into a single manageable entity?",
       "options": [
         "Alert processing rules",
@@ -79,15 +74,49 @@
       "explanation": "Smart groups use machine learning to cluster related alerts fired in the same window into one entity that can be acknowledged and managed together."
     },
     {
-      "question": "Which of the following is NOT a valid action type in an action group?",
+      "type": "multi",
+      "question": "Select all that apply. Which of the following are valid action types you can configure in an action group?",
       "options": [
         "SMS and voice call",
-        "ITSM connector",
         "Automation runbook",
-        "Restarting the virtual machine directly"
+        "Restarting the virtual machine directly",
+        "ITSM connection"
       ],
-      "answer": 3,
-      "explanation": "Action groups trigger notifications or external logic (webhook, Logic App, Function, runbook) — they don't directly restart VMs. A runbook could be used to perform a restart as a remediation action."
+      "answers": [0, 1, 3],
+      "explanation": "Action groups support notifications (email, SMS, voice, push) and actions (webhook, Logic App, Function, runbook, ITSM, Event Hubs). They cannot directly restart a VM — a runbook would be used to do that as a remediation."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to create a metric alert rule for VM CPU in the Azure portal, from first to last.",
+      "steps": [
+        "Select the target resource to define the alert rule's scope",
+        "Choose the signal (Percentage CPU) and configure the condition and threshold",
+        "Create or select an action group that defines email, SMS, or webhook notifications",
+        "Set the alert rule's severity and name, then review and create the rule"
+      ],
+      "explanation": "An alert rule is built in this order: scope (what resource), signal and condition (what to measure and when), action group (who is notified / what runs), then metadata (severity, name) and creation."
+    },
+    {
+      "type": "yesno",
+      "question": "Review these claims about alerting behavior. For each statement, select Yes if it is true, otherwise No.",
+      "statements": [
+        {
+          "statement": "A log alert can query guest-collected available memory from the Perf table in a Log Analytics workspace.",
+          "answer": "Yes",
+          "explanation": "Log alerts run scheduled KQL queries, so they can alert on any log data, including guest metrics collected by AMA into the Perf table."
+        },
+        {
+          "statement": "A single action group can simultaneously send an email and trigger a Logic App when an alert fires.",
+          "answer": "Yes",
+          "explanation": "An action group bundles multiple notification and action targets — email, SMS, webhook, Logic Apps, runbooks — and any alert rule can reference it."
+        },
+        {
+          "statement": "Alert processing rules modify the conditions of the underlying alert rules they apply to.",
+          "answer": "No",
+          "explanation": "Alert processing rules only change notification behavior (suppress, or add/remove action groups) at scale; the alert rule conditions themselves are untouched."
+        }
+      ],
+      "explanation": "Key distinctions: log alerts query logs, action groups define targets, and alert processing rules only shape notifications — they never edit alert logic."
     }
   ]
 }

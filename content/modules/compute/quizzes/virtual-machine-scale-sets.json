@@ -2,92 +2,85 @@
   "lessonSlug": "virtual-machine-scale-sets",
   "questions": [
     {
-      "question": "You need a scale set whose VMs can use different sizes and attach data disks per VM, with each VM managed like a standard VM. Which orchestration mode should you choose?",
+      "type": "mcq",
+      "question": "You need a scale set whose VMs can use different sizes and attach data disks per VM, with full standard VM features. Which orchestration mode should you choose?",
       "options": [
         "Uniform",
         "Flexible",
-        "Overprovisioned",
+        "Automatic",
         "Rolling"
       ],
       "answer": 1,
-      "explanation": "Flexible orchestration treats instances as first-class VMs: mixed sizes, per-VM disks and standard VM features. Uniform requires identical VMs from one profile."
+      "explanation": "Flexible orchestration treats each VM as a first-class VM: mixed sizes, per-VM data disks, zones combined with fault domains. Uniform instances are identical and share one profile."
     },
     {
-      "question": "What does overprovisioning do when a uniform scale set deploys new capacity?",
-      "options": [
-        "Deploys about 10% extra VMs and deletes the surplus once enough succeed, without billing for the deleted ones",
-        "Allocates 10% more disk space than requested",
-        "Keeps 10% of instances always deallocated for emergencies",
-        "Bills you for 10% extra instances permanently"
-      ],
-      "answer": 0,
-      "explanation": "Overprovisioning spins up extra instances to improve provisioning success rates, then removes the surplus. The deleted overprovisioned VMs are not billed."
-    },
-    {
-      "question": "Your compliance policy requires that image updates to scale set instances apply only during approved maintenance windows. Which upgrade policy should you choose?",
+      "type": "mcq",
+      "question": "Your compliance policy requires that image updates to scale set instances apply only during approved maintenance windows. Which upgrade policy should you configure?",
       "options": [
         "Automatic",
         "Rolling",
-        "Manual",
+        "Manual — then trigger update-instances during each window",
         "Overprovisioned"
       ],
       "answer": 2,
-      "explanation": "With the Manual policy, existing instances are unchanged until you explicitly run update-instances, letting you control exactly when upgrades happen."
+      "explanation": "With the manual policy, existing instances stay unchanged until you explicitly run az vmss update-instances — perfect for maintenance-window control."
     },
     {
+      "type": "mcq",
       "question": "In an autoscale rule, what is the purpose of the cool-down period?",
       "options": [
-        "It delays the first scale action until the threshold has been exceeded for the specified time",
-        "It prevents another scale action from firing immediately after one completes, avoiding flapping",
-        "It sets the minimum time a VM must run before it can be scaled in",
-        "It throttles autoscale API calls to avoid rate limits"
+        "The time a new instance takes to boot and join the load balancer",
+        "A wait time after a scale action before the same rule can trigger again, preventing flapping",
+        "The duration of the metric aggregation window",
+        "The maximum number of instances the scale set may reach"
       ],
       "answer": 1,
-      "explanation": "Cool-down is the wait after a scale action before the same rule can trigger again, preventing rapid scale out/in oscillation (flapping)."
+      "explanation": "Cool-down suppresses further scale actions from the same rule for a period after one fires, preventing rapid scale-out/scale-in oscillation. Scale-in cool-downs are typically longer."
     },
     {
-      "question": "You need to autoscale a VMSS based on the application's memory usage. What must you do first?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about uniform scale sets and overprovisioning are correct?",
       "options": [
-        "Nothing; memory is a default host metric",
-        "Install the Azure Monitor/diagnostics agent to expose guest-level memory metrics",
-        "Switch the orchestration mode to Flexible",
-        "Disable overprovisioning"
+        "Overprovisioning deploys roughly 10% extra instances and deletes the surplus once enough succeed",
+        "You are not billed for the overprovisioned instances that are deleted",
+        "Overprovisioning improves provisioning success rates and speed",
+        "Overprovisioning must stay enabled if you use extensions that count each boot",
+        "Overprovisioning applies to Flexible orchestration only"
       ],
-      "answer": 1,
-      "explanation": "Host-level metrics like Percentage CPU work out of the box, but memory is a guest-level metric requiring the diagnostics/monitor agent installed on the instances."
+      "answers": [0, 1, 2],
+      "explanation": "Overprovisioning (on by default for uniform) spawns ~10% extra VMs, deletes the surplus after provisioning, and does not bill you for them — but extensions or scripts that count every boot require disabling it. It is a uniform-mode feature."
     },
     {
-      "question": "Which command creates a scale set whose instances are distributed across three availability zones?",
-      "options": [
-        "az vmss create --zones 1 2 3",
-        "az vmss create --availability-set zones",
-        "az vmss zone-balance --zones 1,2,3",
-        "az vm create --zone all"
+      "type": "match",
+      "question": "Match each scale set upgrade policy to its behavior.",
+      "pairs": [
+        { "left": "Automatic", "right": "Existing instances are updated as soon as the model changes, in batches" },
+        { "left": "Rolling", "right": "Updates roll in health-checked batches with configurable pause and max-unhealthy settings" },
+        { "left": "Manual", "right": "Existing instances stay on the old model until you trigger update-instances explicitly" }
       ],
-      "answer": 0,
-      "explanation": "az vmss create --zones 1 2 3 spreads instances across zones automatically (zoneBalance controls strict vs best-effort spreading)."
+      "explanation": "Automatic updates immediately, Rolling gives controlled health-checked batches, and Manual defers all updates until you explicitly apply them — the choice for maintenance windows."
     },
     {
-      "question": "A rolling upgrade is configured with default settings. During the update, what ensures users are not routed to instances that are being upgraded or are unhealthy?",
-      "options": [
-        "The load balancer health probes remove unhealthy instances from rotation",
-        "Autoscale deletes and recreates failing instances",
-        "The upgrade pauses the entire scale set until all instances are updated",
-        "Instances keep serving traffic during the upgrade"
+      "type": "yesno",
+      "question": "A scale set runs a stateless web tier behind a load balancer with an autoscale rule (CPU > 70% for 10 minutes → +2 instances, cool-down 5 minutes). Answer Yes or No for each statement.",
+      "statements": [
+        {
+          "statement": "Deploying the scale set across three availability zones earns a 99.99% VM connectivity SLA.",
+          "answer": "Yes",
+          "explanation": "Scale sets spread across two or more zones carry the 99.99% SLA, matching the zone SLA for individual VMs."
+        },
+        {
+          "statement": "If average CPU stays above 70% for 10 minutes and a scale-out fires, another scale-out can fire immediately afterwards.",
+          "answer": "No",
+          "explanation": "The 5-minute cool-down blocks further scale actions from the same rule until it elapses, preventing flapping."
+        },
+        {
+          "statement": "The scale set can scale on the application's memory usage without any additional components, using the standard Azure Monitor metrics.",
+          "answer": "No",
+          "explanation": "Memory is a guest-OS metric. It requires the Azure Monitor Agent with a data-collection rule (custom metrics) before autoscale can use it."
+        }
       ],
-      "answer": 0,
-      "explanation": "Rolling upgrades work with load balancer health probes (and optionally the Application Health extension): unhealthy/updating instances are taken out of rotation batch by batch."
-    },
-    {
-      "question": "Your scale set instances need to access Key Vault without storing secrets. What should you enable?",
-      "options": [
-        "A service principal password stored in app settings",
-        "System-assigned managed identity on the scale set",
-        "An SSH key on each instance",
-        "Overprovisioning with extension installation"
-      ],
-      "answer": 1,
-      "explanation": "A system-assigned managed identity applies to every instance in the set, letting them authenticate to Key Vault, Storage and other Entra-protected services without secrets."
+      "explanation": "Zoned scale sets reach 99.99%, cool-down prevents oscillation, and guest-OS metrics need the Azure Monitor Agent before autoscale can consume them."
     }
   ]
 }

@@ -2,6 +2,7 @@
   "lessonSlug": "hybrid-connectivity",
   "questions": [
     {
+      "type": "mcq",
       "question": "You are deploying a VPN gateway. What must exist in the VNet before the gateway can be created?",
       "options": [
         "A subnet named GatewaySubnet, /27 or larger",
@@ -13,6 +14,7 @@
       "explanation": "Every virtual network gateway requires a subnet named exactly GatewaySubnet, /27 or larger, with no NSG applied to it."
     },
     {
+      "type": "mcq",
       "question": "Which component in Azure describes the on-premises side of a site-to-site VPN?",
       "options": [
         "The local network gateway, containing the on-prem VPN device's public IP and address prefixes",
@@ -24,39 +26,7 @@
       "explanation": "The local network gateway stores the on-premises VPN device's public IP address and the on-prem address prefixes; the connection object links it to the virtual network gateway with a shared key."
     },
     {
-      "question": "Why would you enable BGP on a site-to-site VPN connection?",
-      "options": [
-        "To encrypt the tunnel with an extra layer",
-        "To exchange routes dynamically, support many/variable prefixes, and enable automatic failover",
-        "To increase the gateway SKU tier",
-        "To replace the need for a GatewaySubnet"
-      ],
-      "answer": 1,
-      "explanation": "BGP exchanges routing information dynamically instead of static prefixes, supports changing networks, and is required for ExpressRoute+VPN coexistence failover designs."
-    },
-    {
-      "question": "Which authentication methods are supported for point-to-site VPN?",
-      "options": [
-        "Certificates, Entra ID (OpenVPN), and RADIUS",
-        "Only shared keys",
-        "Only managed identities",
-        "NSG service tags"
-      ],
-      "answer": 0,
-      "explanation": "P2S supports certificate authentication (root cert uploaded to the gateway), Entra ID with the Azure VPN Client over OpenVPN, and RADIUS."
-    },
-    {
-      "question": "What does ExpressRoute FastPath do?",
-      "options": [
-        "Encrypts traffic end-to-end over the circuit",
-        "Sends data traffic directly between on-prem and VMs, bypassing the gateway for the data path",
-        "Increases the gateway to 10 Gbps",
-        "Creates Microsoft peering automatically"
-      ],
-      "answer": 1,
-      "explanation": "FastPath routes data traffic directly to the VM's network interface, bypassing the virtual network gateway and reducing latency. Control plane traffic still flows through the gateway."
-    },
-    {
+      "type": "mcq",
       "question": "A financial company needs guaranteed low latency, high bandwidth and a private path for a production workload, with a VPN as backup. Which design is correct?",
       "options": [
         "Two S2S VPNs in active-passive",
@@ -68,26 +38,62 @@
       "explanation": "ExpressRoute delivers private, predictable performance; the S2S VPN provides backup. Automatic failover between them requires BGP on both connections."
     },
     {
-      "question": "Which ExpressRoute peering type is required for private connectivity to Azure VNets?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about point-to-site (P2S) VPN are true?",
       "options": [
-        "Azure public peering",
-        "Microsoft peering",
-        "Azure private peering",
-        "Partner peering"
+        "P2S supports certificate authentication with a root certificate uploaded to the gateway",
+        "P2S supports Entra ID authentication with the Azure VPN Client over OpenVPN",
+        "Each remote client requires its own local network gateway object",
+        "P2S uses the same GatewaySubnet as a site-to-site VPN on the gateway",
+        "P2S requires an ExpressRoute circuit to function"
       ],
-      "answer": 2,
-      "explanation": "Azure private peering connects to VNets with private IPs. Microsoft peering is for public services such as Office 365. Azure public peering is retired."
+      "answers": [0, 1, 3],
+      "explanation": "P2S authenticates individual users via certificates, Entra ID (OpenVPN) or RADIUS, and shares the GatewaySubnet/gateway with S2S. Local network gateways describe sites for S2S, not individual P2S clients, and P2S never needs ExpressRoute."
     },
     {
-      "question": "What is the effect of configuring a VPN gateway in active-active mode?",
-      "options": [
-        "It doubles the subnet size",
-        "It uses two public IPs and two tunnels to the same on-prem device, raising availability",
-        "It disables BGP",
-        "It converts the gateway to ExpressRoute"
+      "type": "order",
+      "question": "Order the steps to build a site-to-site VPN connection from Azure to an on-premises datacenter.",
+      "steps": [
+        "Create a subnet named GatewaySubnet in the VNet (/27 or larger)",
+        "Create the virtual network gateway with a public IP (and enable BGP if used)",
+        "Create the local network gateway describing the on-prem device's public IP and address prefixes",
+        "Create the S2S connection between the two gateways with a shared key",
+        "Verify the connection status and test reachability across the tunnel"
       ],
-      "answer": 1,
-      "explanation": "Active-active gateways establish two tunnels from two public IPs to the on-premises device, improving throughput and achieving the 99.9% SLA."
+      "explanation": "Gateway subnet first (nothing deploys without it), then the virtual network gateway, then the local network gateway (the on-prem definition), then the connection object with the shared key. Verification confirms the tunnels are up on both sides."
+    },
+    {
+      "type": "match",
+      "question": "Match each hybrid connectivity scenario to the correct technology.",
+      "pairs": [
+        { "left": "Predictable latency, high bandwidth, private circuit for a financial production workload", "right": "ExpressRoute with Azure private peering" },
+        { "left": "Hundreds of individual remote workers connecting from laptops", "right": "Point-to-site VPN with certificate or Entra ID authentication" },
+        { "left": "Quick encrypted branch-office link over the internet with static prefixes", "right": "Site-to-site VPN with a local network gateway" },
+        { "left": "Consuming public SaaS such as Office 365 over an ExpressRoute circuit", "right": "Microsoft peering on the ExpressRoute circuit" }
+      ],
+      "explanation": "Decision patterns: dedicated private bandwidth = ExpressRoute (private peering for VNets, Microsoft peering for public SaaS); individual users = P2S; site-to-site over the internet = S2S VPN."
+    },
+    {
+      "type": "yesno",
+      "question": "A company deploys an ExpressRoute circuit with a VPN failover connection. Evaluate each statement.",
+      "statements": [
+        {
+          "statement": "Azure private peering must be configured on the circuit for connectivity to VNets with private IPs.",
+          "answer": "Yes",
+          "explanation": "Private peering is the peering type that carries private VNet traffic. Microsoft peering is for public services, and Azure public peering is retired."
+        },
+        {
+          "statement": "With FastPath enabled, data traffic bypasses the virtual network gateway and flows directly to VM NICs, reducing latency.",
+          "answer": "Yes",
+          "explanation": "FastPath moves the data plane straight to the NIC; control-plane traffic still uses the gateway."
+        },
+        {
+          "statement": "ExpressRoute traffic between on-premises and Azure is encrypted by default.",
+          "answer": "No",
+          "explanation": "ExpressRoute is a private connection but not encrypted by default. Encryption requires extra configuration, such as IPsec tunnels (ExpressRoute + VPN coexistence) or MACsec."
+        }
+      ],
+      "explanation": "Overall note: private does not mean encrypted — a favorite exam distinction."
     }
   ]
 }

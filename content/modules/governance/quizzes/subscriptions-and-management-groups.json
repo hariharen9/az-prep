@@ -2,6 +2,7 @@
   "lessonSlug": "subscriptions-and-management-groups",
   "questions": [
     {
+      "type": "mcq",
       "question": "What are the two fundamental boundaries a subscription provides in Azure?",
       "options": [
         "A regional boundary and an availability boundary",
@@ -13,12 +14,7 @@
       "explanation": "A subscription is both a billing boundary (who pays and how usage is reported) and an access boundary (the management boundary for RBAC and admin settings)."
     },
     {
-      "question": "Your tenant uses a management group hierarchy. What is the maximum depth of management group levels, excluding the subscription and resource group levels?",
-      "options": ["4", "6", "10", "8"],
-      "answer": 1,
-      "explanation": "The management group hierarchy supports up to 6 levels of depth, not including the subscription level and resource group level."
-    },
-    {
+      "type": "mcq",
       "question": "You move a virtual machine from resource group RG-A to resource group RG-B in the same subscription. Users who could access the VM can no longer do so. What is the most likely cause?",
       "options": [
         "The VM's public IP was released during the move",
@@ -30,59 +26,51 @@
       "explanation": "The resource itself moves intact, but RBAC assignments granted at the source resource group do not follow it. You must reassign roles at the destination scope."
     },
     {
-      "question": "A company has subscriptions in two Microsoft Entra tenants. What must be true to move a resource from a resource group in Subscription A (Tenant 1) to a resource group in Subscription B (Tenant 2)?",
+      "type": "multi",
+      "question": "Select all that apply. Which two statements about management groups are correct?",
       "options": [
-        "Nothing special — cross-tenant moves are always allowed",
-        "Both subscriptions must first be in the same Microsoft Entra tenant",
-        "The resources must be deleted and recreated manually; moves are impossible",
-        "Both subscriptions must be in the same region"
+        "The hierarchy can be at most 6 levels deep, excluding the subscription and resource group levels",
+        "Only management groups and subscriptions can be members of the management group hierarchy",
+        "Resource groups can be placed directly under a management group",
+        "Moving a subscription between management groups redeploys all of its resources",
+        "A subscription can belong to several management groups at the same time"
       ],
-      "answer": 1,
-      "explanation": "Moving resources across subscriptions requires both subscriptions to belong to the same tenant. Otherwise you must first transfer the subscription's directory."
+      "answers": [0, 1],
+      "explanation": "The hierarchy contains only management groups and subscriptions, and its depth limit is 6 levels (not counting subscriptions/resource groups). Resource groups live inside subscriptions, a subscription has exactly one parent management group, and moving a subscription is a metadata-only operation."
     },
     {
-      "question": "Which elements can be part of a management group hierarchy?",
-      "options": [
-        "Management groups, subscriptions, resource groups, and resources",
-        "Only management groups and subscriptions",
-        "Only subscriptions and resource groups",
-        "Management groups, resource groups, and resources"
+      "type": "order",
+      "question": "Order the steps of designing and implementing a management group hierarchy for a new tenant from first to last.",
+      "steps": [
+        "Identify governance requirements and design top-level management groups (e.g., by department, environment, or workload)",
+        "Create the child management groups under the tenant root management group",
+        "Move subscriptions into the appropriate management groups",
+        "Assign Azure Policy and RBAC at the management group level so they are inherited by everything below",
+        "Review compliance and access in the portal to confirm inheritance is working as designed"
       ],
-      "answer": 1,
-      "explanation": "The hierarchy contains only management groups and subscriptions. Resource groups and resources live inside subscriptions and are not members of the MG hierarchy."
+      "explanation": "Governance is built top-down: design, create containers, place subscriptions, then apply policy/RBAC at scale through inheritance. Resources are never placed directly in management groups."
     },
     {
-      "question": "You move a subscription from management group Corp to management group Sandbox. What happens to the resources inside the subscription?",
-      "options": [
-        "They are redeployed automatically with brief downtime",
-        "They are deleted and must be moved manually",
-        "Nothing — resources are unaffected; only inherited policy and RBAC assignments change",
-        "All resources lose their tags"
+      "type": "yesno",
+      "question": "A company wants to reorganize its tenant: a VM must move from resource group RG-A to resource group RG-B in the same subscription, and the subscription itself must move from management group Corp to management group Sandbox. Does each action meet the stated goal?",
+      "statements": [
+        {
+          "statement": "Moving the VM between the two resource groups in the same subscription requires redeploying the VM and causes downtime.",
+          "answer": "No",
+          "explanation": "Moving resources between resource groups in the same subscription is a metadata-only operation — the resource is not redeployed and stays online (though access via source-RG role assignments can break)."
+        },
+        {
+          "statement": "After the subscription moves from Corp to Sandbox, the resources inside it keep running, but the subscription now inherits Sandbox's policy and RBAC assignments instead of Corp's.",
+          "answer": "Yes",
+          "explanation": "Moving a subscription between management groups changes only what is inherited. Resources are unaffected, but governance inheritance follows the new branch of the hierarchy."
+        },
+        {
+          "statement": "Users who were granted Reader directly on RG-A will automatically retain access to the VM after it moves to RG-B.",
+          "answer": "No",
+          "explanation": "Role assignments made at the source resource group do not move with the resource. Access must be re-granted at the destination scope (or at a parent scope)."
+        }
       ],
-      "answer": 2,
-      "explanation": "Moving a subscription between management groups is a metadata-only operation. Resources are unaffected, but the subscription starts inheriting the new branch's policy and RBAC assignments."
-    },
-    {
-      "question": "A deployment fails with an error indicating the subscription exceeded its vCPU quota for a VM family in a region. What should you do?",
-      "options": [
-        "Delete unused resources only — quota cannot be increased",
-        "Create a new subscription and deploy there",
-        "Request a quota increase in the Quotas blade or via a support request (Service and subscription limits)",
-        "Move the subscription to a different management group"
-      ],
-      "answer": 2,
-      "explanation": "Quota increases are requested per subscription/region/family in the Quotas blade (portal) or through a support request of type 'Service and subscription limits (quotas)'. Many are auto-approved and free."
-    },
-    {
-      "question": "Which permissions are required to move a subscription between management groups?",
-      "options": [
-        "Reader on the tenant root only",
-        "Owner on the subscription only",
-        "Appropriate permissions (e.g., Owner or Management Group Contributor) on BOTH the source and the target management group",
-        "Global Administrator in Microsoft Entra ID"
-      ],
-      "answer": 2,
-      "explanation": "You need write rights on both ends of the move — the source and the destination management group hierarchy."
+      "explanation": "Resource and subscription moves are metadata operations; what changes is inherited policy/RBAC and whether source-scope role assignments still reach the resource."
     }
   ]
 }

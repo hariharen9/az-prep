@@ -2,6 +2,7 @@
   "lessonSlug": "managing-groups",
   "questions": [
     {
+      "type": "mcq",
       "question": "A marketing team needs a shared mailbox, shared calendar, and a Microsoft Teams workspace for collaboration. Which group type should you create?",
       "options": [
         "Security group",
@@ -13,17 +14,7 @@
       "explanation": "Microsoft 365 groups provision collaboration workloads: mailbox, calendar, SharePoint, Teams, Planner. Security groups only control access to resources — they create no mailbox or Teams workspace."
     },
     {
-      "question": "You need to grant 300 users access to an internal web application and to an Azure resource. Which group type is the right tool?",
-      "options": [
-        "Microsoft 365 group",
-        "Security group",
-        "Mail-enabled security group only",
-        "A separate group per resource"
-      ],
-      "answer": 1,
-      "explanation": "Security groups are the standard vehicle for granting access to apps and Azure RBAC. An M365 group (A) would provision unnecessary collaboration artifacts; mail-enabled security (C) adds mail features you don't need; one group per resource (D) defeats the purpose of grouping."
-    },
-    {
+      "type": "mcq",
       "question": "Which dynamic membership rule adds users whose department is Sales AND whose country is US?",
       "options": [
         "(user.department = 'Sales') AND (user.country = 'US')",
@@ -35,17 +26,7 @@
       "explanation": "Dynamic rules use PowerShell-style operators: -eq for comparison and -and to combine. Option A uses SQL-style syntax, C uses &, D uses C-style operators — none are valid."
     },
     {
-      "question": "What license is required for dynamic group membership, and for whom?",
-      "options": [
-        "Entra ID Free for the group owners",
-        "Entra ID P1 for each user who is a member of at least one dynamic group",
-        "Entra ID P2 for all tenant users",
-        "No license is required"
-      ],
-      "answer": 1,
-      "explanation": "Dynamic groups require Entra ID P1 licensed for each user that is a member of at least one dynamic group (devices count against their users' licensing). P2 (C) is for Identity Governance features like access reviews; Free (A) and no-license (D) are insufficient."
-    },
-    {
+      "type": "mcq",
       "question": "A dynamic user group exists for the Sales department. An administrator tries to manually add a user to it. What happens?",
       "options": [
         "The user is added permanently",
@@ -57,37 +38,62 @@
       "explanation": "Dynamic groups accept no manual member changes: you manage the rule, not the members. There is no temporary add (C) and no automatic conversion (D); the portal disables member editing for dynamic groups."
     },
     {
-      "question": "Which membership type is available for security groups but NOT for Microsoft 365 groups?",
+      "type": "multi",
+      "question": "Select all that apply. Which three statements about dynamic membership groups are correct?",
       "options": [
-        "Assigned",
-        "Dynamic user",
-        "Dynamic device",
-        "Owner-approved join requests"
+        "Dynamic membership requires Entra ID P1 for each user who is a member of at least one dynamic group",
+        "Administrators can manually add members alongside the rule's automatic members",
+        "Rules use PowerShell-style operators such as -eq, -in, and -and",
+        "Dynamic device membership is supported for Microsoft 365 groups",
+        "Membership updates automatically when a user's attributes (e.g., department) change"
       ],
-      "answer": 2,
-      "explanation": "Dynamic DEVICE membership is exclusive to security groups (M365 groups don't hold device objects). Assigned (A) and dynamic user (B) exist for both, and join requests (D) work for assigned groups of either type."
+      "answers": [0, 2, 4],
+      "explanation": "Dynamic groups are rule-driven: P1 licensing is required per dynamic-member user, rules use PowerShell-style operators, and attribute changes update membership automatically. Manual member editing is disabled (B), and dynamic device membership is exclusive to security groups (D)."
     },
     {
-      "question": "Your company assigns Microsoft 365 licenses to a security group. A new employee joins and is added to that group. What happens?",
-      "options": [
-        "An admin must assign the license manually",
-        "The new member receives the license automatically",
-        "The user is denied a license until the next month",
-        "The license assignment fails because usage location is inherited"
+      "type": "match",
+      "question": "Match each requirement to the correct group type or membership kind.",
+      "pairs": [
+        {
+          "left": "Shared mailbox, calendar, and Teams workspace",
+          "right": "Microsoft 365 group"
+        },
+        {
+          "left": "Grant 300 users access to an app and an Azure subscription resource",
+          "right": "Security group with assigned membership"
+        },
+        {
+          "left": "Automatically include every user whose department is Sales",
+          "right": "Security group with dynamic user membership"
+        },
+        {
+          "left": "Automatically include corporate Windows devices for compliance targeting",
+          "right": "Security group with dynamic device membership"
+        }
       ],
-      "answer": 1,
-      "explanation": "Group-based licensing automatically licenses new members as they join (assuming usage location is set — either per user or via a tenant default). No manual step (A), no delay (B), and usage location is precisely how it works rather than a failure (D)."
+      "explanation": "M365 groups provision collaboration; security groups grant access. Dynamic user rules track user attributes, and dynamic device membership (security groups only) tracks device attributes like deviceOSType."
     },
     {
-      "question": "What is the relationship between a group owner and group membership?",
-      "options": [
-        "Owners are always members of the group",
-        "Owners can manage group membership and approve join requests, but are not automatically members",
-        "Owners can only delete the group",
-        "Owners require the Global Administrator role"
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nNorthwind Traders wants a group whose membership automatically tracks all users in the HR department in the United States, with no manual administrative work when people join, leave, or change departments.",
+      "statements": [
+        {
+          "statement": "Create a security group with dynamic user membership and the rule (user.department -eq \"HR\") -and (user.country -eq \"United States\").",
+          "answer": "Yes",
+          "explanation": "This is the textbook answer: a dynamic user rule evaluates department and country and keeps membership current automatically (requires Entra ID P1 for members)."
+        },
+        {
+          "statement": "Create an assigned security group and ask HR to email the helpdesk whenever an employee joins, leaves, or changes department.",
+          "answer": "No",
+          "explanation": "An assigned group meets the access part but requires manual maintenance for every change — it does not meet the 'automatically, no manual work' goal."
+        },
+        {
+          "statement": "Convert the group to dynamic user membership and manually add a contractor to it.",
+          "answer": "No",
+          "explanation": "Once a group is dynamic, manual membership editing is disabled — you manage the rule, not the members. The manual addition is blocked."
+        }
       ],
-      "answer": 1,
-      "explanation": "Ownership grants management rights (edit membership, approve requests, delete the group) without membership itself. A is false, C understates owner rights, and D is false — ordinary users can be group owners."
+      "explanation": "Dynamic groups: rule in, membership out — no manual edits, and join-request/approval workflows are also disabled."
     }
   ]
 }

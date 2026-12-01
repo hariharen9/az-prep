@@ -2,28 +2,7 @@
   "lessonSlug": "what-is-cloud-computing-and-azure",
   "questions": [
     {
-      "question": "What is cloud computing?",
-      "options": [
-        "Storing all company data on physical servers in the office basement",
-        "Delivering computing services such as servers, storage, and software over the internet on a pay-as-you-go basis",
-        "A private network used only inside one company's datacenter",
-        "A type of software license sold per user per year"
-      ],
-      "answer": 1,
-      "explanation": "Cloud computing is the on-demand delivery of IT resources over the internet with pay-as-you-go billing. Option A describes traditional on-premises IT, option C describes a private network (not cloud), and option D describes software licensing, not computing delivery."
-    },
-    {
-      "question": "Which Azure service is an example of PaaS (Platform as a Service)?",
-      "options": [
-        "Azure Virtual Machines",
-        "Azure App Service",
-        "Microsoft 365 / Exchange Online",
-        "Azure Disk Storage"
-      ],
-      "answer": 1,
-      "explanation": "Azure App Service is PaaS: you deploy code, Microsoft manages the OS and runtime. Azure Virtual Machines and Disk Storage are IaaS, while Microsoft 365 is SaaS."
-    },
-    {
+      "type": "mcq",
       "question": "In the shared responsibility model for IaaS, who is responsible for patching the operating system?",
       "options": [
         "Microsoft, because it hosts the physical hardware",
@@ -35,28 +14,7 @@
       "explanation": "With IaaS you manage everything from the OS up: patching, updates, applications, and data. Microsoft manages the physical layer and hypervisor. The trap in option A is confusing IaaS with PaaS/SaaS."
     },
     {
-      "question": "A company buys its own servers and depreciates them over five years. Under which spending model does this fall?",
-      "options": [
-        "OpEx (operational expenditure)",
-        "CapEx (capital expenditure)",
-        "Pay-as-you-go",
-        "Consumption-based billing"
-      ],
-      "answer": 1,
-      "explanation": "Up-front investment in hardware that is depreciated over years is CapEx. Cloud pay-as-you-go and consumption billing are OpEx models."
-    },
-    {
-      "question": "A hospital must keep patient records on infrastructure it fully controls but wants to run its public website with elastic cloud capacity. Which deployment model fits best?",
-      "options": [
-        "Public cloud only",
-        "Private cloud only",
-        "Hybrid cloud",
-        "On-premises only"
-      ],
-      "answer": 2,
-      "explanation": "Hybrid cloud combines dedicated infrastructure (for compliance-sensitive data) with public cloud for scalable workloads. Pure public or pure private models would force the hospital to compromise on one of the two requirements."
-    },
-    {
+      "type": "mcq",
       "question": "Which statement correctly describes Azure SQL Database?",
       "options": [
         "It is IaaS because a database requires a server",
@@ -68,26 +26,62 @@
       "explanation": "Azure SQL Database is a fully managed database platform — classic PaaS. The common trap is assuming any database must be IaaS; only SQL Server running on a VM is IaaS."
     },
     {
-      "question": "Which of the following is always the customer's responsibility, regardless of service type (IaaS, PaaS, or SaaS)?",
+      "type": "multi",
+      "question": "Select all that apply. Which of the following Azure services are IaaS, meaning you remain responsible for the operating system and patching?",
       "options": [
-        "Patching the operating system",
-        "Managing the hypervisor",
-        "Protecting data and managing identities and access",
-        "Maintaining the physical datacenter cooling"
+        "Azure Virtual Machines",
+        "Azure App Service",
+        "Azure Disk Storage",
+        "Azure Functions",
+        "Azure Virtual Networks"
       ],
-      "answer": 2,
-      "explanation": "Data, identities, and access control are always the customer's responsibility in every model. OS patching applies only to IaaS; the hypervisor and physical facility are always Microsoft's."
+      "answers": [0, 2, 4],
+      "explanation": "Virtual Machines, Disk Storage, and Virtual Networks are raw building blocks — IaaS. App Service and Functions are PaaS: Microsoft manages the OS and runtime so you only supply code and data."
     },
     {
-      "question": "An exam-style scenario: a startup expects unpredictable traffic spikes and has no budget for up-front hardware. Which combination of cloud benefits addresses this best?",
-      "options": [
-        "CapEx spending and private cloud",
-        "Elastic scaling and OpEx consumption-based pricing",
-        "Shared responsibility and SaaS licensing",
-        "Resource pooling and fixed annual contracts"
+      "type": "match",
+      "question": "Match each service model to the statement that best describes who manages the operating system and platform.",
+      "pairs": [
+        {
+          "left": "IaaS",
+          "right": "You install, patch, and manage the OS and everything above it"
+        },
+        {
+          "left": "PaaS",
+          "right": "Microsoft manages the OS and runtime; you supply code and data"
+        },
+        {
+          "left": "SaaS",
+          "right": "You only configure and use the finished application"
+        },
+        {
+          "left": "On-premises",
+          "right": "You manage everything including the physical hardware"
+        }
       ],
-      "answer": 1,
-      "explanation": "Rapid elasticity handles unpredictable spikes, and OpEx pay-as-you-go removes the up-front hardware cost. The distractors mix in terms that either describe traditional IT or are unrelated to the stated problem."
+      "explanation": "The litmus test is 'who patches the OS?': you (IaaS), Microsoft (PaaS), or 'there is no OS I care about' (SaaS). On-premises shifts even the physical layer to you."
+    },
+    {
+      "type": "yesno",
+      "question": "A retailer is migrating workloads to Azure. Their goal: run a legacy Windows Server app that the vendor only certifies on a VM they can patch on their own schedule, and host a new public website without managing any servers. Does each proposed action meet the corresponding goal?",
+      "statements": [
+        {
+          "statement": "Deploy the legacy Windows Server app to an Azure Virtual Machine, so the team retains OS patching control.",
+          "answer": "Yes",
+          "explanation": "IaaS gives maximum control: the VM's OS belongs to the customer, which is exactly what a vendor-certification constraint on OS management requires."
+        },
+        {
+          "statement": "Host the new public website on Azure App Service, letting Microsoft manage the OS and runtime.",
+          "answer": "Yes",
+          "explanation": "App Service is PaaS: you deploy code and Microsoft handles OS, patching, and scaling — meeting the 'no servers to manage' goal."
+        },
+        {
+          "statement": "Host the public website on Microsoft 365 to avoid managing servers.",
+          "answer": "No",
+          "explanation": "Microsoft 365 is SaaS for productivity apps like Outlook and Teams — it is not a platform for hosting your own custom website. App Service is the right PaaS fit."
+        }
+      ],
+      "explanation": "Choosing a service model means matching the management split to the requirement: control needed → IaaS; server-free operation → PaaS."
     }
   ]
 }

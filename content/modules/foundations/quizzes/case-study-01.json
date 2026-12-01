@@ -1,0 +1,125 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Contoso Ltd — cloud foundation onboarding",
+    "scenario": "Contoso Ltd is a mid-sized European online retailer running everything in its own Amsterdam datacenter: web storefronts on physical servers, a SQL Server database, and a file server for product images. Leadership has approved moving the customer-facing storefront and product-image hosting to Azure while keeping the customer records database on-premises for one more year due to a strict regulator ruling that personal data must remain on infrastructure Contoso fully controls. You are the Azure administrator hired to design the foundation: the management hierarchy, the region strategy, and the deployment method the team will use for every future change.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Contoso's Amsterdam datacenter hosts 14 physical servers on aging hardware. The storefront runs on IIS on Windows Server; product images sit on a single file server with no offsite backup. There is no existing Azure presence: no subscription, no Entra ID tenant beyond a free one used by the IT manager, and no infrastructure-as-code practice — every change is made by hand in remote-desktop sessions. The IT team of four knows Windows administration and PowerShell but has never used Azure. Traffic is highly seasonal: holiday sales produce a 10x spike for about six weeks each year."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. Cost must scale with traffic: paying for peak capacity year-round is not acceptable. 2. Development work must never disturb the production storefront, and each department's usage must be billed separately to its cost center. 3. Governance rules — mandatory env tags and West-Europe-only resources — must apply automatically to every current and future subscription. 4. Customer records must stay on infrastructure Contoso fully controls until the regulator approves otherwise."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. The storefront must survive the failure of a single datacenter within its region without administrator intervention. 2. All customer-facing resources must be deployed in a European region to minimize latency to EU shoppers and satisfy residency guidance. 3. Every environment change must be reviewable before it is applied and repeatable — the team will adopt infrastructure as code using the tools they already know. 4. Product-image storage must keep a copy in a second European region for disaster recovery."
+      }
+    ]
+  },
+  "questions": [
+      {
+        "type": "mcq",
+        "question": "Which service model should Contoso choose for hosting the storefront web application so the seasonal 10x spike is absorbed without the team managing operating systems?",
+        "options": [
+          "IaaS — lift the IIS servers into Azure Virtual Machines and scale manually",
+          "PaaS — Azure App Service, which scales automatically while Microsoft manages the OS and patching",
+          "SaaS — subscribe the shoppers to Microsoft 365",
+          "On-premises — keep the physical servers and buy capacity for peak season"
+        ],
+        "answer": 1,
+        "explanation": "App Service is PaaS: Microsoft manages the OS and runtime, and elastic scaling absorbs the seasonal spike without paying for peak capacity year-round — matching both business requirements. VMs would keep the patching burden and manual scaling."
+      },
+      {
+        "type": "multi",
+        "question": "Select all that apply. Which three actions together satisfy Contoso's governance and billing-isolation requirements?",
+        "options": [
+          "Create a management group containing all Contoso subscriptions and assign the tag and allowed-region policies at that level",
+          "Create separate subscriptions for development and for each department's production usage",
+          "Ask each team to remember to tag resources and stay in West Europe, checked manually each quarter",
+          "Assign the policies individually on every resource group in every subscription"
+        ],
+        "answers": [0, 1, 3],
+        "explanation": "Management groups make policy inherit to all current and future subscriptions (option A), and subscriptions are the billing and blast-radius boundary that gives per-department billing and dev/prod isolation (option B). Option D also works but is inefficient — however, option C is manual and fails the 'automatically' requirement."
+      },
+      {
+        "type": "match",
+        "question": "Match each part of Contoso's new Azure foundation to the design decision that fits it.",
+        "pairs": [
+          {
+            "left": "Governance across all subscriptions",
+            "right": "Management group with inherited Azure Policy assignments"
+          },
+          {
+            "left": "Storefront hosting",
+            "right": "Azure App Service scaled automatically for the seasonal spike"
+          },
+          {
+            "left": "Product-image storage DR copy",
+            "right": "Storage account with GRS, replicating to the paired region"
+          },
+          {
+            "left": "Customer records database",
+            "right": "Remains on-premises until the regulator approves migration"
+          }
+        ],
+        "explanation": "Each element maps to the lesson concepts: management groups for inherited governance, App Service for elastic PaaS hosting, GRS for an in-geography regional DR copy, and on-premises where control is a hard compliance requirement."
+      },
+      {
+        "type": "order",
+        "question": "Order the steps of the change process the Contoso team should adopt for every storefront deployment, from first to last.",
+        "steps": [
+          "Author the change as a Bicep file describing the desired end state",
+          "Run what-if to preview the creates, modifies, and deletes the deployment would perform",
+          "Deploy with az deployment group create (Incremental mode, the default)",
+          "Inspect the deployment object's logs and outputs in the portal"
+        ],
+        "explanation": "This is the safe IaC loop from the ARM lesson: declare the desired state in Bicep, preview with what-if, deploy declaratively, then review the inspectable deployment object."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? Contoso's goal: the storefront must survive the loss of one datacenter in its primary region without administrator intervention, while all storefront resources remain in Europe. Evaluate each proposed configuration.",
+        "statements": [
+          {
+            "statement": "Deploy the storefront in West Europe with the backing storage configured as zone-redundant (ZRS), so data is spread across availability zones automatically.",
+            "answer": "Yes",
+            "explanation": "Zone-redundant services survive a single-zone (datacenter-group) loss with automatic failover, and West Europe is in the Europe geography — both the resilience and residency goals are met."
+          },
+          {
+            "statement": "Deploy the storefront in West Europe with all resources in a single availability set, so rack failures and maintenance do not take the site down.",
+            "answer": "No",
+            "explanation": "An availability set only protects against in-datacenter failures (rack, maintenance). The requirement is surviving the loss of an entire datacenter, which needs availability zones or zone redundancy."
+          },
+          {
+            "statement": "Deploy the storefront in Brazil South and configure GRS replication to South Central US to keep a second copy.",
+            "answer": "No",
+            "explanation": "Brazil South is outside the Europe geography — latency to EU shoppers suffers and residency guidance is broken. Its pair (South Central US) is the classic outside-geography exception, making it doubly wrong here."
+          }
+        ],
+        "explanation": "Datacenter-loss resilience requires zones or zone redundancy; availability sets are the in-datacenter answer; and region choice must respect the Europe geography before anything else."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? The IT manager proposes the following as Contoso's infrastructure-as-code toolchain, given the team knows PowerShell. Evaluate each statement against the technical requirements.",
+        "statements": [
+          {
+            "statement": "Author templates in Bicep and deploy them with New-AzResourceGroupDeployment from PowerShell, since Bicep compiles to ARM templates and the team already knows PowerShell.",
+            "answer": "Yes",
+            "explanation": "Bicep is the recommended authoring language compiling to ARM JSON, and New-AzResourceGroupDeployment is its PowerShell deployment command — clean authoring on top of the engine the team's skills fit."
+          },
+          {
+            "statement": "Write imperative PowerShell scripts that create each resource in sequence, re-running them after any failure.",
+            "answer": "No",
+            "explanation": "Imperative scripts are not idempotent: re-running after a failure duplicates resources or errors. ARM/Bicep's declarative model is what makes deployments safely repeatable."
+          },
+          {
+            "statement": "Continue making changes by hand over remote desktop, then use Export template occasionally to document what exists.",
+            "answer": "No",
+            "explanation": "Manual changes are neither reviewable before application nor repeatable — both explicit technical requirements. Export template documents the present state but doesn't govern future changes."
+          }
+        ],
+        "explanation": "The requirements demand reviewable, repeatable changes: Bicep + ARM deployments with what-if meet them; imperative scripts and manual changes do not."
+      }
+    ]
+}

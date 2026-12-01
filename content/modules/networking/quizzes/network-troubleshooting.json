@@ -2,6 +2,7 @@
   "lessonSlug": "network-troubleshooting",
   "questions": [
     {
+      "type": "mcq",
       "question": "You need to know exactly which NSG rule blocked an inbound RDP attempt to a VM, immediately. Which tool?",
       "options": [
         "Packet capture",
@@ -13,6 +14,7 @@
       "explanation": "IP flow verify tests a specific flow (direction, protocol, local/remote IP and port) and returns the access decision plus the exact rule name that blocked it."
     },
     {
+      "type": "mcq",
       "question": "After adding a UDR, a subnet can no longer reach another subnet. Which tool shows where packets are actually being sent (including black holes)?",
       "options": [
         "Next hop",
@@ -24,6 +26,7 @@
       "explanation": "Next hop reports the effective next hop for a given source/destination: VirtualNetwork, VirtualAppliance, Internet, VirtualNetworkGateway, or None (a black hole where packets are dropped)."
     },
     {
+      "type": "mcq",
       "question": "Which tool provides continuous, scheduled reachability and latency checks between a VM and an endpoint, with alerting?",
       "options": [
         "IP flow verify",
@@ -35,59 +38,63 @@
       "explanation": "Connection monitor runs scheduled probes continuously with metrics and alerts. Connection troubleshoot is an on-demand, one-shot end-to-end test."
     },
     {
-      "question": "The effective route table shows a user-defined route and a BGP route for the same longer prefix. Which wins?",
+      "type": "multi",
+      "question": "Select all that apply. Which of the following are valid next hop types returned by the Network Watcher next hop tool?",
       "options": [
-        "The BGP route always wins",
-        "The UDR wins because user-defined routes take precedence over BGP for equal prefixes, and the longest prefix wins overall",
-        "The system route wins",
-        "Traffic is load-balanced between them"
+        "VirtualAppliance",
+        "None (the packet is dropped — a black hole)",
+        "VirtualNetworkGateway",
+        "Deny",
+        "PublicIpAddress"
       ],
-      "answer": 1,
-      "explanation": "Routing uses longest prefix match first. For equal-length prefixes, UDRs take precedence over BGP-learned routes, which take precedence over system routes."
+      "answers": [0, 1, 2],
+      "explanation": "Next hop returns VirtualNetwork, VirtualAppliance, VirtualNetworkGateway, Internet, HyperNetGateway or None. 'Deny' and 'PublicIpAddress' are not next hop types — Allow/Deny are NSG decisions reported by IP flow verify."
     },
     {
-      "question": "You need to analyze raw TCP retransmissions between two VMs. Which capability captures the actual packets to a storage account?",
-      "options": [
-        "NSG flow logs",
-        "Packet capture",
-        "Traffic analytics",
-        "Topology"
+      "type": "order",
+      "question": "Order a systematic Network Watcher troubleshooting flow for a VM that cannot reach an internal application.",
+      "steps": [
+        "Run IP flow verify on the VM to see whether the flow is allowed or denied, and by which rule",
+        "Check effective security rules on the NIC to view the merged subnet NSG, NIC NSG and default rules",
+        "Check next hop / effective routes to validate the routing decision (and spot black holes)",
+        "Run packet capture or connection monitor for deep packet-level or ongoing analysis",
+        "Fix the underlying NSG or UDR, then re-run the tests to confirm"
       ],
-      "answer": 1,
-      "explanation": "Packet capture records full packet data (pcap) to a storage account, using filters for IPs/ports/protocol — it requires the Network Watcher agent on the VM."
+      "explanation": "Rule before route: first determine if security (IP flow verify → effective security rules) or routing (next hop → effective routes) is at fault, then escalate to packet-level tools, fix at the source, and re-verify."
     },
     {
-      "question": "Which feature summarizes which source IPs generated the most denied traffic across an NSG over the past month?",
-      "options": [
-        "Packet capture",
-        "Traffic analytics over NSG flow logs",
-        "Topology",
-        "VPN diagnostics"
+      "type": "match",
+      "question": "Match each Network Watcher capability to its correct use.",
+      "pairs": [
+        { "left": "IP flow verify", "right": "One-shot test of a specific flow returning Allow/Deny and the exact NSG rule responsible" },
+        { "left": "Next hop", "right": "Shows the effective next hop for a flow, including 'None' for route black holes" },
+        { "left": "Connection monitor", "right": "Continuous scheduled probes with latency metrics and alerting" },
+        { "left": "Packet capture", "right": "Records full packet data (pcap) to storage via the Network Watcher agent" },
+        { "left": "NSG flow logs with traffic analytics", "right": "Flow metadata in storage, processed in Log Analytics to show top talkers and denied sources" }
       ],
-      "answer": 1,
-      "explanation": "NSG flow logs record allowed/denied flow metadata; traffic analytics processes them in Log Analytics to reveal top talkers, denied sources and trends."
+      "explanation": "Pick by need: which rule? → IP flow verify. Which route? → next hop. Ongoing monitoring? → connection monitor. Raw packets? → packet capture. Trends over time? → flow logs + traffic analytics."
     },
     {
-      "question": "A spoke VNet can no longer reach on-premises through the hub gateway. The peerings show Connected. What should you check first on the spoke?",
-      "options": [
-        "That the spoke's VMs have public IPs",
-        "That the spoke peering has 'use remote gateways' enabled",
-        "That BGP is enabled on spoke VMs",
-        "That the GatewaySubnet exists in the spoke"
+      "type": "yesno",
+      "question": "A spoke VNet lost connectivity to on-premises after a UDR change. Evaluate each statement about diagnosing it.",
+      "statements": [
+        {
+          "statement": "If the next hop tool returns 'None' for the flow, packets are dropped at that point — a route black hole.",
+          "answer": "Yes",
+          "explanation": "'None' means no valid next hop exists: the packets are discarded there. Look for a UDR pointing at an unreachable or wrong address."
+        },
+        {
+          "statement": "IP flow verify reports the exact NSG rule name that would block a flow.",
+          "answer": "Yes",
+          "explanation": "Along with the Allow/Deny decision, IP flow verify names the rule that made the decision — the fastest way to identify a blocking rule."
+        },
+        {
+          "statement": "Effective security rules can be edited directly in Network Watcher to fix the problem.",
+          "answer": "No",
+          "explanation": "Effective security rules is a read-only merged view of NIC NSG, subnet NSG and default rules. To change behavior, edit the underlying NSG rules."
+        }
       ],
-      "answer": 1,
-      "explanation": "For a spoke to route through the hub's gateway, its peering must enable 'use remote gateways' (while the hub enables 'allow gateway transit'). Missing this setting silently breaks on-prem reachability."
-    },
-    {
-      "question": "Which statement about effective security rules is true?",
-      "options": [
-        "They can be edited directly in Network Watcher",
-        "They are a read-only merged view of the NIC NSG, subnet NSG and default rules",
-        "They only show the subnet NSG",
-        "They replace NSGs once viewed"
-      ],
-      "answer": 1,
-      "explanation": "Effective security rules is a diagnostic, read-only view of what Azure actually enforces. To change behavior you must edit the underlying NSG rules."
+      "explanation": "Overall note: all Network Watcher rule/route views are diagnostics — remediation always happens on the underlying NSG, UDR or peering resources."
     }
   ]
 }

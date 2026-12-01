@@ -44,13 +44,13 @@ export function LessonList({
                 className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl border font-display text-sm font-bold transition-all duration-300 ${
                   done
                     ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-400"
-                    : "border-white/10 bg-white/[0.04] text-slate-500 group-hover:border-sky-400/40 group-hover:bg-sky-400/10 group-hover:text-sky-300"
+                    : "border-white/10 bg-white/[0.04] text-slate-500 group-hover:border-emerald-400/40 group-hover:bg-emerald-400/10 group-hover:text-emerald-300"
                 }`}
               >
                 {done ? "✓" : lesson.order || i + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <h3 className="font-display font-medium text-slate-100 transition-colors group-hover:text-sky-300">
+                <h3 className="font-display font-medium text-slate-100 transition-colors group-hover:text-emerald-300">
                   {lesson.title}
                 </h3>
                 <p className="mt-0.5 line-clamp-1 text-sm text-slate-500">
@@ -70,7 +70,7 @@ export function LessonList({
                   )}
                 </div>
               </div>
-              <span className="mt-2 text-slate-700 transition-all duration-300 group-hover:translate-x-1 group-hover:text-sky-400">
+              <span className="mt-2 text-slate-700 transition-all duration-300 group-hover:translate-x-1 group-hover:text-emerald-400">
                 →
               </span>
             </Link>

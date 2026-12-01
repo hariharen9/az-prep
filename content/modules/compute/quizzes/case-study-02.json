@@ -1,0 +1,106 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Tailwind Traders — container platform and release pipeline",
+    "scenario": "Following the successful VM fleet modernization (case study 01), Tailwind Traders now targets the release process and the storefront's monolithic deployment. Releases currently require a maintenance window because the single production web VM must be taken offline during deployment, and the team wants to begin containerizing the product-catalog service. The platform team designs a zero-downtime release pipeline with App Service deployment slots, builds a container image pipeline with Azure Container Registry, and evaluates Azure Container Instances and Azure Kubernetes Service for hosting containers.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Azure subscription Tailwind-Production, region West Europe. The storefront runs in an App Service plan named asp-store on the Premium P1v3 tier in a single instance, with one production slot only; releases are zip-deployed directly to production during a scheduled 2-hour maintenance window. The product-catalog service runs on a VM and is rebuilt by hand; the team wants it containerized. Source code lives in GitHub under the tailwind-traders GitHub organization. ACR instance acrstore with the Standard SKU exists but is only used for ad-hoc image storage. The platform team has experience with Kubernetes from a prior employer and expects the catalog service to scale independently of the storefront."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. Storefront releases must cause zero customer-visible downtime and must be reversible in seconds if a defect ships. 2. Every pull request merge to the main branch must automatically build and deploy the storefront to a validation environment, with production promotion as an explicit step. 3. The product-catalog service must be containerized and built automatically in Azure whenever a commit lands in its repository. 4. Container images must be available close to customers in West Europe and North Europe without a separate registry per region. 5. Container hosting for the catalog service must support per-service scaling and future GPU nodes for a planned image-recognition feature."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. The storefront's production connection string must never point to the test database, even during slot swaps. 2. The staging slot must be warmed up and validated with production-equivalent settings before promotion. 3. Catalog container images must be built by Azure directly from the GitHub repository, with no developer workstation Docker builds. 4. ACR access from all Azure compute must use Entra ID identities with no stored registry credentials. 5. The catalog service's container host must run the catalog pods and, later, GPU pods in separate node groups; each group must be upgradeable on its own schedule. 6. During migration testing, single one-shot containers must be runnable without a scheduler, and the same images must be reusable."
+      }
+    ]
+  },
+  "questions": [
+      {
+        "type": "mcq",
+        "question": "You design the storefront release pipeline for zero downtime with instant rollback. Which approach meets the business requirement?",
+        "options": [
+          "Deploy directly to production, relying on Azure backups to restore if a defect ships",
+          "Add a staging slot; deploy and validate there, swap staging into production, and swap back for rollback",
+          "Deploy to a second App Service plan and update the traffic manager priority",
+          "Redeploy the production slot from a golden VM image"
+        ],
+        "answer": 1,
+        "explanation": "Deployment slots give a near-instant, warm-up swap with instant rollback by swapping back — exactly the zero-downtime, seconds-reversible requirement."
+      },
+      {
+        "type": "mcq",
+        "question": "You configure the storefront slots so the production connection string can never point at the test database during a swap. What must you do?",
+        "options": [
+          "Store the connection string as a regular application setting on each slot; it will swap correctly",
+          "Mark the production connection string as a deployment-slot (slot-sticky) setting so it stays with the production slot",
+          "Delete the staging connection string before every swap",
+          "Enable the app setting WEBSITE_SLOT_DISABLE_STICKY"
+        ],
+        "answer": 1,
+        "explanation": "Slot-sticky settings do not participate in the swap: production keeps its connection string, staging keeps the test one, regardless of which way the swap runs."
+      },
+      {
+        "type": "multi",
+        "question": "Select all that apply. Which choices satisfy the container build and registry requirements?",
+        "options": [
+          "Use ACR Tasks to build catalog images in Azure directly from the GitHub repository on every commit",
+          "Upgrade acrstore to the Premium SKU and enable geo-replication for West Europe and North Europe",
+          "Have each developer build images locally and push from their workstation to keep Azure costs down",
+          "Grant each Azure compute identity the AcrPull role instead of enabling the admin user",
+          "Store catalog images in an Azure Storage blob container instead of ACR"
+        ],
+        "answers": [0, 1, 3],
+        "explanation": "ACR Tasks builds in Azure from the repo (no local Docker), Premium geo-replication serves two regions from one registry, and Entra ID/AcrPull identities replace the shared admin credential. Local workstation builds and blob storage both violate the stated requirements."
+      },
+      {
+        "type": "order",
+        "question": "Order the steps of a full staging-slot release for the storefront, from first to last.",
+        "steps": [
+          "GitHub Actions builds the app on merge to main and deploys it to the staging slot",
+          "App Service warms up the staging instance with the production-equivalent settings",
+          "The team validates the staging slot against the test database",
+          "The team swaps staging into production; traffic cuts over with no downtime",
+          "If a defect is found in production, the team swaps back for instant rollback"
+        ],
+        "explanation": "CI/CD deploys to staging, warm-up and validation happen there, the swap promotes with zero downtime, and the same swap in reverse is the instant rollback path."
+      },
+      {
+        "type": "match",
+        "question": "Match each catalog-platform requirement to the Azure hosting or registry feature that fulfills it.",
+        "pairs": [
+          { "left": "Run one-shot test containers with no scheduler", "right": "Azure Container Instances (ACI) with restartPolicy Never" },
+          { "left": "Build images in Azure from GitHub commits", "right": "ACR Tasks" },
+          { "left": "Serve images in two regions from one registry", "right": "ACR Premium geo-replication" },
+          { "left": "Secret-free image pulls by compute resources", "right": "Managed identity with the AcrPull role" },
+          { "left": "Separate, independently upgradeable node groups including future GPUs", "right": "AKS user node pools" }
+        ],
+        "explanation": "ACI covers scheduler-free one-shot containers, ACR Tasks covers in-Azure builds, geo-replication covers multi-region image serving, managed identity covers secret-free pulls, and AKS node pools cover isolated upgradeable GPU-capable groups."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? Evaluate the following proposed actions for the catalog service's container platform.",
+        "statements": [
+          {
+            "statement": "Goal: catalog pods and future GPU workloads must run in separate node groups that can be upgraded on independent schedules. Proposed action: create an AKS system node pool for catalog pods and a user node pool with GPU VM sizes. Does this meet the goal?",
+            "answer": "No",
+            "explanation": "System node pools must host critical system pods such as CoreDNS; application workloads belong in user node pools. The correct design is a user pool for catalog pods plus a separate GPU user pool — both independently upgradeable."
+          },
+          {
+            "statement": "Goal: the catalog service's replica count must adjust automatically with request load. Proposed action: enable the Horizontal Pod Autoscaler on the catalog deployment. Does this meet the goal?",
+            "answer": "Yes",
+            "explanation": "The HPA scales pod replicas based on CPU, memory or custom metrics — exactly what per-service scaling with load requires."
+          },
+          {
+            "statement": "Goal: during a Kubernetes upgrade, disruption must be controlled with health-checked batches. Proposed action: upgrade all node pools simultaneously using the automatic upgrade channel with no pod disruption budgets. Does this meet the goal?",
+            "answer": "No",
+            "explanation": "Simultaneous upgrades without pod disruption budgets risk service outages. Controlled upgrades per pool with pod disruption budgets (and the N-2 version constraint respected) are required."
+          }
+        ],
+        "explanation": "Application workloads belong in user node pools (not system pools), the HPA is the right pod-level autoscaler, and controlled per-pool upgrades with disruption budgets beat an uncontrolled simultaneous upgrade."
+      }
+    ]
+}

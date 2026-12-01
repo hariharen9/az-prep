@@ -2,92 +2,87 @@
   "lessonSlug": "images-azure-compute-gallery",
   "questions": [
     {
+      "type": "mcq",
       "question": "You plan to create 50 domain-joined Windows VMs from a captured image. Which image type and preparation step should you use?",
       "options": [
-        "Specialized image, no preparation",
-        "Generalized image, run sysprep /generalize before capture",
-        "Specialized image, run sysprep /generalize before capture",
-        "Generalized image, no preparation needed"
+        "A specialized image, captured directly without preparation",
+        "A generalized image, after running Sysprep to remove machine-specific information",
+        "A specialized image, after running Sysprep",
+        "A generalized image captured without any preparation"
       ],
       "answer": 1,
-      "explanation": "Fleet deployments need a generalized image so each VM gets a unique hostname and SID. On Windows that means running sysprep /generalize before capturing."
+      "explanation": "Multiple VMs need a generalized image: Sysprep (Windows) or waagent -deprovision (Linux) strips machine-specific identity (SID, hostname, credentials) before capture."
     },
     {
-      "question": "What is a consequence of creating multiple VMs from a specialized image?",
-      "options": [
-        "Each VM prompts for a new administrator account",
-        "All VMs share the same computer name and Windows machine SID, breaking domain membership",
-        "The VMs cannot join a virtual network",
-        "The VMs boot more slowly than from a generalized image"
-      ],
-      "answer": 1,
-      "explanation": "Specialized images are byte-for-byte clones: same hostname, same machine SID, same local users. Duplicated SIDs/hostnames break domain membership and name resolution."
-    },
-    {
+      "type": "mcq",
       "question": "In Azure Compute Gallery, what is the correct hierarchy?",
       "options": [
-        "Image version → image definition → gallery",
-        "Gallery → image definition → image versions",
-        "Gallery → image version → image definitions",
-        "Storage account → image definition → versions"
+        "Image definition → gallery → image version",
+        "Gallery → image definition → image version",
+        "Gallery → image version → image definition",
+        "Image version → gallery → image definition"
       ],
       "answer": 1,
-      "explanation": "Galleries contain image definitions (metadata/logical grouping), and definitions contain image versions (the actual replicated artifacts)."
+      "explanation": "A gallery (sharing container) holds image definitions (families/OS/type metadata), and definitions hold multiple image versions."
     },
     {
+      "type": "mcq",
       "question": "You need a golden image available in three regions with fast local VM creation. What should you configure?",
       "options": [
-        "A managed image stored in a Premium storage account",
-        "An image version with target-region replication in an Azure Compute Gallery",
-        "Copy the VHD to a storage account in each region manually",
-        "Three separate galleries, one per region"
+        "Store the image in a storage account blob in each region",
+        "Replicate the gallery image version to the three regions",
+        "Create three separate galleries in each region",
+        "Use a managed image and copy it manually with az storage copy"
       ],
       "answer": 1,
-      "explanation": "Compute Gallery image versions replicate to target regions with configurable replica counts, enabling fast, local VM creation in each region."
+      "explanation": "Image versions support multi-region replication, so VMs are created from a local replica with fast provisioning in each target region."
     },
     {
-      "question": "Before capturing a generalized image of a Linux VM with the CLI, which commands must you run?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about generalized versus specialized images are correct?",
       "options": [
-        "az vm capture and az vm generalize",
-        "sudo waagent -deprovision+user inside the VM, then az vm deallocate and az vm generalize",
-        "sysprep /generalize inside the VM, then az vm deallocate",
-        "sudo waagent -deprovision+user inside the VM, then az vm capture"
+        "A generalized image has had machine-specific identity removed and boots to the OOBE/first-boot experience",
+        "VMs created from a specialized image keep the source VM's hostname, SID and user accounts",
+        "Specialized images are the right choice when every VM must join a domain with a unique SID",
+        "A specialized image captured from a VM preserves the VM's state including existing user profiles",
+        "Running Sysprep on a VM makes it suitable for use as a specialized image"
       ],
-      "answer": 1,
-      "explanation": "Linux generalization uses waagent -deprovision+user inside the guest; the VM must be deallocated and marked generalized with az vm generalize before creating the image."
+      "answers": [0, 1, 3],
+      "explanation": "Generalized images are de-identified (unique SIDs, OOBE on first boot); specialized images keep the source's identity and state. Duplicated SIDs from a specialized image are exactly what breaks domain joins, and Sysprep produces a generalized — not specialized — image."
     },
     {
-      "question": "When creating a VM with az vm create from a gallery image definition (not a specific version), which version does Azure use?",
-      "options": [
-        "The first version created",
-        "The oldest version still replicated",
-        "The highest (latest) version",
-        "A random version chosen for load balancing"
+      "type": "order",
+      "question": "Order the steps of building a golden Windows image and creating VMs from it via Azure Compute Gallery, from first to last.",
+      "steps": [
+        "Prepare the source VM: install software and run Sysprep with /generalize (or az vm run-command invoke)",
+        "Generalize and capture the VM with az vm deallocate, az vm generalize and az vm capture (or az image create)",
+        "Create the Azure Compute Gallery and an image definition inside it",
+        "Publish the captured image as an image version in the gallery and replicate it to target regions",
+        "Create new VMs from the gallery image definition; they boot into OOBE/first boot with unique identity"
       ],
-      "answer": 2,
-      "explanation": "Omitting the version resolves to the highest/latest version of the image definition."
+      "explanation": "Sysprep de-identifies the source, capture generalizes it, the gallery organizes definition and versions, replication puts the image where VMs are created, and new VMs boot with fresh identity."
     },
     {
-      "question": "You want to share a gallery's images with another subscription without granting RBAC roles to individual users. Which option fits?",
-      "options": [
-        "Community gallery",
-        "Direct shared gallery (share with specific subscriptions/tenants)",
-        "Make the storage account public",
-        "Export the VHD to a shared blob URL"
+      "type": "yesno",
+      "question": "An architect proposes using Azure Compute Gallery for the company's image pipeline. Answer Yes or No for each statement.",
+      "statements": [
+        {
+          "statement": "Azure Compute Gallery can share images to another subscription or an Entra ID tenant via role-based access control on the gallery.",
+          "answer": "Yes",
+          "explanation": "Sharing via RBAC on the gallery (subscription or tenant level) is a supported alternative to community gallery sharing."
+        },
+        {
+          "statement": "You can create a VM directly from an image definition and Azure picks the newest available version by default.",
+          "answer": "Yes",
+          "explanation": "With az vm create pointing at an image definition (no version), the latest version is used — convenient for always-current VMs."
+        },
+        {
+          "statement": "Managed images scale better than Azure Compute Gallery for maintaining many image versions across regions.",
+          "answer": "No",
+          "explanation": "Managed images are a single-resource, single-region legacy feature with limited replicas; Compute Gallery is the recommended replacement with versioning and replication."
+        }
       ],
-      "answer": 1,
-      "explanation": "Direct shared galleries let you share with specific subscriptions or tenants without assigning RBAC roles. Community galleries are public to everyone."
-    },
-    {
-      "question": "How do managed images compare with Azure Compute Gallery for image management?",
-      "options": [
-        "Managed images support replication to multiple regions; galleries do not",
-        "Managed images are single-region, non-versioned and deprecated for new designs; galleries add versioning, replication and sharing",
-        "Galleries can only store Windows images",
-        "They are equivalent; managed images are just cheaper"
-      ],
-      "answer": 1,
-      "explanation": "Managed images are a legacy, single-region, single-version artifact. Compute Gallery adds semantic versioning, multi-region replication and sharing capabilities."
+      "explanation": "Compute Gallery wins on sharing (RBAC/tenant/community), latest-version resolution, and multi-version multi-region scale over legacy managed images."
     }
   ]
 }

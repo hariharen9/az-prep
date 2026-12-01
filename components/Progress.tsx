@@ -40,8 +40,8 @@ export function ProgressRing({ percent, size = 92 }: { percent: number; size?: n
         />
         <defs>
           <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#38bdf8" />
-            <stop offset="100%" stopColor="#818cf8" />
+            <stop offset="0%" stopColor="#34d399" />
+            <stop offset="100%" stopColor="#2dd4bf" />
           </linearGradient>
         </defs>
       </svg>
@@ -88,7 +88,7 @@ export function OverallProgress({ modules }: { modules: ModuleData[] }) {
       </div>
       <div className="hidden h-2 flex-1 min-w-[180px] max-w-md overflow-hidden rounded-full bg-slate-800/70 sm:block">
         <motion.div
-          className="bar-shine h-full rounded-full bg-gradient-to-r from-sky-500 via-sky-400 to-indigo-500"
+          className="bar-shine h-full rounded-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-teal-500"
           initial={{ width: 0 }}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
@@ -133,7 +133,7 @@ export function ModuleProgressCard({
               <span className="font-display text-[11px] font-semibold uppercase tracking-widest text-slate-600">
                 Module {String(index + 1).padStart(2, "0")}
               </span>
-              <h3 className="font-display text-[17px] font-semibold leading-snug text-white transition-colors group-hover:text-sky-300">
+              <h3 className="font-display text-[17px] font-semibold leading-snug text-white transition-colors group-hover:text-emerald-300">
                 {module.title}
               </h3>
             </div>
@@ -159,7 +159,7 @@ export function ModuleProgressCard({
               className={`h-full rounded-full ${
                 complete
                   ? "bg-gradient-to-r from-emerald-500 to-teal-400"
-                  : "bar-shine bg-gradient-to-r from-sky-500 to-indigo-500"
+                  : "bar-shine bg-gradient-to-r from-emerald-500 to-teal-500"
               }`}
               initial={{ width: 0 }}
               animate={{ width: `${percent}%` }}
@@ -172,7 +172,7 @@ export function ModuleProgressCard({
         </div>
 
         {nextLesson && !complete && (
-          <p className="mt-3 truncate text-xs text-sky-500/80 transition-colors group-hover:text-sky-400">
+          <p className="mt-3 truncate text-xs text-emerald-500/80 transition-colors group-hover:text-emerald-400">
             Next up: {nextLesson.title} →
           </p>
         )}

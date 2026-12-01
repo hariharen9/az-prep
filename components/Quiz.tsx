@@ -4,6 +4,13 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Quiz } from "@/lib/content";
 import { recordQuiz } from "@/lib/progress";
+import {
+  hasResponse,
+  isResponseCorrect,
+  questionPoints,
+  type Response,
+} from "@/lib/quiz";
+import { QuestionView } from "@/components/QuestionView";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -16,70 +23,103 @@ function ScoreRing({ percent, pass }: { percent: number; pass: boolean }) {
   return (
     <div className="relative" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke="rgba(148,163,184,0.15)"
-          strokeWidth={stroke}
-        />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(148,163,184,0.15)" strokeWidth={stroke} />
         <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
+          cx={size / 2} cy={size / 2} r={r} fill="none"
           stroke={pass ? "#34d399" : "#fbbf24"}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={c}
+          strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c}
           initial={{ strokeDashoffset: c }}
           animate={{ strokeDashoffset: c - (c * percent) / 100 }}
           transition={{ duration: 1, ease: EASE }}
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center">
-        <span className="text-[13px] font-bold tabular-nums text-white">
-          {percent}%
-        </span>
+        <span className="text-[13px] font-bold tabular-nums text-white">{percent}%</span>
       </div>
     </div>
   );
 }
 
+/** Multi-tab case study scenario panel. */
+function CaseStudyPanel({ cs }: { cs: NonNullable<Quiz["caseStudy"]> }) {
+  const [tab, setTab] = useState(0);
+  return (
+    <section className="card overflow-hidden">
+      <div className="border-b border-white/10 bg-gradient-to-r from-emerald-400/[0.07] to-transparent px-6 py-5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300/90">
+          Case study
+        </span>
+        <h3 className="mt-1 font-display text-xl font-semibold text-white">{cs.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">{cs.scenario}</p>
+      </div>
+      <div className="flex gap-1 border-b border-white/10 px-4 pt-2">
+        {cs.tabs.map((t, i) => (
+          <button
+            key={t.name}
+            onClick={() => setTab(i)}
+            className={`rounded-t-lg px-4 py-2.5 text-sm font-medium transition-all duration-200 ${
+              tab === i
+                ? "border-b-2 border-emerald-400 bg-white/[0.04] text-white"
+                : "border-b-2 border-transparent text-slate-500 hover:text-slate-300"
+            }`}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
+      <div className="min-h-[140px] p-6 text-sm leading-relaxed text-slate-300">
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: EASE }}
+          className="whitespace-pre-line"
+        >
+          {cs.tabs[tab].content}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
 export function QuizView({ quiz, lessonId }: { quiz: Quiz; lessonId: string }) {
-  const [selected, setSelected] = useState<Record<number, number>>({});
+  const [responses, setResponses] = useState<Record<number, Response>>({});
+  const [ynPointers, setYnPointers] = useState<Record<number, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
   const questions = quiz.questions;
-  const answeredAll = questions.every((_, i) => selected[i] !== undefined);
-  const score = questions.reduce(
-    (n, q, i) => n + (selected[i] === q.answer ? 1 : 0),
+  const totalPoints = questions.reduce((n, q) => n + questionPoints(q), 0);
+  const earnedPoints = questions.reduce(
+    (n, q, i) => n + (isResponseCorrect(q, responses[i]) ? questionPoints(q) : 0),
     0
   );
-  const percent = Math.round((score / questions.length) * 100);
+  const percent = Math.round((earnedPoints / totalPoints) * 100);
   const pass = percent >= 80;
+  const answeredAll = questions.every((q, i) => hasResponse(q, responses[i]));
 
   function submit() {
     setSubmitted(true);
-    recordQuiz(lessonId, score, questions.length);
+    recordQuiz(lessonId, earnedPoints, totalPoints);
   }
 
   function retry() {
-    setSelected({});
+    setResponses({});
+    setYnPointers({});
     setSubmitted(false);
     document.getElementById("quiz")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
+  const caseStudyFirst = quiz.caseStudy !== undefined;
 
   return (
     <section id="quiz" className="card scroll-mt-24 p-6 sm:p-7">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-lg font-semibold text-white">
-            ❓ Knowledge check
+            ❓ {caseStudyFirst ? "Case study + knowledge check" : "Knowledge check"}
           </h2>
           <p className="mt-0.5 text-sm text-slate-500">
-            {questions.length} questions · pass at 80%
+            {totalPoints} points across {questions.length} items · pass at 80%
           </p>
         </div>
         <AnimatePresence>
@@ -94,7 +134,7 @@ export function QuizView({ quiz, lessonId }: { quiz: Quiz; lessonId: string }) {
               <ScoreRing percent={percent} pass={pass} />
               <div>
                 <p className={`text-sm font-semibold ${pass ? "text-emerald-400" : "text-amber-400"}`}>
-                  {score}/{questions.length} correct
+                  {earnedPoints}/{totalPoints} points
                 </p>
                 <p className="text-xs text-slate-500">
                   {pass ? "Ready to move on 🎉" : "Review the lesson and retake"}
@@ -105,76 +145,50 @@ export function QuizView({ quiz, lessonId }: { quiz: Quiz; lessonId: string }) {
         </AnimatePresence>
       </div>
 
-      <div className="space-y-5">
-        {questions.map((q, qi) => (
-          <motion.fieldset
-            key={qi}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-30px" }}
-            transition={{ duration: 0.45, delay: Math.min(qi * 0.05, 0.35), ease: EASE }}
-            className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
-          >
-            <p className="font-medium leading-relaxed text-slate-100">
-              <span className="mr-2.5 inline-grid h-6 w-6 place-items-center rounded-md bg-sky-400/10 text-xs font-bold text-sky-400">
-                {qi + 1}
-              </span>
-              {q.question}
-            </p>
-            <div className="mt-4 space-y-2">
-              {q.options.map((opt, oi) => {
-                const isPicked = selected[qi] === oi;
-                const isCorrect = q.answer === oi;
-                let cls =
-                  "border-white/10 bg-white/[0.02] hover:border-sky-400/40 hover:bg-sky-400/[0.05] cursor-pointer";
-                if (submitted && isCorrect)
-                  cls = "border-emerald-400/50 bg-emerald-400/[0.08]";
-                else if (submitted && isPicked)
-                  cls = "border-rose-400/50 bg-rose-400/[0.07]";
-                else if (submitted) cls = "border-white/5 opacity-50";
-                else if (isPicked) cls = "border-sky-400/60 bg-sky-400/[0.08]";
-                return (
-                  <motion.label
-                    key={oi}
-                    whileTap={!submitted ? { scale: 0.985 } : undefined}
-                    className={`flex items-start gap-3 rounded-xl border px-3.5 py-3 text-sm transition-all duration-200 ${cls}`}
-                  >
-                    <input
-                      type="radio"
-                      name={`q-${qi}`}
-                      className="mt-0.5 accent-sky-400"
-                      checked={isPicked}
-                      disabled={submitted}
-                      onChange={() => setSelected((s) => ({ ...s, [qi]: oi }))}
-                    />
-                    <span className="text-slate-300">
-                      {submitted && isCorrect && (
-                        <span className="mr-1.5 font-bold text-emerald-400">✓</span>
-                      )}
-                      {submitted && isPicked && !isCorrect && (
-                        <span className="mr-1.5 font-bold text-rose-400">✗</span>
-                      )}
-                      {opt}
-                    </span>
-                  </motion.label>
-                );
-              })}
-            </div>
-            <AnimatePresence>
-              {submitted && (
-                <motion.p
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  transition={{ duration: 0.4, delay: 0.15, ease: EASE }}
-                  className="mt-3 overflow-hidden rounded-xl border border-sky-400/15 bg-sky-400/[0.05] p-3.5 text-sm leading-relaxed text-slate-300"
-                >
-                  <span className="font-semibold text-sky-300">Why:</span>{" "}
-                  {q.explanation}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </motion.fieldset>
-        ))}
+      <div className="space-y-6">
+        {quiz.caseStudy && <CaseStudyPanel cs={quiz.caseStudy} />}
+
+        {questions.map((q, qi) => {
+          const ynIdx = ynPointers[qi] ?? 0;
+          return (
+            <motion.fieldset
+              key={qi}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-30px" }}
+              transition={{ duration: 0.45, delay: Math.min(qi * 0.05, 0.35), ease: EASE }}
+              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
+            >
+              <p className="font-medium leading-relaxed text-slate-100">
+                <span className="mr-2.5 inline-grid h-6 w-6 place-items-center rounded-md bg-emerald-400/10 text-xs font-bold text-emerald-400">
+                  {qi + 1}
+                </span>
+                {q.question}
+              </p>
+              <QuestionView
+                question={q}
+                seed={`${lessonId}-${qi}`}
+                response={responses[qi]}
+                onChange={(r) => setResponses((s) => ({ ...s, [qi]: r }))}
+                submitted={submitted}
+                yesNoIndex={ynIdx}
+                onYesNoNavigate={(dir) =>
+                  setYnPointers((p) => ({
+                    ...p,
+                    [qi]: Math.min(Math.max(0, (p[qi] ?? 0) + dir), q.type === "yesno" ? q.statements.length - 1 : 0),
+                  }))
+                }
+                onYesNoAnswer={(ans) =>
+                  setResponses((s) => {
+                    const arr = [...(Array.isArray(s[qi]) && s[qi]!.every((x) => typeof x === "string") ? (s[qi] as ("Yes" | "No")[]) : [])];
+                    arr[ynIdx] = ans;
+                    return { ...s, [qi]: arr };
+                  })
+                }
+              />
+            </motion.fieldset>
+          );
+        })}
       </div>
 
       <div className="mt-6">
@@ -182,7 +196,7 @@ export function QuizView({ quiz, lessonId }: { quiz: Quiz; lessonId: string }) {
           <button onClick={submit} disabled={!answeredAll} className="btn btn-primary px-6 py-3 disabled:cursor-not-allowed disabled:opacity-40">
             {answeredAll
               ? "Check answers"
-              : `Answer all questions (${Object.keys(selected).length}/${questions.length})`}
+              : `Answer everything (${questions.filter((q, i) => hasResponse(q, responses[i])).length}/${questions.length} items)`}
           </button>
         ) : (
           <button onClick={retry} className="btn btn-ghost px-6 py-3">

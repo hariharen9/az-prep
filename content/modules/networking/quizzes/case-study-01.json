@@ -1,0 +1,100 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Proseware Inc — hub-and-spoke network redesign",
+    "scenario": "Proseware Inc is migrating its on-premises datacenter in Chicago to Azure. The platform team will build a hub-and-spoke topology in Azure East US: a hub VNet (10.20.0.0/16) hosting Azure Firewall and a VPN gateway, and two spoke VNets — spokes-prod (10.21.0.0/16) for a public web tier and an internal API tier, and spokes-data (10.22.0.0/16) for Azure SQL and storage workloads. Roughly 300 employees at the Chicago office will access internal APIs over a hybrid connection, and a partner company must reach one internal web app with a strictly predictable egress IP. The CIO demands that all spoke-to-spoke and internet-bound traffic be inspected centrally, that no PaaS service be reachable over the public internet, and that the design pass a security audit before go-live.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "• On-premises datacenter in Chicago: 10.10.0.0/16, one internet breakout, 40 servers.\n• Azure subscription with an empty resource group rg-net-prod in East US.\n• Licensing: the company already owns a 1 Gbps ExpressRoute offer from its provider, unused.\n• Web tier: stateless VMs behind an HTTP frontend; API tier: VMs on port 443; data tier: Azure SQL Database and a storage account.\n• Partner requirement: the partner firewalls must allow-list Proseware's single egress IP; it must never change.\n• Compliance: no SQL or storage traffic may traverse the public internet; all east-west traffic must be logged."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "• Minimize operational overhead while meeting the audit.\n• Predictable hybrid connectivity cost and bandwidth for the Chicago office.\n• Partner access must not require Proseware to expose the web app publicly.\n• Downtime for the pilot launch is capped at one weekend."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "• Spokes must reach on-premises through the hub gateway; each spoke must not deploy its own gateway.\n• Spoke-to-spoke and internet-bound traffic must traverse Azure Firewall in the hub.\n• NSG rules must reference workload roles, not IP addresses, so VM rebuilds do not break rules.\n• Azure SQL and the storage account must be reachable only from spokes-data and the hub, via private IPs, with name resolution working from Azure and from on-premises.\n• The partner-facing egress IP must be static and allow-listable.\n• Network team must be able to answer, in seconds, which rule blocked a given flow."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? The team configures the hub-to-spoke peering with 'Allow gateway transit' and the spoke-to-hub peering with 'Use remote gateways', so spokes reach on-premises through the hub's VPN gateway without deploying their own.",
+      "statements": [
+        {
+          "statement": "The peering configuration as described meets the goal of spokes using the hub gateway.",
+          "answer": "Yes",
+          "explanation": "Exactly right: the VNet that owns the gateway (hub) enables 'Allow gateway transit'; the consumer (spoke) enables 'Use remote gateways'. No spoke gateways needed."
+        },
+        {
+          "statement": "The same configuration also makes spoke-to-spoke traffic flow through the hub's VPN gateway automatically.",
+          "answer": "No",
+          "explanation": "Peering is not transitive, and gateway transit only extends on-prem reachability. Spoke-to-spoke inspection requires UDRs pointing at the firewall plus 'Allow forwarded traffic' on the peerings."
+        }
+      ],
+      "explanation": "Overall note: gateway transit and service chaining are separate features — transit for on-prem paths, forwarded traffic + UDRs for spoke-to-spoke through an NVA."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to give spokes-data and on-premises private, correctly-resolving access to the Azure SQL Database (proseware-sql.database.windows.net).",
+      "steps": [
+        "Create a private endpoint for the SQL server in a spokes-data subnet",
+        "Integrate the private endpoint with the privatelink.database.windows.net private DNS zone",
+        "Link the private DNS zone to the hub VNet so peered spokes resolve the FQDN to the private IP",
+        "Deploy an Azure DNS Private Resolver inbound endpoint in the hub and point on-premises conditional forwarding for database.windows.net at it",
+        "Disable public network access on the SQL server and retest from a spoke VM and from Chicago"
+      ],
+      "explanation": "Private endpoint first, then DNS integration (zone + A record), then the hub VNet link for peered spokes, then the on-prem forwarding path, and finally lockdown of public access with end-to-end retesting."
+    },
+    {
+      "type": "match",
+      "question": "Match each Proseware requirement to the correct design decision.",
+      "pairs": [
+        { "left": "NSG rules referencing workload roles instead of IP addresses", "right": "Application security groups (asg-web, asg-api, asg-db)" },
+        { "left": "Static, allow-listable egress IP for the partner app", "right": "Standard static public IP on the load balancer frontend (or a public IP prefix)" },
+        { "left": "Central inspection of all east-west and internet-bound spoke traffic", "right": "Azure Firewall in the hub with spoke UDRs (0.0.0.0/0 → firewall) and 'Allow forwarded traffic' on peerings" },
+        { "left": "Predictable private hybrid bandwidth for 300 office users", "right": "ExpressRoute private peering as primary, with an S2S VPN failover using BGP" }
+      ],
+      "explanation": "Each requirement maps to one technology: ASGs for role-based rules, static Standard IPs for predictable egress, firewall + UDRs for central inspection, and ExpressRoute (VPN backup) for guaranteed private hybrid connectivity."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which combinations of settings are required so spoke-to-spoke traffic is actually inspected by the hub firewall (not silently dropped or bypassed)?",
+      "options": [
+        "UDR on each spoke subnet: 0.0.0.0/0 → Azure Firewall private IP",
+        "'Allow forwarded traffic' enabled on the hub-side peerings",
+        "Public IPs on the spoke VMs so traffic has a return path",
+        "IP forwarding enabled on the firewall (native to Azure Firewall)",
+        "A GatewaySubnet in each spoke"
+      ],
+      "answers": [0, 1, 3],
+      "explanation": "Three pieces steer and permit the flow: spoke UDRs to the firewall, 'Allow forwarded traffic' on the peerings, and IP forwarding on the appliance (built into Azure Firewall). Public IPs would bypass the hub entirely, and spokes need no GatewaySubnet."
+    },
+    {
+      "type": "mcq",
+      "question": "The web tier in spokes-prod must distribute HTTPS traffic across the VMs and block SQL injection at the regional layer. Which service should the team deploy?",
+      "options": [
+        "Azure Load Balancer Standard with an HA ports rule",
+        "Application Gateway v2 with WAF",
+        "Traffic Manager",
+        "A NAT Gateway"
+      ],
+      "answer": 1,
+      "explanation": "Application Gateway v2 provides regional Layer 7 routing with the WAF SKU for OWASP protection (SQL injection, XSS). The Load Balancer is Layer 4 and cannot inspect HTTP; Traffic Manager is DNS-only."
+    },
+    {
+      "type": "mcq",
+      "question": "During the pilot, a spoke VM cannot reach the on-premises 10.10.0.0/16 network. Peerings show Connected and the firewall is healthy. Which Network Watcher sequence answers 'which setting is missing' fastest?",
+      "options": [
+        "Packet capture on the firewall, then a topology export",
+        "IP flow verify from the VM toward 10.10.5.5, then next hop for the same flow",
+        "Connection monitor for 30 days, then traffic analytics",
+        "Effective security rules only"
+      ],
+      "answer": 1,
+      "explanation": "IP flow verify shows whether the flow is allowed and by which rule; next hop shows the routing decision. For on-prem reachability the classic miss is the spoke peering missing 'Use remote gateways' — next hop exposes the broken path instantly. Continuous tools are for trends, not immediate diagnosis."
+    }
+  ]
+}

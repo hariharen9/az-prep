@@ -2,39 +2,7 @@
   "lessonSlug": "azure-services-overview-and-exam-roadmap",
   "questions": [
     {
-      "question": "Which service family does Azure Blob Storage belong to, and what is it used for?",
-      "options": [
-        "Databases — storing structured rows in tables",
-        "Storage — object storage for unstructured data like files, backups, and media",
-        "Networking — storing network configuration",
-        "Compute — running containers"
-      ],
-      "answer": 1,
-      "explanation": "Blob Storage is the object-storage service of the Storage family for unstructured data. Structured rows point to databases; network config belongs to networking; containers belong to compute."
-    },
-    {
-      "question": "Which Azure service is the identity and access service formerly known as Azure Active Directory?",
-      "options": [
-        "Microsoft Defender for Cloud",
-        "Microsoft Entra ID",
-        "Azure Key Vault",
-        "Azure Monitor"
-      ],
-      "answer": 1,
-      "explanation": "Azure Active Directory was renamed Microsoft Entra ID in 2023. Defender for Cloud is security posture management, Key Vault stores secrets, and Azure Monitor is telemetry."
-    },
-    {
-      "question": "Which service would you use to store application secrets, certificates, and encryption keys?",
-      "options": [
-        "Azure Storage",
-        "Azure Key Vault",
-        "Microsoft Entra ID",
-        "Azure Container Instances"
-      ],
-      "answer": 1,
-      "explanation": "Key Vault is the dedicated secrets/keys/certificates vault. Storage stores files, Entra ID manages identities, and Container Instances runs containers."
-    },
-    {
+      "type": "mcq",
       "question": "Which two AZ-104 exam domains carry the highest approximate weights?",
       "options": [
         "Storage and networking",
@@ -46,48 +14,78 @@
       "explanation": "Identity/governance and compute each weigh about 20–25%, the top of the scale. The other domains sit at 15–20% or below."
     },
     {
-      "question": "You need to host a web application without managing any operating system or server. Which service fits best?",
+      "type": "mcq",
+      "question": "Which Azure service would you use to store application secrets, certificates, and encryption keys?",
       "options": [
-        "Azure Virtual Machines",
-        "Azure App Service",
-        "Azure Disk Storage",
-        "Azure Virtual Network"
+        "Azure Storage",
+        "Azure Key Vault",
+        "Microsoft Entra ID",
+        "Azure Container Instances"
       ],
       "answer": 1,
-      "explanation": "App Service is PaaS: you deploy code, Microsoft runs the platform. Virtual Machines is IaaS with OS management; Disk Storage and VNets are supporting infrastructure, not app hosts."
+      "explanation": "Key Vault is the dedicated secrets/keys/certificates vault. Storage stores files, Entra ID manages identities, and Container Instances runs containers."
     },
     {
-      "question": "A team needs to query log data across many Azure resources using KQL and raise alerts when thresholds are breached. Which combination of services?",
+      "type": "multi",
+      "question": "Select all that apply. Which services belong to the Monitoring family?",
       "options": [
-        "Azure Policy and Cost Management",
-        "Azure Monitor with Log Analytics and Alerts",
-        "Key Vault and Defender for Cloud",
-        "Load Balancer and Application Gateway"
+        "Azure Monitor",
+        "Log Analytics",
+        "Application Insights",
+        "Azure Policy",
+        "Azure Advisor"
       ],
-      "answer": 1,
-      "explanation": "Azure Monitor collects the telemetry, Log Analytics stores and queries it with KQL, and Alerts notify on conditions. Policy and Cost Management are governance/cost tools; Key Vault is secrets; the load balancers distribute traffic."
+      "answers": [0, 1, 2],
+      "explanation": "Azure Monitor is the telemetry umbrella, Log Analytics provides KQL queries over collected logs, and Application Insights tracks application performance. Azure Policy is governance and Azure Advisor is cost/reliability recommendations."
     },
     {
-      "question": "How long does the AZ-104 certification remain valid before renewal, and what does renewal require?",
-      "options": [
-        "Two years, then a paid retake of the full exam",
-        "One year, renewed free online through Microsoft Learn assessments",
-        "Permanent, no renewal needed",
-        "Six months, renewed by attending a course"
+      "type": "match",
+      "question": "Match each Azure service to its service family.",
+      "pairs": [
+        {
+          "left": "Azure Blob Storage",
+          "right": "Storage — object storage for files, backups, and media"
+        },
+        {
+          "left": "Azure App Service",
+          "right": "Compute — PaaS hosting for web apps and APIs"
+        },
+        {
+          "left": "Microsoft Entra ID",
+          "right": "Identity and access — users, groups, and sign-in"
+        },
+        {
+          "left": "Azure Cosmos DB",
+          "right": "Databases — globally distributed NoSQL"
+        },
+        {
+          "left": "Azure Policy",
+          "right": "Cost management and governance — enforcing rules like required tags"
+        }
       ],
-      "answer": 1,
-      "explanation": "Microsoft role-based certifications are valid one year and renew free via an online assessment on Microsoft Learn. No paid retake or course attendance is required."
+      "explanation": "The real skill is mapping a problem to a family: keep unstructured data → Storage, host apps without servers → Compute, identities → Entra ID, distributed NoSQL → Databases, enforced rules → Governance."
     },
     {
-      "question": "Exam-style scenario: a beginner has 6–8 hours per week for 8 weeks to prepare for AZ-104. Which study approach best matches how the exam tests skills?",
-      "options": [
-        "Watch video courses only, then take the exam",
-        "Split time between reading Microsoft Learn, weekly hands-on labs in a free subscription, and timed practice exams in the final week",
-        "Memorize the exam weights and skip the labs",
-        "Read all documentation once, the night before, without any practice"
+      "type": "yesno",
+      "question": "A team is planning its AZ-104 preparation and several everyday admin tasks. Does each proposed approach meet the corresponding goal?",
+      "statements": [
+        {
+          "statement": "For enforcing 'no resources outside West Europe', use Azure Policy rather than manual portal checks.",
+          "answer": "Yes",
+          "explanation": "Policy is the rules engine for what is allowed to exist — allowed regions and required tags are its core use cases, applied automatically at assignment scope."
+        },
+        {
+          "statement": "For querying collected logs across resources with KQL and alerting on thresholds, use Azure Monitor with Log Analytics and Alerts.",
+          "answer": "Yes",
+          "explanation": "That is exactly the monitoring stack: Monitor collects, Log Analytics stores and queries with KQL, Alerts notify on conditions."
+        },
+        {
+          "statement": "To pass AZ-104, plan 8 weeks of video watching only, with no hands-on labs, since the exam is multiple choice only.",
+          "answer": "No",
+          "explanation": "The exam includes drag-and-drop, hot area, and case-study question types and tests operations — the recommended plan allocates roughly a third of study time to hands-on labs in a free subscription."
+        }
       ],
-      "answer": 1,
-      "explanation": "AZ-104 tests operations, so successful prep combines official study material, consistent hands-on labs (about a third of study time), and timed practice with wrong-answer review. Video-only or memorization-only approaches consistently fail hands-on question types."
+      "explanation": "Match the tool to the problem (Policy for enforcement, Monitor/Log Analytics for telemetry), and match the study method to the exam format (hands-on, not video-only)."
     }
   ]
 }

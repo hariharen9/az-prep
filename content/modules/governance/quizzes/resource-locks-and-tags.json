@@ -2,6 +2,7 @@
   "lessonSlug": "resource-locks-and-tags",
   "questions": [
     {
+      "type": "mcq",
       "question": "What is the difference between a ReadOnly lock and a CanNotDelete lock?",
       "options": [
         "ReadOnly blocks reads; CanNotDelete blocks writes",
@@ -13,45 +14,7 @@
       "explanation": "ReadOnly blocks create/update/delete (all writes) at and below the scope; CanNotDelete blocks only delete operations."
     },
     {
-      "question": "A subscription Owner tries to delete a resource protected by a CanNotDelete lock. What happens?",
-      "options": [
-        "The Owner can delete the resource because Owner overrides locks",
-        "The deletion is blocked — locks apply to everyone, including Owners; the lock must be removed first",
-        "The deletion succeeds and the lock is removed automatically",
-        "Only a Global Administrator can delete locked resources"
-      ],
-      "answer": 1,
-      "explanation": "Resource locks bind everyone regardless of RBAC role, including Owners. You must delete the lock before deleting the resource."
-    },
-    {
-      "question": "Which roles include the ability to create and delete resource locks?",
-      "options": [
-        "Reader and Contributor",
-        "Owner and User Access Administrator",
-        "Contributor and Virtual Machine Contributor",
-        "Any role with write access to the resource"
-      ],
-      "answer": 1,
-      "explanation": "Lock management requires Microsoft.Authorization/locks/write and /delete, included in Owner and User Access Administrator. Plain Contributor cannot manage locks."
-    },
-    {
-      "question": "A ReadOnly lock on a resource group breaks a virtual machine scale set's autoscaling. Why?",
-      "options": [
-        "Autoscale requires the VMs to be restarted, which is blocked",
-        "Locks block network traffic to the scale set",
-        "Autoscale writes resource metadata (instance counts), which is a write operation blocked by ReadOnly locks",
-        "Autoscale needs Contributor role permissions that the lock removes"
-      ],
-      "answer": 2,
-      "explanation": "Scaling writes instance/metadata changes — a write operation that ReadOnly locks block. Locks can break autoscale, backups, listKeys, and other service-managed write operations."
-    },
-    {
-      "question": "How many tag name/value pairs can be applied to a single resource?",
-      "options": ["10", "15", "50", "100"],
-      "answer": 2,
-      "explanation": "A resource supports up to 50 tag name/value pairs. Tag names are treated case-insensitively for operations."
-    },
-    {
+      "type": "mcq",
       "question": "You tag a resource group with Environment=Production. A VM created later in that resource group is untagged. Why?",
       "options": [
         "Tags cannot be applied to resource groups",
@@ -63,26 +26,50 @@
       "explanation": "Tags are not inherited from parent scopes. Enforce tagging at scale with Policy: Deny on missing tags, or Modify plus remediation to add them."
     },
     {
-      "question": "Management needs monthly spend broken down per environment (Prod/Test/Dev) in cost reports. What is the best approach?",
+      "type": "multi",
+      "question": "Select all that apply. Which two statements about resource locks are correct?",
       "options": [
-        "Create a separate subscription per environment",
-        "Apply an Environment tag to all resources and group Cost Management cost analysis by that tag",
-        "Rename resources to include the environment name",
-        "Use resource locks to separate environments"
+        "Locks apply to all users regardless of RBAC role, including Owners",
+        "Any user with Contributor on the resource can remove a lock",
+        "A lock placed on a resource group is inherited by all resources within it",
+        "A CanNotDelete lock also blocks all update (write) operations",
+        "Deleting a locked resource automatically removes the lock first"
       ],
-      "answer": 1,
-      "explanation": "Cost analysis can group by tag, giving per-environment spend once a consistent tag standard is enforced with Azure Policy."
+      "answers": [0, 2],
+      "explanation": "Locks bind everyone — even Owners must remove the lock before deleting. Locks are inherited down the scope. Removing a lock requires Owner or User Access Administrator rights; CanNotDelete blocks only deletion; and deletion is blocked, not auto-unlocked."
     },
     {
-      "question": "Which Policy-based approach is generally preferred in CI/CD-heavy environments to ensure resources get required tags?",
-      "options": [
-        "A Deny policy that blocks any untagged resource creation",
-        "A Modify policy that adds the missing tags automatically, with remediation for existing resources",
-        "A manual tagging review board",
-        "An AuditIfNotExists policy on the subscription"
+      "type": "order",
+      "question": "Order the steps of protecting a critical production resource group from accidental deletion while leaving updates allowed, from first to last.",
+      "steps": [
+        "Confirm you hold the Owner or User Access Administrator role on the subscription (required to create and remove locks)",
+        "Open the production resource group and select its Locks blade",
+        "Add a lock of type CanNotDelete with a descriptive name (e.g., prod-rg-no-delete)",
+        "Test that a delete attempt on the resource group now fails while normal update operations still succeed"
       ],
-      "answer": 1,
-      "explanation": "Modify auto-fixes incoming requests instead of hard-blocking deployments that forget tags, and remediation fixes existing resources — the smoothest fit for automated pipelines."
+      "explanation": "CanNotDelete blocks only deletions at and below the scope, so configuration changes continue to work. ReadOnly would also block writes and can break services such as VM scale set autoscaling."
+    },
+    {
+      "type": "yesno",
+      "question": "A company's goal is to prevent accidental deletion of production virtual machines while still allowing the operations team to reconfigure them (resizing, updating settings, autoscaling). Does each action meet the goal?",
+      "statements": [
+        {
+          "statement": "Apply a CanNotDelete lock on the production resource group.",
+          "answer": "Yes",
+          "explanation": "CanNotDelete blocks only delete operations, so the VMs cannot be removed but all configuration and update operations still work."
+        },
+        {
+          "statement": "Apply a ReadOnly lock on the production resource group.",
+          "answer": "No",
+          "explanation": "ReadOnly blocks all write operations, so reconfiguration, resizing, and even autoscaling actions would fail — the goal requires updates to remain possible."
+        },
+        {
+          "statement": "Skip locks and rely on assigning every operations-team member the Reader role instead.",
+          "answer": "No",
+          "explanation": "Reader prevents the team from reconfiguring the VMs, which the goal requires, and Reader does not protect against other principals with write access. A CanNotDelete lock protects against deletion for everyone while preserving updates."
+        }
+      ],
+      "explanation": "Choose the lock type to match the goal: CanNotDelete preserves updateability, ReadOnly freezes writes entirely."
     }
   ]
 }

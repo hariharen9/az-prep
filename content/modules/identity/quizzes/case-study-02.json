@@ -1,0 +1,132 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Contoso Ltd — Securing identity: MFA, SSPR and guest governance",
+    "scenario": "Contoso Ltd is a financial services firm with 1,200 employees in a hybrid environment: on-premises Active Directory Domain Services is synchronized to Microsoft Entra ID using Entra Connect. Contoso licenses Microsoft Entra ID P1 for all employees and P2 for the four-person identity team. A security audit has mandated baseline multifactor authentication, self-service password reset, hardened guest collaboration settings, and least-privilege tenant settings. You are the Azure administrator implementing the remediation plan, which must start with an IT-team pilot before company-wide rollout.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Contoso's tenant has security defaults disabled and no MFA configured in any form. SSPR is set to None — users must call the helpdesk for every password reset, and when the helpdesk resets a password, the new password works only in the cloud because no writeback component is enabled. Guests currently have the same directory access as members, and any employee can invite guest users; 30 guests from two auditing firms are members of an Auditors security group. Under Users > User settings, 'Users can register applications' is enabled, and any user can consent to applications accessing company data on the tenant's behalf."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "Contoso cannot purchase any licenses beyond the existing P1 and P2 pool. The rollout must begin with the identity team as a pilot, then extend to all employees with minimal helpdesk involvement. Auditing-firm guests must never see other directory objects, and only Contoso's IT administrators may send guest invitations."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "All users must be prompted to register MFA, and legacy authentication protocols must be blocked. Pilot users must be able to reset their own passwords without helpdesk involvement, and the new password must also work for on-premises sign-in. Only the development team may register applications; all other users must be blocked from doing so. Users must not be able to grant arbitrary applications consent to company data without admin review."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "You need to satisfy the technical requirement 'all users prompted to register MFA and legacy authentication blocked' for the company-wide rollout, without buying licenses. What should you enable now?",
+      "options": [
+        "Security defaults — and plan to disable them and adopt Conditional Access policies once the P1-funded policy design is ready",
+        "Conditional Access policies — they work without security defaults and require no additional license",
+        "Per-user MFA enabled for all 1,200 employees",
+        "Nothing — these requirements can only be met with Microsoft Entra ID P2"
+      ],
+      "answer": 0,
+      "explanation": "Security defaults are free and enforce MFA registration, MFA for admins, and legacy-auth blocking. Conditional Access needs Entra ID P1 — which Contoso HAS — but the exam point here is that security defaults and Conditional Access are mutually exclusive: you enable security defaults now and disable them when CA policies go live. Per-user MFA (C) doesn't block legacy authentication, and P2 is not required (D)."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps of rolling out SSPR to the identity-team pilot, from first to last.",
+      "steps": [
+        "Create a security group named SSPR-Pilot and add the four identity-team members to it",
+        "Open Entra ID > Protection > Password reset, set Properties to 'Selected', and choose the SSPR-Pilot group",
+        "Under Authentication methods, require 2 methods to reset and select the allowed methods",
+        "Under Registration, enable 'Require users to register when signing in'",
+        "Enable password writeback in the Entra Connect configuration so resets reach on-premises AD DS"
+      ],
+      "explanation": "Pilot sequence: group first, then point SSPR's Selected mode at that one group, set the two-method requirement, force registration at sign-in, and — because Contoso is hybrid — enable writeback so the reset password works on-premises. Without writeback, cloud resets never reach AD DS."
+    },
+    {
+      "type": "mcq",
+      "question": "After the pilot, users report that passwords they reset via SSPR do not work when signing in to domain-joined on-premises workstations. Which component should you enable to fix this?",
+      "options": [
+        "Password hash synchronization",
+        "Password writeback in Entra Connect",
+        "Security defaults",
+        "Per-user MFA for the affected users"
+      ],
+      "answer": 1,
+      "explanation": "Password writeback is the Entra Connect component that pushes SSPR password changes back to on-premises AD DS (requires Entra ID P1, which Contoso has). Password hash synchronization (A) affects the sign-in direction, not writes back to AD; security defaults (C) and per-user MFA (D) are unrelated to password propagation."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nThe business requirements state that auditing-firm guests must see only their own directory objects, and that only Contoso's IT administrators may send guest invitations.",
+      "statements": [
+        {
+          "statement": "In External identities > External collaboration settings, set guest user access to 'Guest users are restricted to their own directory objects' and change guest invite settings so only users assigned to specific admin roles can invite guest users.",
+          "answer": "Yes",
+          "explanation": "These are exactly the two controls: the access level governs what guests see, and the invite setting governs who may send invitations."
+        },
+        {
+          "statement": "In Users > User settings, disable 'Users can register applications'.",
+          "answer": "No",
+          "explanation": "That toggle restricts app registration by members — a valid least-privilege step for Contoso, but it has no effect on guest visibility or invitation rights."
+        },
+        {
+          "statement": "In External collaboration settings, set collaboration restrictions to allow invitations only to the two auditing firms' domains.",
+          "answer": "No",
+          "explanation": "Domain allow-lists control WHICH external domains may be invited. They change neither what guests can see in the directory nor who is allowed to send invitations."
+        }
+      ],
+      "explanation": "Exam pattern: guest visibility = guest user access level; who invites = guest invite settings; which domains = collaboration restrictions. Three different settings — never swap them."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which two configuration changes satisfy the technical requirements for applications — only the development team may register apps, and users must not grant arbitrary consent without admin review?",
+      "options": [
+        "Disable 'Users can register applications' under Users > User settings",
+        "Assign the Application Developer role to the development team so they can still register apps",
+        "Set guest user access to 'restricted' in External collaboration settings",
+        "Enable 'Require MFA to register or join devices' in Devices > Device settings",
+        "Disable 'Users can register applications' only for users outside the development department"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Disabling the tenant-wide registration toggle blocks everyone, and the Application Developer role re-grants the capability to just the dev team — the standard least-privilege pairing. Guest access (C) and device-join MFA (D) address different requirements, and the toggle cannot be scoped per department (E)."
+    },
+    {
+      "type": "match",
+      "question": "Match each identity-protection concept to its correct description in Contoso's environment.",
+      "pairs": [
+        {
+          "left": "SSPR for administrator accounts",
+          "right": "Always requires two verification gates, and security questions are never allowed"
+        },
+        {
+          "left": "SSPR 'Selected' scope",
+          "right": "Targets exactly one security group; nested groups are not supported"
+        },
+        {
+          "left": "Password writeback",
+          "right": "Entra Connect component that pushes SSPR password changes to on-premises AD DS (requires P1)"
+        },
+        {
+          "left": "Security defaults vs Conditional Access",
+          "right": "Mutually exclusive — enabling one requires disabling the other"
+        }
+      ],
+      "explanation": "These are the four exam-critical facts in this scenario: admin two-gate/no-security-questions SSPR, single-group Selected scoping, writeback for hybrid password propagation, and the either/or relationship between security defaults and Conditional Access."
+    },
+    {
+      "type": "mcq",
+      "question": "A Contoso identity-team administrator (a member of the SSPR-Pilot group) forgets her password. Which SSPR method is NOT available to her when resetting it?",
+      "options": [
+        "Microsoft Authenticator notification",
+        "Email to a registered external address",
+        "Answering security questions",
+        "Mobile phone (SMS or call)"
+      ],
+      "answer": 2,
+      "explanation": "Administrator accounts can never use security questions for SSPR — and she must pass two verification gates regardless. Authenticator, email, and mobile phone are all permitted admin methods."
+    }
+  ]
+}

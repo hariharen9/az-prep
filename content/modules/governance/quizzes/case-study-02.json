@@ -1,0 +1,132 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Northwind Traders — protecting production and controlling cost",
+    "scenario": "Six months after its governance rollout, Northwind Traders suffered two incidents: an operator accidentally deleted a production VMSS (fortunately recoverable), and a ReadOnly lock a colleague applied 'for safety' silently broke another VMSS's autoscaling. At the same time, the finance team reports that Azure spend grew 35% quarter over quarter and cannot attribute cost to departments or environments. The platform team must now protect production resources with locks, standardize tagging, and put budget-based cost controls in place — without stopping legitimate operations.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Hierarchy from the earlier rollout: root → Platform, Landing Zones (Prod, Dev), Sandbox. Production runs two VMSS fleets (always-on, fixed sizes, stable for years) plus a set of CI build agent VMs that are created and destroyed by pipelines (interruptible). A proof-of-concept subscription is used for a 2-week evaluation of a new service. Tagging is inconsistent: new resources get CostCenter and Environment tags via a Modify policy, but ~400 legacy resources are untagged."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. Production resources must never be deleted by accident, but the operations team must keep resizing and reconfiguring them. 2. Finance needs monthly spend broken down by Environment (Prod/Test/Dev) and by department. 3. When monthly spend in the Dev subscription exceeds $2,000, an email alert must fire and non-production VMs must be shut down automatically."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. Apply appropriate resource locks to the production resource group. 2. Remediate the ~400 untagged legacy resources with the existing Modify tag policy. 3. Configure a budget on the Dev subscription with alert thresholds and an action group. 4. Choose the right commitment (reservation/savings plan/spot) for each workload type to cut compute cost."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "During the earlier incident, a ReadOnly lock on a production resource group broke a VM scale set's autoscaling. Why?",
+      "options": [
+        "ReadOnly locks block the scale set from reading its configuration",
+        "Autoscaling requires write operations (updating instance count and VM settings), which a ReadOnly lock blocks at and below the scope",
+        "ReadOnly locks disable all monitoring agents on the VMs",
+        "Autoscaling is only supported on resource groups without any locks"
+      ],
+      "answer": 1,
+      "explanation": "A ReadOnly lock blocks all write operations at and below the scope. Scaling a VMSS is a write operation, so autoscale actions fail while the lock is in place — CanNotDelete would have been the correct choice."
+    },
+    {
+      "type": "yesno",
+      "question": "Goal: production VMSS fleets at Northwind must never be deleted by accident, while the operations team keeps the ability to resize, reconfigure, and autoscale them. Does each action meet the goal?",
+      "statements": [
+        {
+          "statement": "Apply a CanNotDelete lock on the production resource group.",
+          "answer": "Yes",
+          "explanation": "CanNotDelete blocks only delete operations — accidental deletion is prevented for everyone (including Owners, who must remove the lock first), while resize, reconfiguration, and autoscaling writes continue to work."
+        },
+        {
+          "statement": "Apply a ReadOnly lock on the production resource group.",
+          "answer": "No",
+          "explanation": "ReadOnly blocks all writes at and below the scope: resizing, reconfiguration, and autoscaling would all fail, violating the requirement that operations remain possible."
+        },
+        {
+          "statement": "Remove all locks and rely on assigning the operations team the Reader role on the production resource group.",
+          "answer": "No",
+          "explanation": "Reader would stop the operations team from managing the VMSS fleets, and it would not protect the resources from other principals (such as pipelines or admins) with write access deleting them."
+        }
+      ],
+      "explanation": "Lock type must match the goal: CanNotDelete = delete protection with operations intact; ReadOnly = full freeze (breaks autoscale); RBAC alone does not protect against everyone and Reader blocks needed operations."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Northwind must ensure that resources created in Landing Zones always carry the Environment tag, and that the ~400 legacy untagged resources are fixed. Which two approaches, used together, meet both needs?",
+      "options": [
+        "A policy assignment that denies creation of resources missing the required tag",
+        "A Modify policy assignment plus a remediation task to add the tag to the existing non-compliant resources",
+        "Relying on tag inheritance from the resource group, since child resources always inherit resource group tags",
+        "A ReadOnly lock on each legacy resource until someone tags it manually",
+        "An AuditIfNotExists policy that deploys the tag to missing resources automatically"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "Deny prevents untagged resources from being created going forward; Modify + remediation fixes existing resources (remediation uses the assignment's managed identity). Tags are NOT inherited from resource groups, AINE only reports (it does not deploy), and locks have nothing to do with tagging."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps of configuring the Dev subscription budget so that exceeding $2,000/month emails finance and automatically shuts down non-production VMs, from first to last.",
+      "steps": [
+        "Create a budget in Cost Management scoped to the Dev subscription with a $2,000 monthly amount",
+        "Define alert thresholds, for example 80% (warning) and 100% (critical)",
+        "Create an action group containing the finance email recipients and a webhook/runbook target",
+        "Link the action group to the budget's 100% threshold alert",
+        "Ensure the linked runbook/logic app deprovisions or shuts down the non-production VMs when triggered"
+      ],
+      "explanation": "Budgets only notify — the automation comes from the chain: budget threshold → action group → runbook/logic app that performs the shutdown. Without the action group, the $2,000 breach would send an alert but shut down nothing."
+    },
+    {
+      "type": "mcq",
+      "question": "The budget's 100% threshold fires. What does Azure do automatically at that moment?",
+      "options": [
+        "Azure stops all resources in the Dev subscription to enforce the budget",
+        "Azure sends the configured alert notifications (and triggers any linked action groups); resources are NOT stopped automatically",
+        "Azure deletes the oldest resource groups in the subscription until spend drops",
+        "Azure automatically converts all pay-as-you-go VMs in the subscription to spot instances"
+      ],
+      "answer": 1,
+      "explanation": "Budgets are informational and alerting tools: at a threshold they notify (email) and trigger linked action groups. Azure never stops or deletes resources by itself — automatic shutdown requires the action-group-driven automation Northwind configured."
+    },
+    {
+      "type": "match",
+      "question": "Match each Northwind workload to the cost-optimization option that fits it best.",
+      "pairs": [
+        {
+          "left": "Always-on production VMSS fleets, fixed sizes, stable for 3+ years",
+          "right": "3-year Reserved Instances — largest discount for steady, predictable workloads"
+        },
+        {
+          "left": "Compute-heavy workloads with predictable spend but frequently changing VM sizes and services",
+          "right": "Azure Savings Plan for Compute — commits to a fixed hourly spend, flexible across sizes and regions"
+        },
+        {
+          "left": "CI build agent VMs created and destroyed by pipelines (interruptible)",
+          "right": "Spot VMs — deep discount in exchange for possible eviction"
+        },
+        {
+          "left": "A 2-week proof-of-concept of a new service",
+          "right": "Pay-as-you-go — no commitment makes sense for short-term, unpredictable usage"
+        }
+      ],
+      "explanation": "Commitments must match workload shape: reservations for fixed long-term workloads, savings plans for flexible mixes, spot for interruptible work, and pay-as-you-go for short experiments."
+    },
+    {
+      "type": "mcq",
+      "question": "Finance needs monthly spend broken down by Environment (Prod/Test/Dev). After the tagging standard is enforced and legacy resources are remediated, what is the quickest way to deliver this breakdown?",
+      "options": [
+        "Create a separate subscription for each environment and reconcile invoices manually",
+        "In Cost Management cost analysis, group or filter costs by the Environment tag",
+        "Rename each resource to start with its environment name and count resources per name",
+        "Open each resource's blade and sum the costs in a spreadsheet"
+      ],
+      "answer": 1,
+      "explanation": "Cost Management cost analysis can group by tag, giving per-environment spend in one view once a consistent Environment tag is enforced with policy (Deny for new resources, Modify + remediation for existing)."
+    }
+  ]
+}

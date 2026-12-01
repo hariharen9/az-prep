@@ -2,6 +2,7 @@
   "lessonSlug": "azure-app-service",
   "questions": [
     {
+      "type": "mcq",
       "question": "An app needs deployment slots, autoscale and scheduled backups at the lowest possible cost. Which minimum App Service plan tier should you choose?",
       "options": [
         "Free (F1)",
@@ -13,6 +14,7 @@
       "explanation": "Deployment slots, autoscale and scheduled backups are all gated at Standard tier or higher. Standard is the cheapest tier supporting all three."
     },
     {
+      "type": "mcq",
       "question": "Your staging slot uses a test database connection string and production uses the production database. What must you configure before swapping staging into production?",
       "options": [
         "Nothing; connection strings never swap between slots",
@@ -24,17 +26,7 @@
       "explanation": "By default connection strings swap with the slot, which would point production at the test database. Slot settings stick with their slot and do not swap."
     },
     {
-      "question": "What happens on the production slot when you swap a staging slot into it?",
-      "options": [
-        "Production is redeployed from scratch, causing downtime of several minutes",
-        "The swap is near-instant with warm-up and no code downtime, and swapping back provides instant rollback",
-        "Both slots are stopped and restarted",
-        "The DNS record for production changes to point to the staging hostname"
-      ],
-      "answer": 1,
-      "explanation": "Slot swap warms up the destination with the source's settings and swaps them in place — near-zero downtime. Swapping back rolls back instantly."
-    },
-    {
+      "type": "mcq",
       "question": "Which scaling approach adds more instances of your App Service plan?",
       "options": [
         "Scale up",
@@ -46,48 +38,50 @@
       "explanation": "Scale out = more instances (horizontal). Scale up = moving to a bigger tier/instance size (vertical)."
     },
     {
-      "question": "You want every push to the main branch of a GitHub repository to build and deploy the app automatically. What should you configure?",
+      "type": "multi",
+      "question": "Select all that apply. Which App Service features require at least the Standard tier?",
       "options": [
-        "Local Git deployment",
-        "Zip deploy via the Kudu console",
-        "GitHub Actions CI/CD integration",
-        "Run from package"
+        "Deployment slots",
+        "Autoscale",
+        "Scheduled backups",
+        "Custom domains",
+        "Running the app from a ZIP package (Run From Package)"
       ],
-      "answer": 2,
-      "explanation": "The GitHub Actions integration (portal-generated workflow) builds and deploys on every push to the configured branch."
+      "answers": [0, 1, 2],
+      "explanation": "Slots, autoscale and scheduled backups are Standard+. Run From Package and custom domains are available on lower tiers, so they do not require the Standard upgrade."
     },
     {
-      "question": "Which TLS binding type should you use to bind multiple custom-domain certificates to a single app?",
-      "options": [
-        "IP-based SSL",
-        "SNI SSL",
-        "Client-certificate binding",
-        "Mutual TLS at the frontend"
+      "type": "order",
+      "question": "Order the steps of a standard (non-preview) deployment-slot swap from staging into production, from first to last.",
+      "steps": [
+        "Deploy and validate the new release to the staging slot",
+        "Mark settings that must stay with the production slot (connection strings, etc.) as slot-sticky settings",
+        "Swap the staging and production slots: App Service warms up the destination with the source's settings and redirects traffic",
+        "Verify the production site; if a problem is found, swap back for instant rollback"
       ],
-      "answer": 1,
-      "explanation": "SNI SSL supports multiple certificates on one IP address (modern standard). IP-based SSL requires a dedicated IP per certificate and is legacy."
+      "explanation": "The safe pattern: validate in staging, ensure slot-sticky settings point each slot at its own resources, swap (near-zero downtime, warm-up included), and keep the swap-back rollback ready."
     },
     {
-      "question": "You need outbound connectivity from an App Service app to a database hosted inside a VNet. Which feature provides this?",
-      "options": [
-        "Private endpoints on the app",
-        "VNet integration",
-        "Access restrictions",
-        "App Service Environment in the database's VNet only"
+      "type": "yesno",
+      "question": "A team uses a staging slot for pre-production validation of a web app. Answer Yes or No for each statement about slots.",
+      "statements": [
+        {
+          "statement": "Slot settings marked as deployment-slot settings (such as the production connection string) stay with their slot during a swap.",
+          "answer": "Yes",
+          "explanation": "Slot-sticky settings do not swap, which is how you keep production pointing at the production database while staging keeps the test one."
+        },
+        {
+          "statement": "Swapping staging into production causes several minutes of downtime while the production site is redeployed.",
+          "answer": "No",
+          "explanation": "A swap warms up the destination instance and redirects traffic in place — near-instant with no code downtime; swapping back is instant rollback."
+        },
+        {
+          "statement": "Deployment slots are available on the Free (F1) tier at no extra cost.",
+          "answer": "No",
+          "explanation": "Slots require Standard tier or higher; Free and Basic do not include deployment slots."
+        }
       ],
-      "answer": 1,
-      "explanation": "VNet integration routes the app's outbound traffic into a VNet (Standard tier and above). Private endpoints control inbound access, not outbound."
-    },
-    {
-      "question": "Where do app settings configured on an App Service app appear to the application code?",
-      "options": [
-        "As entries in a web.config file Azure generates",
-        "As environment variables injected at runtime",
-        "As files in the /settings mount",
-        "They must be read via the Azure SDK at startup"
-      ],
-      "answer": 1,
-      "explanation": "App settings and connection strings are injected as environment variables at runtime — on Linux containers too — with no code changes needed."
+      "explanation": "Slots give zero-downtime swaps with instant rollback, sticky settings keep environment-specific values in place, and the feature is gated at Standard+."
     }
   ]
 }

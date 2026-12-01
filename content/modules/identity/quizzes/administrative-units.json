@@ -2,6 +2,7 @@
   "lessonSlug": "administrative-units",
   "questions": [
     {
+      "type": "mcq",
       "question": "IT staff in the Sydney branch should be able to reset passwords and edit profiles only for Sydney's users. What should you configure?",
       "options": [
         "An Azure management group scoped to Sydney resources",
@@ -13,6 +14,7 @@
       "explanation": "AUs scope Entra directory roles to a subset of users — exactly this scenario. Management groups (A) organize Azure subscriptions, not identity objects; tenant-wide roles (C) exceed the requirement; 'Global Reader via group' (D) is read-only and still tenant-wide."
     },
     {
+      "type": "mcq",
       "question": "Which objects can be placed inside an administrative unit?",
       "options": [
         "Users only",
@@ -24,6 +26,7 @@
       "explanation": "AUs contain users, groups, and devices. Azure subscriptions belong to management groups (D), which is the classic distractor pairing AUs with management groups."
     },
     {
+      "type": "mcq",
       "question": "What is the key property of a restricted management administrative unit?",
       "options": [
         "Objects inside can be modified only by admins scoped to that AU (plus Global Admin/Privileged Role Admin)",
@@ -35,48 +38,62 @@
       "explanation": "Restricted management blocks tenant-wide role admins (e.g., a regular User Administrator) from modifying the contained objects — only AU-scoped and top-privileged roles work. Sign-in policy (B), CA exclusion (C), and group membership (D) are not what restricted management does."
     },
     {
-      "question": "How do administrative units and Azure management groups differ?",
-      "options": [
-        "AUs scope Entra directory roles over identity objects; management groups organize subscriptions for policy and RBAC inheritance",
-        "AUs organize subscriptions; management groups organize users",
-        "They are two names for the same feature",
-        "Management groups can contain AUs to create a unified hierarchy"
-      ],
-      "answer": 0,
-      "explanation": "AUs live in the directory layer (users/groups/devices + directory roles); management groups live in the Azure resource layer (subscriptions + Azure RBAC/Policy). They are separate systems that cannot nest into each other."
-    },
-    {
-      "question": "A user was accidentally removed from an administrative unit. What happens to the user?",
-      "options": [
-        "The user is deleted from the tenant",
-        "The user remains in the tenant but is no longer within that AU's role scope",
-        "The user loses all role assignments tenant-wide",
-        "The user is moved to the Deleted users view"
-      ],
-      "answer": 1,
-      "explanation": "Removing a user from an AU only removes them from that AU's role scope — the account itself is untouched. Deletion (A/D) never happens from AU membership changes, and tenant-wide assignments (C) are unaffected."
-    },
-    {
-      "question": "Which role CANNOT be assigned at administrative unit scope?",
+      "type": "multi",
+      "question": "Select all that apply. Which three roles can be assigned at administrative unit scope?",
       "options": [
         "Helpdesk Administrator",
-        "Password Administrator",
+        "User Administrator",
         "Global Administrator",
-        "User Administrator"
+        "Password Administrator",
+        "Azure RBAC Owner (subscription role)"
       ],
-      "answer": 2,
-      "explanation": "Global Administrator is inherently tenant-wide and cannot be scoped to an AU. Helpdesk, Password, and User Administrator are among the roles that support AU scoping."
+      "answers": [0, 1, 3],
+      "explanation": "A supported set of directory roles is AU-scopable, including Helpdesk, User, and Password Administrator. Global Administrator is inherently tenant-wide (C), and Azure RBAC roles like Owner live in the subscription layer and have nothing to do with AUs (E)."
     },
     {
-      "question": "What is the AD DS concept that administrative units most closely resemble?",
-      "options": [
-        "Group Policy Objects",
-        "Organizational Units",
-        "Domains",
-        "Security groups"
+      "type": "match",
+      "question": "Match each item to its correct description.",
+      "pairs": [
+        {
+          "left": "Administrative unit",
+          "right": "Directory container of users, groups, and devices that scopes Entra role assignments to that subset"
+        },
+        {
+          "left": "Azure management group",
+          "right": "Organizes Azure subscriptions for Policy, RBAC inheritance, and cost rollup"
+        },
+        {
+          "left": "Restricted management AU",
+          "right": "Hardened AU where only AU-scoped admins (plus Global Admin/Privileged Role Admin) can modify the contained objects"
+        },
+        {
+          "left": "Role-assignable group",
+          "right": "Group that can hold Entra role assignments and be used inside AUs to reduce individual assignments"
+        }
       ],
-      "answer": 1,
-      "explanation": "AUs are the Entra ID analog of AD DS OUs — containers used to delegate administration over subsets of objects. But AUs carry no Group Policy; delegation happens through scoped directory roles."
+      "explanation": "AUs and management groups live in different layers (directory vs Azure resources) and can never nest into each other. Restricted management hardens an AU against tenant-wide role admins, and role-assignable groups reduce the number of scoped assignments."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nFabrikam has Entra ID P1. Two IT staff in Sydney must be able to reset passwords and edit user profiles, but only for users based in Sydney. The goal is to delegate exactly this limited administration.",
+      "statements": [
+        {
+          "statement": "Create an administrative unit containing the Sydney users, then assign the Helpdesk Administrator and User Administrator roles to the Sydney IT staff with the AU as the assignment scope.",
+          "answer": "Yes",
+          "explanation": "This is the designed use of AUs: the staff see and manage only AU members, with exactly the two roles needed."
+        },
+        {
+          "statement": "Assign the Helpdesk Administrator role to the Sydney IT staff as a tenant-wide role assignment.",
+          "answer": "No",
+          "explanation": "A tenant-wide assignment grants password reset over every user in the tenant, far exceeding the Sydney-only requirement."
+        },
+        {
+          "statement": "Create an Azure management group that contains the Sydney resources, and assign the Sydney staff Contributor at that scope.",
+          "answer": "No",
+          "explanation": "Management groups organize Azure subscriptions and grant Azure RBAC — they do not delegate Entra directory role permissions over user objects at all."
+        }
+      ],
+      "explanation": "Exam pattern: directory-role delegation over a user subset = administrative unit; anything about subscriptions, Policy, or resources = management group."
     }
   ]
 }

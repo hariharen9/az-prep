@@ -2,6 +2,7 @@
   "lessonSlug": "blob-storage-and-access-tiers",
   "questions": [
     {
+      "type": "mcq",
       "question": "An application writes audit logs by only adding new lines to the end of a file, never modifying existing content. Which blob type is optimized for this?",
       "options": [
         "Block blob",
@@ -13,17 +14,7 @@
       "explanation": "Append blobs are optimized for append-only workloads such as logging and auditing; existing blocks are immutable."
     },
     {
-      "question": "A blob has been in the archive tier for 60 days. What must happen before an application can read it?",
-      "options": [
-        "Nothing — archive blobs are readable but slow",
-        "The blob must be rehydrated to hot, cool or cold tier first",
-        "The storage account must be upgraded to General-purpose v2",
-        "A snapshot of the blob must be taken first"
-      ],
-      "answer": 1,
-      "explanation": "Archive is an offline tier: the blob must be rehydrated (standard up to ~15 hours or high priority under ~1 hour) before it can be read."
-    },
-    {
+      "type": "mcq",
       "question": "You rehydrate a critical archived blob that must be available within the hour. Which rehydration priority do you choose, and what is the trade-off?",
       "options": [
         "Standard priority — faster but higher cost",
@@ -35,17 +26,7 @@
       "explanation": "High priority rehydration typically completes in under an hour for blobs under 10 GB but is billed at a higher retrieval rate."
     },
     {
-      "question": "You need blobs in a container to automatically move to cool after 30 days and be deleted after 365 days of inactivity. What do you configure?",
-      "options": [
-        "An Azure Automation runbook",
-        "A lifecycle management policy on the storage account",
-        "Object replication between two accounts",
-        "An immutability policy on the container"
-      ],
-      "answer": 1,
-      "explanation": "Lifecycle management policies automate tierToCool/tierToArchive and delete actions based on days after modification/creation, evaluated once per day."
-    },
-    {
+      "type": "mcq",
       "question": "A lifecycle rule deletes blobs after 30 days. A blob in the cool tier is moved to archive on day 25 and deleted from archive on day 35. What happens?",
       "options": [
         "Nothing — deletion is free after the tier change",
@@ -57,28 +38,7 @@
       "explanation": "Early deletion fees apply when a blob is deleted or moved out of a tier before its minimum (cool 30 days, cold 90 days, archive 180 days)."
     },
     {
-      "question": "Which data-protection feature automatically keeps previous versions of a blob when it is overwritten or deleted?",
-      "options": [
-        "Snapshots",
-        "Soft delete",
-        "Blob versioning",
-        "Immutability policy"
-      ],
-      "answer": 2,
-      "explanation": "Blob versioning automatically maintains previous versions on every overwrite or delete. Snapshots are manual; soft delete only protects actual deletions."
-    },
-    {
-      "question": "What is the difference between blob versioning and a blob snapshot?",
-      "options": [
-        "Snapshots are automatic; versions are manual",
-        "Versions are created automatically on overwrite/delete; snapshots are point-in-time copies you create manually",
-        "Both are identical features with different names",
-        "Snapshots only work in the archive tier"
-      ],
-      "answer": 1,
-      "explanation": "Versioning is automatic and continuous; snapshots are explicit, manual, read-only point-in-time copies."
-    },
-    {
+      "type": "mcq",
       "question": "A container has a WORM immutability policy with time-based retention. What does a lifecycle management delete rule do to blobs in that container?",
       "options": [
         "Deletes the blobs immediately regardless of the policy",
@@ -88,6 +48,75 @@
       ],
       "answer": 1,
       "explanation": "Immutability policies (WORM) protect blobs from modification and deletion; lifecycle delete actions are blocked until the retention interval expires or a legal hold is cleared."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which statements about the archive access tier are correct?",
+      "options": [
+        "Archived blobs must be rehydrated before they can be read",
+        "Archive has the lowest storage cost per GB but the highest retrieval cost and latency",
+        "You can read an archived blob directly with a short-lived SAS token",
+        "Blobs must stay in the archive tier for at least 180 days to avoid early deletion fees",
+        "Archive rehydration completes instantly regardless of priority"
+      ],
+      "answers": [0, 1, 3],
+      "explanation": "Archive is an offline tier: data is not readable until rehydrated (standard up to ~15 hours, high priority under ~1 hour at a premium cost). The minimum archive retention is 180 days; early deletion incurs a prorated fee."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps a lifecycle management policy applies to newly uploaded surveillance footage, from first to last.",
+      "steps": [
+        "Blob is written to the hot tier by the ingest application",
+        "tierToCool moves the blob after 30 days without modification",
+        "tierToArchive moves the blob after 90 days of no modification",
+        "delete removes the blob after 365 days of no modification"
+      ],
+      "explanation": "Lifecycle policies are evaluated once per day and apply tier transitions and deletion in the order configured: hot (write), cool, archive, then delete."
+    },
+    {
+      "type": "match",
+      "question": "Match each blob access tier to its characteristic.",
+      "pairs": [
+        {
+          "left": "Hot",
+          "right": "Highest storage cost, lowest access cost — for frequently accessed data"
+        },
+        {
+          "left": "Cool",
+          "right": "Minimum 30-day retention — for infrequently accessed data"
+        },
+        {
+          "left": "Cold",
+          "right": "Minimum 90-day retention — for rarely accessed data"
+        },
+        {
+          "left": "Archive",
+          "right": "Offline tier, minimum 180-day retention, data must be rehydrated to read"
+        }
+      ],
+      "explanation": "Storage cost per GB falls and access cost/latency rises as you move from hot to cool to cold to archive; each cooler tier carries a longer minimum retention and early deletion fees."
+    },
+    {
+      "type": "yesno",
+      "question": "A forensic team needs a case file from the archive tier for a hearing that starts in 45 minutes. The goal: have the file readable in time while controlling cost. Does each proposed approach meet the goal?",
+      "statements": [
+        {
+          "statement": "Rehydrate the blob with High priority.",
+          "answer": "Yes",
+          "explanation": "High priority rehydration typically completes in under an hour for blobs under 10 GB, so the file is readable in time (at a premium retrieval cost)."
+        },
+        {
+          "statement": "Rehydrate the blob with Standard priority.",
+          "answer": "No",
+          "explanation": "Standard priority rehydration can take up to ~15 hours — far beyond the 45-minute deadline."
+        },
+        {
+          "statement": "Download the blob directly from the archive tier using a SAS token.",
+          "answer": "No",
+          "explanation": "Archive is an offline tier: blobs cannot be read or downloaded at all until they are rehydrated to hot, cool or cold."
+        }
+      ],
+      "explanation": "Archive blobs are offline; only rehydration (high priority for tight deadlines) makes them readable."
     }
   ]
 }

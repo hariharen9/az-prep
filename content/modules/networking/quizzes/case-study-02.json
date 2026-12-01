@@ -1,0 +1,105 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Woodgrove Bank — hybrid landing zone and private PaaS rollout",
+    "scenario": "Woodgrove Bank is standing up its first Azure landing zone in West Europe to host a customer-facing payments API and an internal reconciliation app, alongside an existing Frankfurt datacenter (172.16.0.0/12, about 200 servers). The network team is designing vnet-hub (10.40.0.0/16) with Azure Firewall, a VPN gateway and a DNS Private Resolver; vnet-app (10.41.0.0/16) for the payments API behind Application Gateway; and vnet-data (10.42.0.0/16) for Azure SQL and blob storage accessed only through private endpoints. Regulators require bank-grade bandwidth guarantees and a fully private path to Azure, with automatic failover. The operations team must also be able to prove, per incident, exactly which NSG rule or route decision affected each flow.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "• Frankfurt datacenter: 172.16.0.0/12, 200 servers, MPLS link under contract expiring in 6 months.\n• New Azure subscription, resource group rg-woodgrove-net in West Europe.\n• Planned VNets: vnet-hub 10.40.0.0/16 (AzureFirewallSubnet, GatewaySubnet, DNS resolver subnets), vnet-app 10.41.0.0/16, vnet-data 10.42.0.0/16.\n• Payments API: HTTPS, latency-sensitive, must survive the loss of one backend VM; needs URL path routing (/v1/payments vs /v1/reports).\n• Reconciliation app: internal only, TCP port 445 traffic between app VMs and a file server.\n• Auditors: every allow/deny decision and routing decision must be reproducible from logs."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "• Regulator-mandated guaranteed bandwidth and private connectivity between Frankfurt and Azure.\n• Zero public internet exposure for the data tier; DNS for private endpoints must also work from Frankfurt.\n• Minimize cost: use dedicated private circuits only where the business case justifies them."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "• Peered VNets with non-overlapping address space; gateway transit from the hub; firewall inspection of spoke-to-spoke flows.\n• Payments API: Layer 7 routing with per-path backends, health probes, and zone redundancy.\n• Reconciliation app: protocol-agnostic distribution of TCP port 445 across two file server VMs in one region.\n• Private endpoints for SQL and blob with DNS resolution from Azure AND Frankfurt.\n• NSG segmentation of the app tier using logical groups, surviving VM IP changes.\n• Incident response: identify the blocking rule or next hop for any flow within minutes, plus long-term traffic trend reports."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "Woodgrove must satisfy the regulator's demand for guaranteed bandwidth and a private path, with automatic failover, between Frankfurt and Azure. Which design is correct?",
+      "options": [
+        "ExpressRoute private peering as primary with an S2S VPN failover connection, using BGP on both",
+        "Two site-to-site VPNs in active-active mode only",
+        "Point-to-site VPN for the 200 datacenter servers",
+        "Global VNet peering between Frankfurt and the hub VNet"
+      ],
+      "answer": 0,
+      "explanation": "ExpressRoute provides the guaranteed private circuit; an S2S VPN is the standard failover. BGP on both connections enables automatic route-based failover. VPN-only designs cannot guarantee bandwidth, and VNet peering cannot connect to an on-premises datacenter."
+    },
+    {
+      "type": "match",
+      "question": "Match each workload requirement to the correct traffic-distribution service.",
+      "pairs": [
+        { "left": "HTTPS payments API with per-path routing (/v1/payments vs /v1/reports) and WAF", "right": "Application Gateway v2 (regional Layer 7 with path-based routing and WAF SKU)" },
+        { "left": "TCP port 445 file traffic across two internal file server VMs in one region", "right": "Internal Azure Load Balancer (Layer 4, protocol-agnostic)" },
+        { "left": "Future multi-region failover of a non-HTTP service to any public endpoint", "right": "Traffic Manager (DNS-based, protocol-agnostic, no WAF)" },
+        { "left": "Global customer-facing HTTPS with edge caching and TLS termination", "right": "Front Door (global anycast Layer 7)" }
+      ],
+      "explanation": "The four-way decision table in action: L4 regional = Load Balancer, L7 regional = App Gateway, L7 global edge = Front Door, DNS-level global = Traffic Manager. Port 445 and 'no HTTP awareness' immediately rule out the L7 services."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which actions correctly implement private access to the SQL server for both Azure and Frankfurt, per the technical requirements?",
+      "options": [
+        "Create private endpoints for SQL in a vnet-data subnet with private DNS integration (privatelink.database.windows.net)",
+        "Link the private DNS zone to vnet-hub so peered spokes resolve the FQDN to the private IP",
+        "Enable a service endpoint on the Frankfurt subnet",
+        "Configure Frankfurt DNS to conditionally forward database.windows.net queries to the DNS Private Resolver inbound endpoint in the hub",
+        "Assign a public IP to the SQL server for failover"
+      ],
+      "answers": [0, 1, 3],
+      "explanation": "Private endpoint + privatelink zone + hub VNet link covers Azure; Frankfurt needs a forwarding path to Azure DNS (the DNS Private Resolver inbound endpoint). Service endpoints are a different mechanism, cannot be used from on-premises, and public IPs would violate the zero-public-exposure requirement."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? For NSG segmentation of the app tier, the team creates ASGs (asg-api, asg-data), attaches the VM NICs to them, and writes rules such as 'allow asg-api → asg-data on 1433' with priority 200, instead of listing VM IP addresses.",
+      "statements": [
+        {
+          "statement": "This approach meets the goal of rules surviving VM rebuilds and IP changes.",
+          "answer": "Yes",
+          "explanation": "ASG rules reference logical groups. Rebuilt or new VMs simply join the ASG and the rules keep working — no IP edits needed."
+        },
+        {
+          "statement": "The team can additionally use the same ASGs as sources in the spoke UDRs to steer traffic to the firewall.",
+          "answer": "No",
+          "explanation": "Route tables accept only IP prefixes (and the special 0.0.0.0/0). ASGs work in NSG rules, never in UDRs."
+        },
+        {
+          "statement": "If the default rule AllowVnetInBound would already allow the traffic, the custom allow rule at priority 200 is still evaluated first and the flow is allowed by it.",
+          "answer": "Yes",
+          "explanation": "Custom rules (priority up to 4096) are always evaluated before the default rules (65000+); the first match wins, so the flow is allowed by the custom rule."
+        }
+      ],
+      "explanation": "Overall note: ASGs belong in NSG rules only; and priority ordering (lowest number first) decides which rule answers the flow."
+    },
+    {
+      "type": "order",
+      "question": "Order the incident-response flow the operations team should follow when a reconciliation VM cannot reach the file server on TCP 445.",
+      "steps": [
+        "Run IP flow verify from the VM toward the file server on TCP 445 to get Allow/Deny and the responsible rule",
+        "If denied, check effective security rules on the NIC to see the merged subnet NSG, NIC NSG and default rules",
+        "If allowed, run next hop for the same flow to check the routing decision (watch for 'None' black holes)",
+        "Run a short packet capture (or connection troubleshoot) to confirm the wire-level behavior",
+        "Fix the offending NSG rule or UDR on the source resource and re-run IP flow verify to confirm"
+      ],
+      "explanation": "Rule question first (IP flow verify → effective security rules), then routing (next hop), then packet-level evidence, then the fix on the underlying NSG/UDR and re-verification. Flow logs + traffic analytics supply the long-term trend reports for auditors."
+    },
+    {
+      "type": "mcq",
+      "question": "Two weeks after go-live, auditors ask for a monthly report of which source IPs generated the most denied traffic across the firewall-protected subnets. Which capability provides this?",
+      "options": [
+        "Packet capture archives",
+        "NSG flow logs analyzed with traffic analytics in Log Analytics",
+        "IP flow verify history",
+        "The topology diagram"
+      ],
+      "answer": 1,
+      "explanation": "NSG flow logs record flow metadata (5-tuple, decision, bytes) to storage; traffic analytics processes them in Log Analytics to surface top talkers, denied sources and trends — exactly the audit report needed. Packet captures hold raw payloads, and IP flow verify is on-demand only."
+    }
+  ]
+}

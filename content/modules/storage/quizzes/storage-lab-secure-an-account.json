@@ -2,6 +2,7 @@
   "lessonSlug": "storage-lab-secure-an-account",
   "questions": [
     {
+      "type": "mcq",
       "question": "In the capstone lab, after disabling 'Allow storage account key access', which az CLI parameter lets your Entra-authenticated user list containers?",
       "options": [
         "--auth-mode key",
@@ -13,6 +14,7 @@
       "explanation": "With shared key access disabled, CLI data-plane commands must use --auth-mode login so requests are authorized by your Microsoft Entra identity via RBAC."
     },
     {
+      "type": "mcq",
       "question": "In the lab, which account-level setting prevents any container from ever being configured for anonymous public access?",
       "options": [
         "Secure transfer required",
@@ -24,50 +26,7 @@
       "explanation": "'Allow blob public access' disabled at the account level blocks anonymous access on all containers regardless of individual container settings."
     },
     {
-      "question": "The lab grants a vendor 4-hour read access to one blob while shared key access is disabled. Which SAS type is used and why?",
-      "options": [
-        "Account SAS — it has the broadest scope",
-        "User delegation SAS — it is signed with Entra credentials and works without account keys",
-        "Service SAS — it is the only type supporting read permissions",
-        "No SAS works; the vendor needs an RBAC role"
-      ],
-      "answer": 1,
-      "explanation": "User delegation SAS is signed with your Entra user delegation key, so it functions even when account-key SAS generation is disabled."
-    },
-    {
-      "question": "Which RBAC role does the lab assign to allow uploading and deleting blobs in the 'documents' container?",
-      "options": [
-        "Reader",
-        "Storage Account Contributor",
-        "Storage Blob Data Contributor",
-        "Storage Blob Data Owner"
-      ],
-      "answer": 2,
-      "explanation": "Storage Blob Data Contributor grants read/write/delete on blob data without management-plane permissions. Owner would add ACL/immutability management not needed here."
-    },
-    {
-      "question": "After creating a role assignment for a user, they report they still cannot access the container. What is the most likely cause?",
-      "options": [
-        "RBAC role assignments can take a few minutes to propagate",
-        "The user must also be assigned the Owner role",
-        "The storage account must be restarted",
-        "Blob versioning must be enabled first"
-      ],
-      "answer": 0,
-      "explanation": "Role assignments can take up to ~5 minutes to propagate. Re-authenticating (sign out/in or refresh token) often resolves it."
-    },
-    {
-      "question": "In the lab's failover walkthrough, what is the state of the storage account's redundancy immediately after a successful account failover?",
-      "options": [
-        "Still RA-GRS, with the regions swapped",
-        "LRS in the new primary region until you reconfigure geo-redundancy",
-        "GZRS in the new primary region",
-        "The account becomes read-only until converted to ZRS"
-      ],
-      "answer": 1,
-      "explanation": "Failover promotes the secondary, which then holds only LRS copies; the account is LRS until you explicitly upgrade to a geo-redundant SKU again."
-    },
-    {
+      "type": "mcq",
       "question": "Before triggering account failover on the lab account, what warning does the portal emphasize?",
       "options": [
         "The storage account name will change",
@@ -79,15 +38,74 @@
       "explanation": "Geo-replication is asynchronous, so failover can lose recent writes that had not yet reached the secondary. Account names and endpoints stay the same."
     },
     {
-      "question": "Which lifecycle policy JSON fragment correctly tiers the 'documents' blobs to cool after 30 days?",
+      "type": "multi",
+      "question": "Select all that apply. Which hardening steps were applied to the storage account in the lab?",
       "options": [
-        "\"tierToCool\": { \"daysAfterModificationGreaterThan\": 30 } under actions.baseBlob",
-        "\"coolTier\": { \"daysAfterCreationGreaterThan\": 30 } under filters",
-        "\"tierToArchive\": { \"daysAfterModificationGreaterThan\": 30 } under actions.baseBlob",
-        "\"moveToCool\": true in the rules filters"
+        "Disable 'Allow storage account key access'",
+        "Disable 'Allow blob public access'",
+        "Require secure transfer and set minimum TLS version to 1.2",
+        "Enable the hierarchical namespace",
+        "Set the container's public access level to 'Container (anonymous read)'"
       ],
-      "answer": 0,
-      "explanation": "Lifecycle actions live under definition.actions.baseBlob; tierToCool with daysAfterModificationGreaterThan: 30 is the correct shape."
+      "answers": [0, 1, 2],
+      "explanation": "The lab kills shared key access, blocks anonymous public access at the account level, and enforces HTTPS with TLS 1.2+. The hierarchical namespace was not part of the lab, and setting container public access to 'Container' would weaken security, not harden it."
+    },
+    {
+      "type": "order",
+      "question": "Order the lab's steps to secure the storage account and grant a user data access, from first to last.",
+      "steps": [
+        "Disable 'Allow storage account key access' and 'Allow blob public access' on the account",
+        "Assign the Storage Blob Data Contributor role to the user at the container scope",
+        "Wait a few minutes for RBAC propagation and have the user re-authenticate",
+        "Issue a user delegation SAS for short-term access to a single blob",
+        "Verify data-plane access with az storage blob list --auth-mode login"
+      ],
+      "explanation": "The lab sequence: disable keys and public access first, grant RBAC data roles, allow propagation, then use user delegation SAS for scoped access — verified throughout with --auth-mode login."
+    },
+    {
+      "type": "match",
+      "question": "Match each role from the lab to the access it provides.",
+      "pairs": [
+        {
+          "left": "Storage Blob Data Reader",
+          "right": "Read-only access to blob data (data plane)"
+        },
+        {
+          "left": "Storage Blob Data Contributor",
+          "right": "Read, write and delete blobs, but no ACL or immutability management"
+        },
+        {
+          "left": "Storage Blob Data Owner",
+          "right": "Full blob data access including POSIX ACLs and immutability settings"
+        },
+        {
+          "left": "Storage Account Contributor",
+          "right": "Manage the storage account (management plane) but no access to blob data"
+        }
+      ],
+      "explanation": "Data roles (Blob Data Reader/Contributor/Owner) authorize data-plane operations; Storage Account Contributor is a management-plane role and cannot read or write blob content."
+    },
+    {
+      "type": "yesno",
+      "question": "The lab account has shared key access and public access disabled. A tester tries several access methods against the 'documents' container. The goal: succeed with Entra-based authorization while confirming key-based access is truly blocked. Does each expectation match what will happen?",
+      "statements": [
+        {
+          "statement": "az storage blob list --auth-mode login succeeds for a user with Storage Blob Data Contributor.",
+          "answer": "Yes",
+          "explanation": "With --auth-mode login the CLI authorizes via the user's Entra identity and RBAC data role, which works with shared key access disabled."
+        },
+        {
+          "statement": "The same command with --auth-mode key succeeds using a connection string.",
+          "answer": "No",
+          "explanation": "With 'Allow storage account key access' disabled, key-based requests — including --auth-mode key and connection strings — are rejected with a 403."
+        },
+        {
+          "statement": "A user delegation SAS issued by an admin lets the vendor read the blob for 4 hours.",
+          "answer": "Yes",
+          "explanation": "User delegation SAS is signed with the Entra user delegation key, so it works even when account-key SAS generation is disabled."
+        }
+      ],
+      "explanation": "Disabling shared key access blocks exactly the key-based paths (--auth-mode key, connection strings, key-signed SAS) while Entra paths — RBAC data roles and user delegation SAS — keep working."
     }
   ]
 }

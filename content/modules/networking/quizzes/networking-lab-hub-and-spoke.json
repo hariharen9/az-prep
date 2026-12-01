@@ -2,6 +2,7 @@
   "lessonSlug": "networking-lab-hub-and-spoke",
   "questions": [
     {
+      "type": "mcq",
       "question": "In a hub-and-spoke design, what is required for spokes to communicate with each other without a direct peering?",
       "options": [
         "Nothing, peering is transitive",
@@ -13,6 +14,7 @@
       "explanation": "Peering is not transitive. Spoke-to-spoke traffic must be routed through a hub appliance: enable IP forwarding on the NVA, point spoke UDRs at it, and enable 'allow forwarded traffic' on both peerings."
     },
     {
+      "type": "mcq",
       "question": "Two VNets both use the address space 10.1.0.0/16 and you try to peer them. What happens?",
       "options": [
         "Peering succeeds but traffic fails",
@@ -24,6 +26,7 @@
       "explanation": "Non-overlapping address spaces are a hard requirement for peering. Overlapping CIDR ranges cause the peering request to be rejected."
     },
     {
+      "type": "mcq",
       "question": "Which peering settings does the hub need so spokes can use its VPN gateway for on-premises connectivity?",
       "options": [
         "Use remote gateways",
@@ -35,48 +38,62 @@
       "explanation": "The VNet that owns the gateway enables 'allow gateway transit'; the spokes (which do not have their own gateway) enable 'use remote gateways'."
     },
     {
-      "question": "Why should spoke VMs in a hub-and-spoke design typically have no public IP addresses?",
+      "type": "multi",
+      "question": "Select all that apply. Which are good-practice elements of a hub-and-spoke deployment?",
       "options": [
-        "Public IPs are not supported in peered VNets",
-        "Ingress and egress are centralized through the hub (firewall/gateway), improving security and control",
-        "NSGs do not work on VMs with public IPs",
-        "ASGs require private-only VMs"
+        "Keeping spoke VMs private-only so ingress and egress are centralized through the hub",
+        "A GatewaySubnet in the hub for the VPN/ExpressRoute gateway",
+        "Overlapping CIDR ranges between hub and spokes to simplify routing",
+        "UDRs on spoke subnets directing 0.0.0.0/0 to the hub NVA",
+        "A dedicated GatewaySubnet inside each spoke for the NVA"
       ],
-      "answer": 1,
-      "explanation": "Keeping spokes private-only forces traffic through central control points (Azure Firewall, load balancers), which is the core security benefit of hub-and-spoke."
+      "answers": [0, 1, 3],
+      "explanation": "Centralized traffic, a hub GatewaySubnet and spoke UDRs to the NVA are all standard, and the NVA belongs in its own hub subnet (AzureFirewallSubnet). Overlapping address spaces break peering, and spokes never need a GatewaySubnet — the gateway lives in the hub only."
     },
     {
-      "question": "You create a UDR with 0.0.0.0/0 pointing to a hub NVA IP (10.0.1.4) and attach it to a spoke subnet. The NVA must support which capability to forward traffic?",
-      "options": [
-        "Accelerated networking",
-        "IP forwarding enabled on the appliance NIC",
-        "A public IP on the appliance",
-        "Auto-registration DNS"
+      "type": "order",
+      "question": "Order the steps of building the hub-and-spoke lab topology from first to last.",
+      "steps": [
+        "Create the hub VNet (with AzureFirewallSubnet and GatewaySubnet) and the spoke VNets with their subnets",
+        "Peer hub to each spoke: allow gateway transit and forwarded traffic on the hub side",
+        "Complete reciprocal peerings: spokes use remote gateways",
+        "Deploy the firewall/NVA and create UDRs on spoke subnets pointing 0.0.0.0/0 at it",
+        "Deploy test VMs and verify with IP flow verify and next hop"
       ],
-      "answer": 1,
-      "explanation": "A next-hop VirtualAppliance route only works if the appliance has IP forwarding enabled (Azure Firewall does this natively; a manual NVA VM NIC must have it enabled)."
+      "explanation": "Topology first, peerings second (hub side then spoke side), then traffic steering with the NVA and UDRs, and finally validation. The lab follows exactly this sequence."
     },
     {
-      "question": "In the lab, NSG rules use asg-web as source and asg-db as destination on port 1433. What is the main advantage over using IP prefixes?",
-      "options": [
-        "It encrypts the SQL traffic",
-        "Rules automatically remain correct as VMs are added, removed or change IP, since membership is managed in the ASG",
-        "It bypasses NSG priority evaluation",
-        "It allows cross-region rule application"
+      "type": "match",
+      "question": "Match each hub-and-spoke component to its role.",
+      "pairs": [
+        { "left": "GatewaySubnet", "right": "Hosts the hub's VPN or ExpressRoute gateway — named exactly this, /27+" },
+        { "left": "UDR 0.0.0.0/0 → NVA", "right": "Forces spoke traffic (east-west and internet) through the hub appliance" },
+        { "left": "Application security group (ASG)", "right": "Logical group of NICs so NSG rules survive IP changes" },
+        { "left": "Allow forwarded traffic", "right": "Peering setting that accepts packets routed by the hub NVA instead of dropping them" }
       ],
-      "answer": 1,
-      "explanation": "ASG-based rules reference logical groups instead of IPs. When VMs join or leave the group or their IPs change, the rules stay valid without edits."
+      "explanation": "Each piece has one job: the GatewaySubnet hosts the gateway, the default-route UDR steers traffic, ASGs keep NSG rules stable, and 'allow forwarded traffic' makes NVA routing legal across the peering."
     },
     {
-      "question": "After building the topology, a spoke-to-spoke ping fails. Which Network Watcher commands give the quickest diagnosis?",
-      "options": [
-        "Packet capture and topology",
-        "test-ip-flow and show-next-hop",
-        "VPN diagnostics and traffic analytics",
-        "DNS Private Resolver logs"
+      "type": "yesno",
+      "question": "You built a hub with Azure Firewall and two spokes. Evaluate each statement about the resulting design.",
+      "statements": [
+        {
+          "statement": "Spoke-to-spoke traffic can flow through the hub firewall even without a direct spoke-to-spoke peering, provided UDRs and 'allow forwarded traffic' are configured.",
+          "answer": "Yes",
+          "explanation": "This is service chaining: the UDR sends spoke traffic to the firewall, and the peering setting lets the forwarded packets pass."
+        },
+        {
+          "statement": "Peering is transitive, so spokes reach each other automatically once both are peered with the hub.",
+          "answer": "No",
+          "explanation": "Peering is explicitly non-transitive — without the NVA path or a direct peering, spoke-to-spoke traffic has no route."
+        },
+        {
+          "statement": "The hub and one spoke may both use 10.1.0.0/16 as their address space as long as subnets do not overlap.",
+          "answer": "No",
+          "explanation": "The entire address spaces must be unique across peered VNets — the peering is rejected on any overlap."
+        }
       ],
-      "answer": 1,
-      "explanation": "test-ip-flow reveals the blocking NSG rule (if any) and show-next-hop reveals the routing decision (including black holes) — together they isolate rule vs route failures in seconds."
+      "explanation": "Overall note: the two hard rules of peering — no transitivity, no overlapping address spaces — drive the whole hub-and-spoke architecture."
     }
   ]
 }

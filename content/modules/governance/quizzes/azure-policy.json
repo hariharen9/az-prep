@@ -2,6 +2,7 @@
   "lessonSlug": "azure-policy",
   "questions": [
     {
+      "type": "mcq",
       "question": "What is the difference between a policy definition and an initiative?",
       "options": [
         "A definition is a set of initiatives",
@@ -13,29 +14,7 @@
       "explanation": "A policy definition is a single rule; an initiative is a collection of definitions assigned together — e.g., the Azure Security Benchmark initiative."
     },
     {
-      "question": "You must PREVENT users from creating virtual machines outside the West Europe region. Which policy effect do you use?",
-      "options": ["Audit", "DeployIfNotExists", "Deny", "Append"],
-      "answer": 2,
-      "explanation": "The Deny effect blocks the request outright. Audit would only flag the non-compliant creation, and DINE deploys missing resources."
-    },
-    {
-      "question": "Management wants to be INFORMED when resources are created without a required tag, but creation must not be blocked. Which effect fits?",
-      "options": ["Deny", "Audit", "Modify", "DeployIfNotExists"],
-      "answer": 1,
-      "explanation": "Audit creates a warning event and marks resources non-compliant without blocking any operation."
-    },
-    {
-      "question": "You assign a DeployIfNotExists policy that enables diagnostic settings on VMs. Existing VMs show as non-compliant. What should you do?",
-      "options": [
-        "Delete and recreate the VMs",
-        "Reassign the policy at the resource group scope",
-        "Create a remediation task, which uses the assignment's managed identity to apply the fix to existing resources",
-        "Wait 24 hours — DINE policies fix resources automatically without remediation"
-      ],
-      "answer": 2,
-      "explanation": "DINE and Modify policies can be remediated: a remediation task triggers the template deployment (via the managed identity) against existing non-compliant resources."
-    },
-    {
+      "type": "mcq",
       "question": "A policy assignment exists at the tenant root management group. How can you exclude one resource group from its effects?",
       "options": [
         "Assign the same policy with the Audit effect on the resource group",
@@ -47,37 +26,66 @@
       "explanation": "Assignments are inherited to all child scopes and cannot be overridden locally. You carve out with exclusions (notScopes) or a resource-scoped exemption."
     },
     {
-      "question": "Which statement correctly contrasts Azure Policy with Azure RBAC?",
+      "type": "multi",
+      "question": "Which two policy effects require a managed identity on the assignment because they make changes to Azure resources?",
       "options": [
-        "RBAC evaluates existing resources continuously; Policy only checks at creation",
-        "Policy controls what users can do; RBAC controls what resources may exist",
-        "RBAC controls what users can do to resources; Policy controls what resources may exist and how they are configured",
-        "They are interchangeable for resource governance"
+        "Audit",
+        "Deny",
+        "Modify",
+        "DeployIfNotExists",
+        "Append"
       ],
-      "answer": 2,
-      "explanation": "RBAC = who may perform actions (authorization). Policy = what is allowed to exist / how resources must be configured, with continuous evaluation including existing resources."
+      "answers": [2, 3],
+      "explanation": "Modify and DeployIfNotExists remediate or deploy changes, so the assignment carries a managed identity with the needed rights. Deny, Audit, and Append operate on the request or evaluation only and make no changes themselves."
     },
     {
-      "question": "Which two effects require a managed identity on the assignment because they make changes to Azure resources?",
-      "options": [
-        "Audit and Deny",
-        "Append and AuditIfNotExists",
-        "Modify and DeployIfNotExists",
-        "Deny and DeployIfNotExists"
+      "type": "match",
+      "question": "Match each Azure Policy effect to its behavior.",
+      "pairs": [
+        {
+          "left": "Deny",
+          "right": "Blocks the request outright; the user receives an error"
+        },
+        {
+          "left": "Audit",
+          "right": "Creates a warning event and marks the resource non-compliant without blocking anything"
+        },
+        {
+          "left": "Append",
+          "right": "Adds properties (such as tags) to the resource during create or update"
+        },
+        {
+          "left": "Modify",
+          "right": "Adds, updates, or removes resource properties on create/update and can remediate existing resources via a managed identity"
+        },
+        {
+          "left": "DeployIfNotExists",
+          "right": "Deploys a template when the condition is met but a related resource is missing (e.g., diagnostic settings)"
+        }
       ],
-      "answer": 2,
-      "explanation": "Modify and DeployIfNotExists remediate or deploy changes, so the assignment carries a managed identity with the needed rights. Deny and Audit make no changes."
+      "explanation": "Deny blocks; Audit complains; Append/Modify fix the incoming request; DINE deploys the missing related resource; AINE would only report it. Modify and DINE need a managed identity."
     },
     {
-      "question": "Which of the following is a built-in Azure Policy initiative rather than a single policy definition?",
-      "options": [
-        "Allowed locations",
-        "Require a tag and its value on resources",
-        "CIS Microsoft Azure Foundations Benchmark",
-        "Allowed virtual machine SKUs"
+      "type": "yesno",
+      "question": "A company assigns a DeployIfNotExists policy that enables diagnostic settings on all virtual machines. Hundreds of existing VMs show as non-compliant. Does each action meet the goal of bringing the existing VMs into compliance?",
+      "statements": [
+        {
+          "statement": "Create a remediation task for the assignment, which uses the assignment's managed identity to deploy the diagnostic settings to the existing non-compliant VMs.",
+          "answer": "Yes",
+          "explanation": "DINE policies do not retroactively change existing resources; a remediation task triggers the template deployment against existing non-compliant resources."
+        },
+        {
+          "statement": "Delete and recreate each non-compliant virtual machine so the policy evaluates it on creation.",
+          "answer": "No",
+          "explanation": "Recreating VMs is disruptive and unnecessary. Remediation tasks exist precisely to fix existing resources in place."
+        },
+        {
+          "statement": "Wait for the standard ~24-hour compliance evaluation cycle — the DINE policy will automatically remediate the existing VMs during evaluation.",
+          "answer": "No",
+          "explanation": "The evaluation cycle only updates compliance state; it does not deploy anything. Only a remediation task (or a new create/update event) triggers the DINE deployment."
+        }
       ],
-      "answer": 2,
-      "explanation": "The CIS Microsoft Azure Foundations Benchmark (and Azure Security Benchmark) are initiatives — groups of policy definitions. The others are individual definitions."
+      "explanation": "New assignments do not retroactively fix existing resources. For DINE/Modify, create remediation tasks; the managed identity applies the change to existing non-compliant resources."
     }
   ]
 }

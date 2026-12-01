@@ -1,0 +1,106 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Tailwind Traders — e-commerce platform modernization",
+    "scenario": "Tailwind Traders runs an e-commerce storefront that experiences severe slowdowns and outages during holiday sale events. The current environment is a set of hand-created, identically configured VMs in a single region. Leadership has funded a modernization project: improve availability for the VM fleet, build a repeatable golden-image pipeline, and replace the hand-scaled web tier with an auto-scaling fleet.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Azure subscription named Tailwind-Production. Resources in region West Europe: a resource group rg-store containing four manually created Windows Server 2022 VMs (store-web01 to store-web04) running the storefront; each VM was built individually by an administrator over several months, so configurations have drifted apart. The VMs sit in the same datacenter with no availability configuration. A separate database VM (store-sql01) hosts the product catalog. Administrators update each web VM manually with scripts run over RDP. The storefront experiences a connectivity SLA of 99.9% at best, and hardware failures have taken down multiple web VMs at once."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. The storefront must survive rack-level hardware failures and Microsoft planned maintenance without full-outage events. 2. The web tier must achieve a 99.99% VM connectivity SLA during sale events. 3. All web-tier servers must be built from a single, identical, versioned golden image maintained by the platform team. 4. The number of web-tier servers must grow and shrink automatically with CPU load, without administrator intervention. 5. Costs must remain predictable: no permanent over-provisioning of the fleet."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. Web-tier VMs must be de-identified before capture and must boot with unique identity (new hostname, new SID) on first boot. 2. The golden image must be versioned and replicated to West Europe and North Europe, with new VMs always created from the latest version. 3. Web-tier instances must be spread across availability zones. 4. Application settings, connection strings and certificates must be baked into the image once and reused for every version. 5. The database VM (store-sql01) is stateful and cannot be recreated casually; redundancy for it will be addressed in a later project. 6. Scaling policy: scale out when average CPU exceeds 70% for 10 minutes; scale in when it falls below 30%; flapping must be prevented."
+      }
+    ]
+  },
+  "questions": [
+      {
+        "type": "mcq",
+        "question": "You need to meet the business requirement of a 99.99% VM connectivity SLA for the stateless web tier. Which design should you choose?",
+        "options": [
+          "Place the four web VMs in an availability set in West Europe",
+          "Deploy the web tier as a scale set with instances spread across availability zones",
+          "Place each web VM on Premium SSD storage",
+          "Create eight web VMs and hope failures stay partial"
+        ],
+        "answer": 1,
+        "explanation": "A zone-spread scale set delivers the 99.99% SLA and satisfies the technical requirement of zone spread plus automatic scaling. Availability sets cap at 99.95%, and Premium SSD does not raise a single VM's SLA."
+      },
+      {
+        "type": "mcq",
+        "question": "You are building the golden-image pipeline for the web tier. Which sequence correctly produces an image usable for every web VM?",
+        "options": [
+          "Capture the VM as a specialized image; VMs will inherit unique identities automatically",
+          "Prepare one web VM, run Sysprep /generalize, generalize and capture it, publish it as an Azure Compute Gallery image version, and replicate to the target regions",
+          "Copy the VM's managed disk to a storage account and attach it to each new VM",
+          "Export each existing web VM's configuration and re-run it with PowerShell DSC on new VMs"
+        ],
+        "answer": 1,
+        "explanation": "A reusable fleet image must be generalized (Sysprep removes machine-specific identity), captured, published as a Compute Gallery image version, and replicated to each target region. Specialized images duplicate SID and hostname, breaking multi-VM deployment."
+      },
+      {
+        "type": "multi",
+        "question": "Select all that apply. Which choices meet the technical requirements for the golden image?",
+        "options": [
+          "Use an Azure Compute Gallery so image versions can be replicated to West Europe and North Europe",
+          "Create new VMs from the image definition so they always use the newest version",
+          "Use the same gallery version number for every release to keep naming simple",
+          "Keep the store-sql01 database VM out of the image pipeline and manage it separately",
+          "Share the gallery publicly with the internet to simplify access for the platform team"
+        ],
+        "answers": [0, 1, 3],
+        "explanation": "Compute Gallery supports multi-region version replication; creating from the definition uses the latest version; the stateful SQL VM stays out of a stateless golden-image pipeline. Version numbers must increment per release, and sharing should be scoped by RBAC, never public."
+      },
+      {
+        "type": "order",
+        "question": "Order the steps of replacing the hand-built web VMs with the new zone-spread scale set built from the golden image, from first to last.",
+        "steps": [
+          "Publish the generalized golden image as an image version in the Azure Compute Gallery, replicated to West Europe",
+          "Create the scale set with the gallery image definition as its source and instances spread across three availability zones",
+          "Configure the autoscale profile: scale out at CPU > 70% for 10 minutes, scale in below 30%, with cool-down periods",
+          "Place the scale set behind the existing load balancer and verify traffic flows from the new instances",
+          "Drain and decommission the four hand-built store-web VMs"
+        ],
+        "explanation": "Image first (so the set has a source), then the zoned scale set, then autoscale policy, then cut traffic over behind the load balancer, and finally retire the old hand-built VMs."
+      },
+      {
+        "type": "match",
+        "question": "Match each requirement to the compute feature that fulfills it.",
+        "pairs": [
+          { "left": "Survive rack-level power/network failures", "right": "Fault domain spread via availability set or scale set fault domain distribution" },
+          { "left": "99.99% connectivity SLA", "right": "Instances spread across two or more availability zones" },
+          { "left": "Isolation during Microsoft planned maintenance", "right": "Update domains, patched one at a time" },
+          { "left": "Automatic capacity change with load", "right": "Autoscale rules with metric triggers and cool-down periods" },
+          { "left": "Versioned, replicated golden images", "right": "Azure Compute Gallery image versions" }
+        ],
+        "explanation": "Fault domains map to rack failures, zones to the 99.99% SLA, update domains to planned maintenance, autoscale to load-driven capacity, and Compute Gallery to image versioning and replication."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? Evaluate the following proposed actions against Tailwind Traders' stated goals.",
+        "statements": [
+          {
+            "statement": "Goal: achieve a 99.99% VM connectivity SLA for the web tier. Proposed action: put the four existing web VMs into one availability set. Does this meet the goal?",
+            "answer": "No",
+            "explanation": "An availability set provides 99.95%. Only spreading VMs across two or more availability zones reaches 99.99%."
+          },
+          {
+            "statement": "Goal: prevent flapping in the autoscale policy. Proposed action: configure cool-down periods on both the scale-out and scale-in rules, with a longer cool-down for scale-in. Does this meet the goal?",
+            "answer": "Yes",
+            "explanation": "Cool-downs suppress rapid repeated scale actions after one fires, and the longer scale-in cool-down matches best practice, preventing oscillation."
+          },
+          {
+            "statement": "Goal: scale the web tier on the application's internal memory usage with no additional agents. Proposed action: create an autoscale rule using the guest memory metric from standard Azure Monitor platform metrics. Does this meet the goal?",
+            "answer": "No",
+            "explanation": "Guest memory is not a standard platform metric; it requires the Azure Monitor Agent with a data-collection rule publishing a custom metric before autoscale can consume it."
+          }
+        ],
+        "explanation": "Availability sets stop at 99.95% (zones give 99.99%), cool-downs are the flapping control, and guest-OS memory metrics need the Azure Monitor Agent before autoscale can use them."
+      }
+    ]
+}

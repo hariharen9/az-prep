@@ -2,6 +2,7 @@
   "lessonSlug": "azure-dns",
   "questions": [
     {
+      "type": "mcq",
       "question": "You need a record at the zone apex (contoso.com) pointing to a Traffic Manager profile. Which record type should you use?",
       "options": [
         "CNAME record",
@@ -13,6 +14,7 @@
       "explanation": "CNAME records are not allowed at the zone apex, but Azure DNS alias records are — and they can target Azure resources such as public IPs, Traffic Manager, Front Door and CDN profiles."
     },
     {
+      "type": "mcq",
       "question": "How do you make Azure DNS authoritative for a domain you purchased at a registrar?",
       "options": [
         "Import the SOA record into the registrar",
@@ -24,6 +26,7 @@
       "explanation": "Delegation is done by setting the domain's NS records at the registrar to the Azure DNS name servers shown when the zone is created."
     },
     {
+      "type": "mcq",
       "question": "What does auto-registration on a private DNS zone link do?",
       "options": [
         "Registers the zone with public DNS root servers",
@@ -35,48 +38,62 @@
       "explanation": "When a VNet link has auto-registration enabled, Azure automatically creates and updates A records for VMs in that VNet, and removes them when VMs are deleted."
     },
     {
-      "question": "You change a VNet's DNS servers from default to custom domain controllers. What must happen for existing VMs to use the new DNS servers?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about Azure DNS private zones are true?",
       "options": [
-        "Nothing, changes apply immediately",
-        "The VMs must be restarted to renew their DHCP lease",
-        "The VMs must be recreated",
-        "The subnets must be recreated"
+        "A VNet link with auto-registration creates A records for VMs in that VNet automatically",
+        "A private zone can be linked to VNets from other subscriptions via a VNet link",
+        "Names in a private zone resolve automatically from on-premises networks with no extra configuration",
+        "Changing a VNet's custom DNS servers requires running VMs to be restarted to pick up the change",
+        "CNAME records are supported at the zone apex of a public zone"
       ],
-      "answer": 1,
-      "explanation": "VNet DNS server changes are distributed via DHCP; running VMs only pick up new settings after a restart (or lease renewal)."
+      "answers": [0, 1, 3],
+      "explanation": "Auto-registration maintains VM records; VNet links work across subscriptions; and DHCP-distributed DNS changes need a VM restart. On-premises resolution needs a forwarder (e.g. DNS Private Resolver) — it is never automatic, and CNAME at the apex is not allowed (use an alias record)."
     },
     {
-      "question": "Which DNS zone name would Azure create for a private endpoint to an Azure Storage blob service with DNS integration?",
-      "options": [
-        "privatelink.blob.storage.azure.com",
-        "privatelink.blob.core.windows.net",
-        "private.blob.core.windows.net",
-        "privdns.blob.core.windows.net"
+      "type": "order",
+      "question": "Order the DNS resolution steps that occur when a VM in a peered spoke VNet connects to a storage account's private endpoint (privatelink integration enabled).",
+      "steps": [
+        "The VM queries storaccount1.blob.core.windows.net",
+        "Azure DNS checks the spoke and hub VNets and finds the privatelink.blob.core.windows.net private zone",
+        "The private zone's A record returns the private endpoint's IP (10.0.1.10)",
+        "The VM connects to 10.0.1.10 and traffic flows over the Microsoft backbone, never the public internet"
       ],
-      "answer": 1,
-      "explanation": "Private endpoint DNS integration uses the pattern privatelink.<service-domain>: for blob storage that is privatelink.blob.core.windows.net, containing an A record for the storage account."
+      "explanation": "The public name resolves to the private IP because the privatelink zone holds an A record (plus the public zone gets a CNAME into privatelink). The VNet link on the hub makes the zone visible to the peered spoke. This FQDN-to-private-IP mapping is the heart of private endpoint DNS."
     },
     {
-      "question": "On-premises servers need to resolve names hosted in an Azure private DNS zone. What is the recommended modern solution?",
-      "options": [
-        "Replicate the zone with AD-integrated DNS",
-        "Deploy an Azure DNS Private Resolver and configure on-prem conditional forwarding to its inbound endpoint",
-        "Create the same zone publicly in Azure DNS",
-        "Use a hosts file on all on-premises servers"
+      "type": "match",
+      "question": "Match each DNS record type to its correct use.",
+      "pairs": [
+        { "left": "A record", "right": "Maps a name to an IPv4 address" },
+        { "left": "CNAME", "right": "Aliases one name to another — not allowed at the zone apex" },
+        { "left": "Alias (A/AAAA)", "right": "Apex-safe record that can target Azure resources like Traffic Manager or a public IP" },
+        { "left": "MX", "right": "Routes email to mail servers, with priority values" },
+        { "left": "TXT", "right": "Holds SPF, DKIM and domain-verification strings" }
       ],
-      "answer": 1,
-      "explanation": "The Azure DNS Private Resolver provides managed inbound endpoints (on-prem forwards queries to them) and outbound endpoints with rulesets (Azure queries forwarded to on-prem) — the modern replacement for DNS proxy VMs."
+      "explanation": "Record-type questions are quick wins on AZ-104: remember CNAME-at-apex is forbidden (use alias), MX for mail, TXT for verification strings, CAA for certificate-authority restrictions."
     },
     {
-      "question": "Which record type is used for email routing, and which for SPF/domain verification text?",
-      "options": [
-        "SRV for mail, CAA for verification",
-        "MX for mail, TXT for SPF and verification",
-        "A for mail, CNAME for verification",
-        "MX for mail, CAA for verification"
+      "type": "yesno",
+      "question": "On-premises servers must resolve the private endpoint name privatelink.proseware.blob.core.windows.net. Evaluate each statement — does the action achieve this?",
+      "statements": [
+        {
+          "statement": "Creating the privatelink blob private DNS zone alone, with no further configuration, makes the name resolvable from on-premises.",
+          "answer": "No",
+          "explanation": "On-premises resolvers have no path to the private zone by default. Without forwarding, they resolve the FQDN to the public IP (or fail if public access is disabled)."
+        },
+        {
+          "statement": "Deploying an Azure DNS Private Resolver inbound endpoint in the hub VNet and configuring on-premises conditional forwarding for *.blob.core.windows.net and privatelink zones to it makes the name resolve to the private IP.",
+          "answer": "Yes",
+          "explanation": "The inbound endpoint receives on-prem queries; the private zone's VNet link answers with the A record for the private IP. This is the recommended modern design."
+        },
+        {
+          "statement": "With auto-registration enabled on the private zone, A records are removed automatically when a VM is deleted.",
+          "answer": "Yes",
+          "explanation": "Auto-registration both creates and cleans up records for VMs in linked VNets — keeping DNS consistent with the actual environment."
+        }
       ],
-      "answer": 1,
-      "explanation": "MX records route mail (with priority); TXT records hold SPF, DKIM and domain-verification strings. CAA records restrict which certificate authorities may issue certificates."
+      "explanation": "Overall note: private zone + VNet link covers Azure VMs; on-premises coverage always needs a forwarder path (DNS Private Resolver or a DNS proxy VM)."
     }
   ]
 }

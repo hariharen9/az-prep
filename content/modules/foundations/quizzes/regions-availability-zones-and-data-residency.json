@@ -2,17 +2,7 @@
   "lessonSlug": "regions-availability-zones-and-data-residency",
   "questions": [
     {
-      "question": "What is an Azure region?",
-      "options": [
-        "A single datacenter building",
-        "A geographic area containing one or more datacenters connected by a low-latency network",
-        "A legal market boundary like the European Union",
-        "A pricing tier for storage accounts"
-      ],
-      "answer": 1,
-      "explanation": "A region is a set of datacenters in a geographic area acting as one deployment location. A single building is a datacenter, a legal market is a geography, and pricing tiers are unrelated."
-    },
-    {
+      "type": "mcq",
       "question": "What is the purpose of Azure region pairs?",
       "options": [
         "To double the compute capacity of a single region",
@@ -24,50 +14,7 @@
       "explanation": "Region pairs are at least 300 miles apart and used for staged updates, geo-replication (e.g. GRS storage), and prioritized disaster recovery. They do not add capacity within a region, nor do they promise 100% availability."
     },
     {
-      "question": "Which pairing is the classic exception where the paired region lies outside its own geography?",
-      "options": [
-        "East US ↔ West US",
-        "West Europe ↔ North Europe",
-        "Brazil South ↔ South Central US",
-        "Southeast Asia ↔ East Asia"
-      ],
-      "answer": 2,
-      "explanation": "Brazil South pairs with South Central US because no suitable in-country partner exists — data may leave Brazil's geography for that pairing, a well-known exam fact."
-    },
-    {
-      "question": "What are availability zones?",
-      "options": [
-        "Separate datacenter groups within a region, each with independent power, cooling, and networking",
-        "Separate countries within a geography",
-        "Different VM pricing tiers",
-        "Network security compartments inside a virtual network"
-      ],
-      "answer": 0,
-      "explanation": "Availability zones are three or more physically separate datacenter groups inside a supported region. Countries/geographies, pricing tiers, and network security (NSGs) are different concepts."
-    },
-    {
-      "question": "A customer requires that all personal data of EU users physically remains in Europe. Which concept guarantees this in Azure?",
-      "options": [
-        "Availability zones within a European region",
-        "Geographies, which define data residency boundaries such as Europe",
-        "Region pairs, which always replicate globally",
-        "The Azure SLA"
-      ],
-      "answer": 1,
-      "explanation": "Data residency is enforced by geography boundaries — EU data stays in the Europe geography. Availability zones are within one region, region pairs stay within a geography (with the Brazil exception), and SLAs are about uptime, not data location."
-    },
-    {
-      "question": "Which statement correctly contrasts availability sets and availability zones?",
-      "options": [
-        "Availability sets protect against whole-datacenter loss; zones protect against rack failure",
-        "Availability sets protect against hardware and maintenance failures inside one datacenter; zones protect against entire-datacenter loss",
-        "Both provide identical protection at different prices",
-        "Zones can be added to an existing VM at any time"
-      ],
-      "answer": 1,
-      "explanation": "Sets = fault/update domains within one datacenter (rack and maintenance); zones = separate datacenter groups (datacenter loss). The choice is made at VM creation and can't be converted later."
-    },
-    {
+      "type": "mcq",
       "question": "Two VMs are deployed, each in a different availability zone. What SLA does Microsoft commit to for this configuration?",
       "options": [
         "No SLA",
@@ -79,15 +26,62 @@
       "explanation": "Two or more VMs across availability zones carry a 99.99% SLA — the highest of the standard VM configurations. 99.95% applies to an availability set, and a single VM on standard storage has no SLA."
     },
     {
-      "question": "Exam-style scenario: a financial services firm must keep data in France and survive the loss of one datacenter without downtime for its database tier. What should they deploy?",
+      "type": "multi",
+      "question": "Select all that apply. Which factors should guide the choice of an Azure region for a new workload?",
       "options": [
-        "A single VM in a France region with an availability set",
-        "A zone-redundant deployment (e.g. zone-redundant SQL Database) in a France region",
-        "Any region globally, since residency doesn't affect data location",
-        "One VM with premium SSD, which guarantees 100% uptime"
+        "Latency to the users the workload serves",
+        "Data residency and compliance rules that constrain where data may live",
+        "Whether the required services are available and how they are priced in that region",
+        "The administrator's preferred Azure CLI output format",
+        "The hypervisor version running in the region's datacenters"
       ],
-      "answer": 1,
-      "explanation": "Zone redundancy spreads the service across zones in one region, surviving datacenter loss, while deploying in France preserves residency. Option A doesn't survive datacenter loss; option C violates residency; option D promises an impossible 100%."
+      "answers": [0, 1, 2],
+      "explanation": "The three practical criteria are latency to users, compliance/data residency, and service availability plus pricing. CLI output format and hypervisor details are irrelevant to region selection."
+    },
+    {
+      "type": "match",
+      "question": "Match each availability term to its correct description.",
+      "pairs": [
+        {
+          "left": "Zonal service",
+          "right": "You choose the specific zone(s) a resource is pinned to, such as a VM in Zone 1"
+        },
+        {
+          "left": "Zone-redundant service",
+          "right": "Azure automatically spreads the resource across three zones and handles failover"
+        },
+        {
+          "left": "Non-regional service",
+          "right": "A global service with no regional dependency, such as Microsoft Entra ID or Azure DNS"
+        },
+        {
+          "left": "Availability set",
+          "right": "Fault and update domains inside one datacenter, protecting against rack and maintenance failures"
+        }
+      ],
+      "explanation": "Zonal = you pin the zone; zone-redundant = Azure spreads across zones automatically; non-regional = global services; availability sets = in-datacenter protection only, chosen at VM creation."
+    },
+    {
+      "type": "yesno",
+      "question": "A European financial firm must keep all customer data physically within the Europe geography, and its payment database must survive the loss of one datacenter in its region without operator intervention. Does each proposed design meet the corresponding goal?",
+      "statements": [
+        {
+          "statement": "Deploy a zone-redundant Azure SQL Database in West Europe, which spreads the database across three availability zones in the region.",
+          "answer": "Yes",
+          "explanation": "Zone redundancy survives a single-datacenter (zone) loss automatically, and West Europe is inside the Europe geography, preserving residency."
+        },
+        {
+          "statement": "Deploy a single VM running SQL Server with an availability set, in a Brazil South region.",
+          "answer": "No",
+          "explanation": "It fails both goals: an availability set only protects against in-datacenter failures, not datacenter loss — and Brazil South sits outside the Europe geography, breaking residency."
+        },
+        {
+          "statement": "Use GRS storage replicating from West Europe to its paired region North Europe.",
+          "answer": "Yes",
+          "explanation": "West Europe's pair is North Europe, both inside the Europe geography — geo-redundant replication stays within the residency boundary while protecting against a regional disaster."
+        }
+      ],
+      "explanation": "Residency is a geography question, datacenter loss is a zones/zone-redundancy question, and region disasters are a region-pair (GRS) question — the three concepts answer different failure scenarios."
     }
   ]
 }

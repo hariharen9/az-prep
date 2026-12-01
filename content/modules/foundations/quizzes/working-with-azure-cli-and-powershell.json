@@ -2,6 +2,7 @@
   "lessonSlug": "working-with-azure-cli-and-powershell",
   "questions": [
     {
+      "type": "mcq",
       "question": "Which command signs you in to Azure from the Azure CLI?",
       "options": [
         "Connect-AzAccount",
@@ -13,50 +14,7 @@
       "explanation": "az login is the CLI's sign-in command; Connect-AzAccount is the Azure PowerShell equivalent. The other two commands don't exist."
     },
     {
-      "question": "Which PowerShell command installs the Az module for the current user?",
-      "options": [
-        "Install-AzureModule Az",
-        "Install-Module -Name Az -Scope CurrentUser",
-        "pip install azure-powershell",
-        "az module install az"
-      ],
-      "answer": 1,
-      "explanation": "Az installs from the PowerShell Gallery via Install-Module; -Scope CurrentUser avoids needing admin rights. The other options mix tools or don't exist."
-    },
-    {
-      "question": "What is the Azure CLI equivalent of New-AzResourceGroupDeployment?",
-      "options": [
-        "az group create",
-        "az deployment group create",
-        "az resource deploy",
-        "az stack create"
-      ],
-      "answer": 1,
-      "explanation": "az deployment group create deploys a template at resource group scope, matching New-AzResourceGroupDeployment. az group create only creates the (empty) resource group."
-    },
-    {
-      "question": "What is the key difference between variables in Bash and PowerShell?",
-      "options": [
-        "Bash variables hold objects; PowerShell variables hold strings",
-        "Bash variables hold strings, with output shaped via --query; PowerShell variables hold .NET objects you navigate directly",
-        "Both can only hold numbers",
-        "PowerShell requires variables to be declared before use in every script"
-      ],
-      "answer": 1,
-      "explanation": "Bash is string-based and uses --query (JMESPath) to extract values; PowerShell's pipeline carries objects whose properties you read directly. The other options state the relationship backwards or falsely."
-    },
-    {
-      "question": "In Cloud Shell, which files survive between sessions?",
-      "options": [
-        "All files in the container's home directory",
-        "Only files stored in the clouddrive mount (an Azure file share)",
-        "Nothing — every session starts completely empty",
-        "Files downloaded to the local browser cache"
-      ],
-      "answer": 1,
-      "explanation": "clouddrive is backed by persistent Azure Storage; everything else on the ephemeral container resets when the session ends. Home-directory files are exactly what does NOT survive."
-    },
-    {
+      "type": "mcq",
       "question": "You have two subscriptions and are about to run a deletion script. Which command ensures you operate on the right one in the Azure CLI?",
       "options": [
         "az group list -o table",
@@ -68,26 +26,50 @@
       "explanation": "az account set changes the active subscription context, which determines where every subsequent command runs. Listing groups doesn't change context, device-code login is for headless auth, and config set defaults don't select a subscription."
     },
     {
-      "question": "Which statement about Azure CLI vs Azure PowerShell is TRUE?",
+      "type": "multi",
+      "question": "Which two commands change the active subscription context for subsequent commands?",
       "options": [
-        "Only Azure PowerShell can manage all Azure resources",
-        "The CLI only runs in Cloud Shell, never locally",
-        "Both tools manage the full Azure platform and both can run in Cloud Shell, switchable via the shell dropdown",
-        "Azure PowerShell requires a paid support plan"
+        "az account set --subscription <name>",
+        "Set-AzContext -Subscription <name>",
+        "az login",
+        "Connect-AzAccount"
       ],
-      "answer": 2,
-      "explanation": "Both tools have 100% Azure coverage and both ship in Cloud Shell with a dropdown to switch. The CLI installs locally on any OS, and neither tool needs a support plan."
+      "answers": [0, 1],
+      "explanation": "az account set is the CLI's context switch and Set-AzContext is the PowerShell equivalent. az login and Connect-AzAccount authenticate you — they don't select among subscriptions you already have access to."
     },
     {
-      "question": "Exam-style scenario: a Windows administrator automates a nightly task that creates a VM, captures its IP address into a variable, and writes it to a database — manipulating rich property values like VM network profiles. Which tool and feature fit best?",
-      "options": [
-        "Bash with --query JMESPath filters on az vm show output",
-        "PowerShell with the Az module, capturing Get-AzVM output as an object and reading its properties directly",
-        "The Azure portal's Export template button",
-        "The Azure mobile app's CLI tab"
+      "type": "order",
+      "question": "Order the steps of deploying a Bicep template from a freshly installed local Azure CLI, from first to last.",
+      "steps": [
+        "Authenticate with az login",
+        "Select the target subscription with az account set --subscription",
+        "Create the resource group with az group create",
+        "Deploy the template with az deployment group create --template-file main.bicep",
+        "Clean up with az group delete when the lab is finished"
       ],
-      "answer": 1,
-      "explanation": "Navigating nested object properties (VM network profiles) is PowerShell's strength — Get-AzVM returns a rich object. Bash can do it via string parsing with --query, but it's the awkward choice, and the portal/mobile app aren't automation tools."
+      "explanation": "The local CLI workflow: authenticate, set the explicit subscription context (critical with multiple subscriptions), create the group, deploy the template, then delete the group to avoid stray costs. In Cloud Shell, az login is a no-op because you're already authenticated."
+    },
+    {
+      "type": "yesno",
+      "question": "A mixed team of Linux DevOps engineers and Windows administrators writes automation against the same Azure environment. Their goals: parse nested VM properties in scripts, run commands from any shell including CI/CD pipelines, and work interactively in the browser with zero setup. Does each proposed action meet the corresponding goal?",
+      "statements": [
+        {
+          "statement": "Use Azure PowerShell, capturing Get-AzVM output as a .NET object and reading its nested properties directly.",
+          "answer": "Yes",
+          "explanation": "PowerShell variables hold rich objects — navigating properties like $vm.HardwareProfile.VmSize directly is its core strength over string-based Bash parsing."
+        },
+        {
+          "statement": "Use the Azure CLI for cross-platform CI/CD scripts, since az commands run in Bash, cmd, and PowerShell.",
+          "answer": "Yes",
+          "explanation": "The CLI runs in any shell and is the natural fit for Linux/DevOps tooling and CI/CD pipelines, with JSON output shaped via --query."
+        },
+        {
+          "statement": "Use the locally installed AzureRM module in Cloud Shell for zero-setup interactive work.",
+          "answer": "No",
+          "explanation": "AzureRM is retired — Cloud Shell ships the Az module (and the Azure CLI) pre-installed and pre-authenticated. Installing nothing at all is the zero-setup path."
+        }
+      ],
+      "explanation": "Both tools manage 100% of Azure; the choice is about workflow: objects and Windows → PowerShell, any-shell scripting → CLI. AzureRM is retired wherever you run."
     }
   ]
 }

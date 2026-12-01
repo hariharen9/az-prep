@@ -2,6 +2,7 @@
   "lessonSlug": "managing-users",
   "questions": [
     {
+      "type": "mcq",
       "question": "You create a new user in Microsoft Entra ID and let the system auto-generate the password. When can you view this password?",
       "options": [
         "Any time from the user's Properties blade",
@@ -13,6 +14,7 @@
       "explanation": "The auto-generated password is shown exactly once at creation — copy it immediately. `az ad user show` returns user properties but never passwords (C/D are wrong), and passwords aren't emailed by default (C)."
     },
     {
+      "type": "mcq",
       "question": "An administrator tries to assign a Microsoft 365 license to a newly created user but the assignment fails. What is the most likely cause?",
       "options": [
         "The user has no usage location set",
@@ -24,28 +26,7 @@
       "explanation": "Usage location is required before any license can be assigned — a classic exam trap. Guest users CAN be licensed (B), password expiry is irrelevant (C), and how the user was created doesn't matter (D)."
     },
     {
-      "question": "Which Azure CLI command creates a new user in Microsoft Entra ID?",
-      "options": [
-        "az ad user create --display-name \"Amy\" --user-principal-name amy@contoso.com --password \"...\"",
-        "az entraid user add --upn amy@contoso.com",
-        "az ad group create --display-name \"Amy\"",
-        "az account user create --upn amy@contoso.com"
-      ],
-      "answer": 0,
-      "explanation": "`az ad user create` with display-name, user-principal-name, and password is correct. Options B and D name nonexistent commands, and C creates a group, not a user."
-    },
-    {
-      "question": "Which PowerShell command from the Az module creates a new Entra ID user?",
-      "options": [
-        "New-AzADUser",
-        "New-MgUser",
-        "New-EntraUser",
-        "New-AzureADUser"
-      ],
-      "answer": 0,
-      "explanation": "New-AzADUser is the Az-module cmdlet; New-MgUser is the Microsoft Graph SDK equivalent (also valid, but not the Az module). New-EntraUser and New-AzureADUser are not correct current cmdlets for this exam context."
-    },
-    {
+      "type": "mcq",
       "question": "A user was deleted 10 days ago. The organization needs the account back with its group memberships intact. What should you do?",
       "options": [
         "Recreate the user with the same UPN",
@@ -57,37 +38,50 @@
       "explanation": "Deleted users are retained for 30 days and can be restored — with relationships intact — from Entra ID > Users > Deleted users. Recreating with the same UPN (A) creates a new object without the old memberships, and support/backup (C) and 'cannot restore' (D) are incorrect."
     },
     {
-      "question": "What happens when you permanently delete a user from the Deleted users view?",
+      "type": "multi",
+      "question": "Select all that apply. Which three bulk operations are available under Entra ID > Users > Bulk operations?",
       "options": [
-        "The object ID is gone and the action cannot be undone",
-        "The user moves back to Deleted users after 30 days",
-        "The user's group memberships are preserved for restoration",
-        "The user is converted to a guest account"
+        "Bulk create users from a CSV template",
+        "Bulk invite guest users from a CSV template",
+        "Bulk delete users",
+        "Bulk assign Microsoft 365 licenses from a CSV template"
       ],
-      "answer": 0,
-      "explanation": "Permanent deletion is irreversible — the object and its ID are gone. There is no second retention cycle (B), relationships are destroyed (C), and guest conversion (D) is unrelated."
+      "answers": [0, 1, 2],
+      "explanation": "The supported bulk operations are bulk create, bulk invite (guests), bulk delete, and bulk restore — each with its own CSV template. There is no bulk license assignment under Users > Bulk operations; licenses are assigned to groups or individually."
     },
     {
-      "question": "An HR team needs to onboard 200 new employees at once. Which feature should they use?",
-      "options": [
-        "Dynamic membership groups",
-        "Bulk create with the downloadable CSV template",
-        "Administrative units",
-        "Per-user MFA enrollment"
+      "type": "order",
+      "question": "Order the steps of onboarding 200 new employees with bulk create from first to last.",
+      "steps": [
+        "Open Entra ID > Users > Bulk operations > Bulk create in the Microsoft Entra admin center",
+        "Download the CSV template",
+        "Fill in the required columns (UPN, display name, initial password, usage location), keeping the header row untouched",
+        "Upload the completed CSV and let Entra validate each row",
+        "Download the results file and review the per-row success/failure summary"
       ],
-      "answer": 1,
-      "explanation": "Bulk create under Users > Bulk operations uses a CSV template to create many users at once. Dynamic groups (A) automate membership, not creation; AUs (C) delegate admin scopes; MFA enrollment (D) is unrelated to onboarding."
+      "explanation": "Bulk create follows: open the blade → download template → fill the fixed columns → upload → download results. The CSV template is strict — extra columns cause validation failures — and the operation runs asynchronously, so results are reviewed from the results file."
     },
     {
-      "question": "A contractor from Fabrikam was invited through B2B collaboration. What is their user type in your directory?",
-      "options": [
-        "Member",
-        "Guest",
-        "External",
-        "B2B"
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nA Fabrikam HR specialist deleted an employee's account 10 days ago and now the employee must be rehired. The goal is to restore the account with its group memberships intact, with the least administrative effort.",
+      "statements": [
+        {
+          "statement": "Restore the user from Entra ID > Users > Deleted users, within the 30-day retention window.",
+          "answer": "Yes",
+          "explanation": "Deleted users are retained 30 days and restoring brings the account back with relationships (group memberships) intact — the least-effort correct answer."
+        },
+        {
+          "statement": "Recreate the user with the same UPN and re-add the account to its groups manually.",
+          "answer": "No",
+          "explanation": "Recreating creates a brand-new object with a new object ID and no memberships. The old object cannot be restored into the recreated identity, and manual re-adding defeats the least-effort requirement."
+        },
+        {
+          "statement": "Wait 30 days — deleted users are restored automatically at the end of the retention window.",
+          "answer": "No",
+          "explanation": "Nothing is automatic: after 30 days (or a permanent delete), the object ID is gone forever. Restoration must be performed explicitly from Deleted users."
+        }
       ],
-      "answer": 1,
-      "explanation": "B2B invited users have user type Guest. The user type attribute can be edited to Member afterward, but Guest is the default. 'External' and 'B2B' are not user type values."
+      "explanation": "The 30-day soft-delete window with intact relationships is the exam-relevant fact; permanent deletion is irreversible."
     }
   ]
 }

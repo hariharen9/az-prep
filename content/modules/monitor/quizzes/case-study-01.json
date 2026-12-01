@@ -1,0 +1,132 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Margie's Travel — operations monitoring and BCDR program",
+    "scenario": "Margie's Travel runs its production booking platform in an Azure subscription named MT-Prod. The platform consists of 40 Azure virtual machines (web and API tiers) across West Europe, an Azure SQL database, and a finance file server VM. Monitoring today is ad hoc: engineers check the portal manually, there is no centralized log store, the subscription activity log is only viewable in the portal, and no alerts are configured. After a booking outage went unnoticed for three hours, management funded an observability and BCDR program.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Subscription: MT-Prod. Compute: 40 Azure VMs (Windows and Linux) hosting the web and API tiers in West Europe; one finance file server VM. Data: Azure SQL database for bookings, Azure Blob storage for documents. Monitoring: no Log Analytics workspace exists; the Azure Monitor Agent is not deployed; the subscription activity log is visible only in the portal (90-day default retention); no alert rules or action groups are configured. Backup: none of the VMs are enrolled in Azure Backup."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "The audit department requires that control-plane changes (who created, modified, or deleted resources) be retained and queryable for two years. The operations team must be notified by email and by triggering a remediation Logic App whenever a critical alert fires. During the weekly maintenance window (Saturday 22:00–02:00), low-severity alert notifications must be suppressed without editing each alert rule. All monitoring configuration must be editable centrally as VMs are added or removed."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "Collect guest OS performance counters (CPU and available memory) and Windows/Linux event logs from all 40 VMs into a central store. Keep guest performance data queryable with KQL. Alert when any VM's average CPU exceeds 85% over 10-minute windows, evaluated every minute. The finance file server must support restoring a single accidentally deleted file within 30 minutes. The audit retention requirement must be met at the lowest cost that still allows KQL queries."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "mcq",
+      "question": "You need to collect guest OS performance counters and event logs from all 40 VMs with centrally editable configuration. Which combination should you deploy?",
+      "options": [
+        "A Log Analytics workspace, the Azure Monitor Agent on each VM, and a data collection rule associated with all VMs",
+        "A Log Analytics workspace and the legacy Log Analytics agent with workspace keys on each VM",
+        "Diagnostic settings on each VM with all log categories enabled",
+        "A MARS agent on each VM pointing to a Recovery Services vault"
+      ],
+      "answer": 0,
+      "explanation": "AMA + a DCR associated with all VMs is the modern stack: centralized, editable collection config and managed-identity auth into the workspace. The legacy agent is retired, diagnostic settings don't collect guest OS counters, and MARS is for backup."
+    },
+    {
+      "type": "mcq",
+      "question": "Which KQL query correctly shows the average CPU per VM over the last 24 hours from the collected guest data?",
+      "options": [
+        "Perf | where CounterName == '% Processor Time' and TimeGenerated > ago(24h) | summarize avg(CounterValue) by Computer",
+        "Perf | summarize avg(CounterValue) by Computer | where CounterName == '% Processor Time' and TimeGenerated > ago(24h)",
+        "Perf | project Computer, avg(CounterValue) | where TimeGenerated > ago(24h)",
+        "Perf | extend avg(CounterValue) by Computer"
+      ],
+      "answer": 0,
+      "explanation": "Filter on counter and time first, then summarize by Computer. The other options reference columns (CounterName, TimeGenerated) that no longer exist after summarize/project, or use extend, which cannot aggregate."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which components are required to meet the technical requirement of collecting guest OS CPU and memory counters from all 40 VMs centrally?",
+      "options": [
+        "A Log Analytics workspace as the destination",
+        "The Azure Monitor Agent installed on the VMs",
+        "A data collection rule specifying the perf counters and associated with the VMs",
+        "The MARS agent installed on each VM",
+        "A diagnostic setting on each VM sending metrics to the workspace"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Guest OS counters require AMA plus a DCR defining them, flowing into the workspace. MARS performs backups, and diagnostic settings only handle resource/platform data, not guest OS counters."
+    },
+    {
+      "type": "order",
+      "question": "Order the steps to build the required CPU alert (average CPU above 85% over 10-minute windows, evaluated every minute, notifying the ops team), from first to last.",
+      "steps": [
+        "Select the target VMs as the scope of the new alert rule",
+        "Choose the Percentage CPU signal and set the condition: Average above 85 with an aggregation granularity of 10 minutes and evaluation frequency of 1 minute",
+        "Create an action group containing the ops team email and the remediation Logic App",
+        "Set the severity and alert rule name, then review and create the rule"
+      ],
+      "explanation": "Alert-rule construction order: scope → signal and condition (the 10-minute window is the aggregation granularity; 1 minute is the evaluation frequency) → action group with the required notification targets → metadata and creation."
+    },
+    {
+      "type": "yesno",
+      "question": "Does this meet the goal? Goal: retain the subscription's control-plane activity log for two years, queryable with KQL, at the lowest suitable cost.",
+      "statements": [
+        {
+          "statement": "An engineer creates a subscription-level diagnostic setting sending the activity log to a Log Analytics workspace with two-year interactive retention.",
+          "answer": "Yes",
+          "explanation": "The activity log must be exported at the subscription level; a workspace supports interactive retention up to 730 days and full KQL querying, satisfying the audit requirement."
+        },
+        {
+          "statement": "An engineer relies on the portal's built-in activity log history, which retains events for 90 days.",
+          "answer": "No",
+          "explanation": "The portal activity log is kept only 90 days and offers no two-year retention, so the audit requirement is not met."
+        },
+        {
+          "statement": "An engineer creates a resource-level diagnostic setting on each of the 40 VMs sending resource logs to a storage account.",
+          "answer": "No",
+          "explanation": "Resource-level settings capture VM resource logs, not the subscription activity log, and a storage account cannot be queried with KQL — neither the data nor the query requirement is met."
+        }
+      ],
+      "explanation": "Key case-study fact: activity log beyond 90 days = subscription-level diagnostic setting to a workspace (KQL) or storage account (archive)."
+    },
+    {
+      "type": "match",
+      "question": "Match each workspace table to the operational question it answers for the Margie's Travel team.",
+      "pairs": [
+        {
+          "left": "AzureActivity",
+          "right": "Which administrator deleted a resource, and when"
+        },
+        {
+          "left": "Heartbeat",
+          "right": "Whether a VM's monitoring agent is still sending data"
+        },
+        {
+          "left": "Perf",
+          "right": "Guest OS CPU and available memory counters for capacity analysis"
+        },
+        {
+          "left": "SigninLogs",
+          "right": "User sign-in activity to Azure AD for the tenant"
+        }
+      ],
+      "explanation": "AzureActivity = control-plane audit trail, Heartbeat = agent liveness, Perf = guest counters, SigninLogs = Entra ID (Azure AD) sign-in events."
+    },
+    {
+      "type": "mcq",
+      "question": "The ops team must suppress low-severity alert notifications every Saturday 22:00–02:00 without editing each alert rule. Which feature should you configure?",
+      "options": [
+        "An alert processing rule with a schedule that filters by severity and resource scope",
+        "A smart group that clusters low-severity alerts",
+        "A second action group with no email targets",
+        "A data collection rule that stops collecting during maintenance"
+      ],
+      "answer": 0,
+      "explanation": "Alert processing rules suppress or reroute notifications at scale, support schedules, and can target severities and scopes — no changes to individual alert rules needed. Smart groups cluster alerts but don't schedule suppression."
+    }
+  ]
+}

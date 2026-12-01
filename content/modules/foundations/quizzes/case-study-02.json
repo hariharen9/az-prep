@@ -1,0 +1,126 @@
+{
+  "lessonSlug": "case-study-02",
+  "caseStudy": {
+    "title": "Fabrikam Partners — subscription and platform foundation",
+    "scenario": "Fabrikam Partners is a North American professional-services firm formed last year by merging three smaller companies. Each legacy company runs its own small Azure environment with its own subscription, and the merged firm has just created a fourth subscription for a new analytics platform. The CIO wants one coherent Azure foundation: a single hierarchy for governance, a standard availability design for the firm's client-portal VMs, and a command-line toolchain the mixed Linux and Windows operations team can share. You are the senior Azure administrator leading the foundation project.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Fabrikam has four Azure subscriptions, each still trusting the Entra tenant of its original owner company except one that has already been transferred to the new corporate tenant. The client portal runs as two virtual machines in East US placed in the same availability set; last month a regional maintenance event rebooted both simultaneously and the portal went down. Billing is a mess: the finance team cannot tell which legacy company's usage belongs to which cost center because everything inherits differently. The operations team is split: three Linux engineers use the Azure CLI in Bash, two Windows admins use Azure PowerShell; a contractor needs read-only access to exactly one resource group for an audit."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. A single Entra tenant (the new corporate tenant) must be the identity source, with all four subscriptions eventually attached to it. 2. Finance needs per-cost-center billing visibility without touching resource configuration. 3. The contractor's audit access must be limited to the one resource group and expire with the audit. 4. Governance policies such as mandatory tags must roll out to all four subscriptions at once."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. The client portal's two VMs must achieve the highest standard VM SLA available and survive the loss of an entire datacenter. 2. Planned platform maintenance must never reboot both portal VMs at the same time. 3. All four subscriptions must trust the corporate Entra tenant. 4. The toolchain must let the CLI and PowerShell engineers deploy the same Bicep templates without changing tools, and every deployment must be previewed before it is applied."
+      }
+    ]
+  },
+  "questions": [
+      {
+        "type": "mcq",
+        "question": "How should Fabrikam restructure its client-portal VM deployment to survive the loss of an entire datacenter and achieve the highest standard VM SLA?",
+        "options": [
+          "Keep both VMs in the existing availability set — fault domains already protect against datacenter loss",
+          "Redeploy the two VMs across two different availability zones in East US",
+          "Move one VM to West US and keep one in East US with a load balancer",
+          "Use a single larger VM with a premium SSD, which carries a 99.99% SLA"
+        ],
+        "answer": 1,
+        "explanation": "Two or more VMs across availability zones earn the 99.99% SLA and survive whole-datacenter loss. Availability sets only protect against in-datacenter failures, a cross-region setup is a bigger change than needed, and a single VM — even premium SSD at 99.9% — cannot survive a datacenter loss."
+      },
+      {
+        "type": "multi",
+        "question": "Select all that apply. Which two actions satisfy the governance rollout and finance-visibility requirements across the four subscriptions?",
+        "options": [
+          "Create a management group, attach all four subscriptions to it, and assign the tag policy at the management group level",
+          "Transfer the remaining subscriptions so all four trust the corporate Entra tenant",
+          "Ask each legacy company's admin to apply tags manually to their own subscription",
+          "Create four separate management groups, one per subscription, and assign the policy four times"
+        ],
+        "answers": [0, 1],
+        "explanation": "One management group with inherited policy covers all four subscriptions at once (requirement 4), and transferring subscriptions to the corporate tenant satisfies requirement 1 and the technical requirement. Option C is manual and unreliable; option D defeats the purpose of a hierarchy and doesn't address tenant trust."
+      },
+      {
+        "type": "match",
+        "question": "Match each access and identity element of the Fabrikam foundation to the correct mechanism.",
+        "pairs": [
+          {
+            "left": "Contractor limited to one resource group",
+            "right": "RBAC Reader role assigned at the resource group scope"
+          },
+          {
+            "left": "Subscription identity source",
+            "right": "Each subscription trusts exactly one Microsoft Entra tenant"
+          },
+          {
+            "left": "Mandatory tags and allowed regions",
+            "right": "Azure Policy inherited from the management group"
+          },
+          {
+            "left": "Per-cost-center billing visibility",
+            "right": "Separate subscriptions per cost center, reported in Cost Management"
+          }
+        ],
+        "explanation": "RBAC scopes permissions to the narrowest container needed; the tenant-trust rule is one tenant per subscription; Policy governs what resources may exist; and subscriptions are the billing boundary finance reports on."
+      },
+      {
+        "type": "order",
+        "question": "Order the steps of the shared deployment workflow Fabrikam's mixed CLI and PowerShell team should follow for the analytics platform, from first to last.",
+        "steps": [
+          "Authenticate with az login or Connect-AzAccount",
+          "Set the subscription context with az account set or Set-AzContext",
+          "Run what-if (az deployment group what-if or New-AzResourceGroupDeployment -WhatIf) on the Bicep template",
+          "Deploy with az deployment group create or New-AzResourceGroupDeployment",
+          "Delete the analytics resource group when the environment is retired"
+        ],
+        "explanation": "Both tools map one-to-one (login/authenticate → set context → what-if → deploy), so the team can mix tools on the same Bicep templates. Group deletion is the single-command cleanup that removes every resource in one lifecycle."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? Fabrikam's goal: planned platform maintenance must never reboot both client-portal VMs simultaneously, and unplanned rack failures must take down at most one VM. Evaluate each proposal.",
+        "statements": [
+          {
+            "statement": "Place the two VMs in two different availability zones in East US.",
+            "answer": "Yes",
+            "explanation": "Zones are separate datacenter groups with independent power, cooling, and networking — planned maintenance and hardware failure in one zone leave the other VM serving, and two VMs across zones earn the 99.99% SLA."
+          },
+          {
+            "statement": "Keep the two VMs in the existing availability set, relying on its update domains to stagger reboots.",
+            "answer": "Yes",
+            "explanation": "This meets the stated goals for maintenance and rack failure: update domains stagger planned reboots and fault domains separate racks. (It would not, however, meet the case study's stronger technical requirement of surviving a whole-datacenter loss, which needs zones.)"
+          },
+          {
+            "statement": "Convert the existing availability set VMs to zonal VMs with a PowerShell command, without redeploying.",
+            "answer": "No",
+            "explanation": "The availability set vs zone choice is made at VM creation and cannot be changed afterwards — the VMs must be recreated in the target configuration."
+          }
+        ],
+        "explanation": "Update/fault domains protect within a datacenter; zones protect across datacenter groups; and neither is convertible on an existing VM — redeployment is required."
+      },
+      {
+        "type": "yesno",
+        "question": "Does this meet the goal? The CIO's goal: every deployment to the analytics subscription is previewed before it is applied, and deployments are safe to re-run after a failure. Evaluate each proposal.",
+        "statements": [
+          {
+            "statement": "Run az deployment group what-if before every az deployment group create, reviewing the listed changes first.",
+            "answer": "Yes",
+            "explanation": "what-if previews creates, modifies, deletes, and ignores with zero changes — exactly the review-before-apply workflow the requirement demands."
+          },
+          {
+            "statement": "Use declarative Bicep templates deployed through ARM, so re-running the same deployment after a failure converges to the desired state instead of duplicating resources.",
+            "answer": "Yes",
+            "explanation": "ARM's declarative, idempotent model means a re-run fixes the gap rather than creating copies — that is why IaC pipelines can simply be re-triggered."
+          },
+          {
+            "statement": "Skip the preview and deploy with Complete mode on the shared resource group, since Complete mode guarantees the group matches the template.",
+            "answer": "No",
+            "explanation": "Complete mode deletes resources the template does not mention — running it unreviewed on a shared group is the documented way people accidentally wipe their environment. The preview requirement exists precisely to catch this."
+          }
+        ],
+        "explanation": "The safe pattern is what-if + declarative Incremental deployments; unreviewed Complete mode is the hazard the preview step exists to prevent."
+      }
+    ]
+}

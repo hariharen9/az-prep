@@ -2,17 +2,7 @@
   "lessonSlug": "core-architecture-resources-groups-subscriptions",
   "questions": [
     {
-      "question": "What is an Azure resource group?",
-      "options": [
-        "A physical rack of servers in a datacenter",
-        "A logical container that holds related resources for lifecycle, access control, and organization",
-        "A billing account tied to a credit card",
-        "A collection of Azure subscriptions"
-      ],
-      "answer": 1,
-      "explanation": "A resource group is a free, logical container for related resources. It is not physical hardware (option A), not a billing account — that's a subscription — and subscriptions contain resource groups, not the other way around."
-    },
-    {
+      "type": "mcq",
       "question": "A resource group is created in the West Europe region. Where can resources inside it be deployed?",
       "options": [
         "Only in West Europe",
@@ -24,50 +14,7 @@
       "explanation": "The region on a resource group is a metadata property; the resources inside can be in any region. The trap is assuming the container's region constrains its contents."
     },
     {
-      "question": "Which statement about deleting a resource group is TRUE?",
-      "options": [
-        "Only the group object is deleted; resources remain",
-        "Deletion cascades — all resources in the group are deleted, and the action cannot be undone",
-        "Deletion requires opening a support ticket first",
-        "Resources are moved to a recycle group for 90 days"
-      ],
-      "answer": 1,
-      "explanation": "Deleting a resource group deletes every resource inside it, with no undo. That's why the portal makes you type the group name to confirm."
-    },
-    {
-      "question": "What is the correct Azure hierarchy from top to bottom?",
-      "options": [
-        "Subscription → Management group → Resource group → Resource",
-        "Management group → Subscription → Resource group → Resource",
-        "Resource group → Subscription → Management group → Resource",
-        "Management group → Resource group → Subscription → Resource"
-      ],
-      "answer": 1,
-      "explanation": "Management groups organize subscriptions; subscriptions contain resource groups; resource groups contain resources. Any other ordering breaks inheritance of policies and permissions."
-    },
-    {
-      "question": "A company wants a single Azure Policy rule — 'all VMs must be in West Europe' — to apply automatically across its 12 subscriptions. Where should the policy be assigned?",
-      "options": [
-        "Individually on each of the 12 subscriptions",
-        "On a management group that contains the subscriptions",
-        "On each individual VM",
-        "On the resource groups inside each subscription"
-      ],
-      "answer": 1,
-      "explanation": "A management group above the subscriptions applies the policy once, and it inherits down to every subscription, resource group, and resource beneath it. Assigning per subscription or per VM defeats the point of hierarchy-level governance."
-    },
-    {
-      "question": "Which relationship between Microsoft Entra ID and Azure subscriptions is correct?",
-      "options": [
-        "A subscription can trust multiple Entra tenants at once",
-        "An Entra tenant can trust multiple subscriptions, and each subscription trusts exactly one tenant",
-        "Subscriptions and tenants are the same thing",
-        "A tenant can only ever be associated with one subscription"
-      ],
-      "answer": 1,
-      "explanation": "The many-to-one rule: one Entra tenant can have many subscriptions; each subscription trusts exactly one tenant. Options A and D state the reversed, false relationships."
-    },
-    {
+      "type": "mcq",
       "question": "A VM depends on a virtual NIC and a disk. You need to move the VM to another resource group. What must you consider?",
       "options": [
         "Nothing — dependent resources move automatically and independently",
@@ -79,15 +26,62 @@
       "explanation": "Moves between groups are possible without recreation, but dependent resources must be moved in the same operation and source/destination are locked while the move completes. No paid support is needed."
     },
     {
-      "question": "An exam-style scenario: your development team wants to experiment freely while guaranteeing production is never touched, with costs billed separately. What is the best structure?",
+      "type": "multi",
+      "question": "Select all that apply. Which are valid reasons for placing related resources in the same resource group?",
       "options": [
-        "Put dev and prod resources in the same resource group with different tags",
-        "Use separate subscriptions for dev and production, grouped under a management group",
-        "Use one subscription but two different Entra tenants",
-        "Create two regions — dev in one, prod in the other"
+        "Deploying, updating, and deleting the solution's resources together as one lifecycle",
+        "Applying RBAC permissions to a contractor for just those resources",
+        "Filtering costs and applying tags consistently for reporting",
+        "Reducing the per-resource subscription fees Azure charges",
+        "Guaranteeing the resources share the same physical rack for low latency"
       ],
-      "answer": 1,
-      "explanation": "Subscriptions are the billing and blast-radius boundary: separate subscriptions isolate both billing and access. Resource groups alone don't isolate billing, and regions are physical locations, not management boundaries."
+      "answers": [0, 1, 2],
+      "explanation": "Resource groups exist for lifecycle management, RBAC scope, and organization/billing. They are free (option D invents per-resource fees) and purely logical — they have nothing to do with physical racks (option E)."
+    },
+    {
+      "type": "match",
+      "question": "Match each level of the Azure hierarchy to what it can directly contain.",
+      "pairs": [
+        {
+          "left": "Management group",
+          "right": "Subscriptions and other management groups (up to 6 levels deep)"
+        },
+        {
+          "left": "Subscription",
+          "right": "Resource groups; the billing and management boundary"
+        },
+        {
+          "left": "Resource group",
+          "right": "Resources such as VMs, storage accounts, and VNets"
+        },
+        {
+          "left": "Microsoft Entra tenant",
+          "right": "Users, groups, and app registrations; each subscription trusts exactly one"
+        }
+      ],
+      "explanation": "The hierarchy is management group → subscription → resource group → resource, with Entra ID as the separate identity layer a subscription trusts. Classic exam traps: a management group cannot contain resource groups directly, and a subscription trusts exactly one tenant."
+    },
+    {
+      "type": "yesno",
+      "question": "An organization with 15 subscriptions wants a policy enforcing 'all resources must have an env tag' applied across every subscription, and wants development and production billed separately with production isolated from dev mistakes. Does each proposed action meet the corresponding goal?",
+      "statements": [
+        {
+          "statement": "Create a management group containing all 15 subscriptions and assign the tag policy at the management group level.",
+          "answer": "Yes",
+          "explanation": "Governance assigned on a management group inherits downward to every subscription, resource group, and resource beneath it — one assignment covers all 15."
+        },
+        {
+          "statement": "Use separate subscriptions for development and production so billing and access are isolated.",
+          "answer": "Yes",
+          "explanation": "Subscriptions are the billing and blast-radius boundary: separate subscriptions isolate billing and prevent a dev experiment from touching production."
+        },
+        {
+          "statement": "Assign the tag policy on the tenant's Microsoft Entra ID tenant object so it applies to all users.",
+          "answer": "No",
+          "explanation": "Azure Policy attaches to management groups, subscriptions, or resource groups — not to the Entra tenant identity object. Entra ID is for identities, not resource governance."
+        }
+      ],
+      "explanation": "Policy lives on the resource hierarchy (management group down); subscriptions separate billing and blast radius; Entra tenants authenticate but never carry resource policies."
     }
   ]
 }

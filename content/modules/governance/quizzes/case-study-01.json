@@ -1,0 +1,132 @@
+{
+  "lessonSlug": "case-study-01",
+  "caseStudy": {
+    "title": "Northwind Traders — enterprise governance rollout",
+    "scenario": "Northwind Traders has grown from 3 to 40 Azure subscriptions in one Microsoft Entra tenant, purchased under an Enterprise Agreement. Governance is inconsistent: policy is assigned ad hoc per subscription, every app team holds Owner at the subscription level, and no one can answer which resources belong to which department. The platform team must design a management group hierarchy, apply least-privilege RBAC for four teams (App Dev, Data, Security Ops, Platform), and enforce standards with Azure Policy — while keeping a legacy subscription for a compliance-scoped sandbox exempt from region restrictions.",
+    "tabs": [
+      {
+        "name": "Existing Environment",
+        "content": "Single Microsoft Entra tenant. 40 subscriptions under an Enterprise Agreement, all currently sitting directly under the tenant root management group. The tenant root has one Azure Policy assignment (Audit effect for VM backup) assigned by a former admin. Every member of every team currently holds the Owner role on all subscriptions. Teams: App Dev (12 people), Data (6), Security Ops (4), Platform (5). A legacy subscription 'sub-sandbox' is used by a compliance team for testing deployments in any region."
+      },
+      {
+        "name": "Business Requirements",
+        "content": "1. Governance settings must be applied once, not 40 times. 2. App Dev and Data teams must manage their own resources but must not grant access to others or modify other teams' resources. 3. Security Ops must be able to view all resources and manage who has access, without being able to create or delete resources. 4. Costs must be attributable to each department."
+      },
+      {
+        "name": "Technical Requirements",
+        "content": "1. Create a hierarchy: root → Platform, Landing Zones (containing Prod and Dev child management groups), Sandbox. 2. Move sub-sandbox under Sandbox MG and exempt it from region policy only. 3. Enforce that new VMs are created only in West Europe or North Europe for everything except Sandbox. 4. Ensure all VMs get diagnostic settings, including the ~300 existing VMs. 5. Tag all resources with CostCenter for cost allocation."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "type": "order",
+      "question": "Order the steps the platform team should take to implement the Northwind management group hierarchy, from first to last.",
+      "steps": [
+        "Create the child management groups: Platform, Landing Zones (with Prod and Dev children), and Sandbox under the tenant root",
+        "Move the 40 subscriptions into the appropriate management groups, including sub-sandbox into Sandbox",
+        "Assign the allowed-locations policy (West Europe, North Europe) with the Deny effect at the Landing Zones management group",
+        "Add sub-sandbox as an exclusion (notScopes) or create a scoped exemption so the Sandbox is not subject to the region policy",
+        "Verify in Policy compliance that the Sandbox remains exempt while all other subscriptions inherit the region restriction"
+      ],
+      "explanation": "Build top-down: containers first, then place subscriptions, then assign policy at the management group level for single-point governance, and carve out the Sandbox with an exclusion/exemption rather than assigning separate policies per subscription."
+    },
+    {
+      "type": "match",
+      "question": "Match each Northwind team to the least-privilege role assignment that meets its requirement.",
+      "pairs": [
+        {
+          "left": "App Dev team — manage their own app resources only",
+          "right": "Contributor scoped to their own production and dev resource groups"
+        },
+        {
+          "left": "Data team — read and write blob data in the data lake storage account",
+          "right": "Storage Blob Data Contributor on the storage account"
+        },
+        {
+          "left": "Security Ops — view everything and manage who has access, but never create or delete resources",
+          "right": "Reader on the tenant root management group plus User Access Administrator where needed"
+        },
+        {
+          "left": "Platform team — own the hierarchy, policy, and access model",
+          "right": "Owner (or Management Group Contributor + User Access Administrator) on the top-level management groups"
+        }
+      ],
+      "explanation": "Least privilege pairs each team's real need with the narrowest role at the right scope: Contributor for resource management, data-plane roles for data access, Reader + User Access Administrator for security oversight, Owner/Management Group Contributor for the platform team only."
+    },
+    {
+      "type": "mcq",
+      "question": "Where should the platform team assign the allowed-locations policy (Deny effect) so it applies to Prod and Dev but not to the Sandbox subscription, with the least administrative effort?",
+      "options": [
+        "Assign it separately on each of the 40 subscriptions, skipping sub-sandbox",
+        "Assign it on the Landing Zones management group, which contains the Prod and Dev management groups",
+        "Assign it on the tenant root management group — the Sandbox will be blocked too, which is acceptable",
+        "Assign it on each resource group in Prod and Dev"
+      ],
+      "answer": 1,
+      "explanation": "Policy assigned at the Landing Zones management group is inherited by everything under Prod and Dev and never reaches the Sandbox branch — one assignment, correct scope. Assigning at root would need an exclusion for Sandbox, and per-subscription or per-resource-group assignments defeat the purpose of management groups."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. The platform team assigns a DeployIfNotExists policy for VM diagnostic settings at the Landing Zones management group. Which two steps are required to bring the ~300 existing VMs into compliance?",
+      "options": [
+        "Ensure the policy assignment has a managed identity with sufficient rights (e.g., Contributor) to create diagnostic settings",
+        "Create a remediation task for the assignment so the template deploys against the existing non-compliant VMs",
+        "Wait for the ~24-hour compliance evaluation cycle, which automatically remediates existing VMs",
+        "Delete and recreate the 300 VMs so the policy applies on creation",
+        "Change the policy effect from DeployIfNotExists to Audit"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "explanation": "DINE needs a managed identity on the assignment to make changes, and existing non-compliant resources are fixed by explicitly creating a remediation task. The evaluation cycle only updates compliance state — it deploys nothing."
+    },
+    {
+      "type": "yesno",
+      "question": "Goal: App Dev team members must be able to create and manage resources in their own resource groups, but must not be able to grant access to other users or modify other teams' resources. Does each proposed configuration meet the goal?",
+      "statements": [
+        {
+          "statement": "Assign Contributor to the App Dev Microsoft Entra group, scoped to each team's own resource groups (or a dedicated App Dev subscription).",
+          "answer": "Yes",
+          "explanation": "Contributor grants full resource management but no access management, and scoping it to the team's own resource groups (or a dedicated subscription) prevents cross-team modification. One group assignment covers all 12 members."
+        },
+        {
+          "statement": "Keep assigning Owner to App Dev members at the subscription level, as it is today.",
+          "answer": "No",
+          "explanation": "Owner includes the right to manage role assignments (granting access to others), which violates the requirement — and subscription-level scope still reaches other teams' resource groups."
+        },
+        {
+          "statement": "Assign Reader to the App Dev group at the Landing Zones management group.",
+          "answer": "No",
+          "explanation": "Reader is view-only; the team would not be able to create or manage resources in their own resource groups, failing the first half of the requirement."
+        }
+      ],
+      "explanation": "The exam pattern: Contributor at the right scope satisfies 'manage resources but not access'; Owner fails any 'must not grant access' requirement; Reader fails any 'must manage resources' requirement."
+    },
+    {
+      "type": "mcq",
+      "question": "Six months after rollout, Security Ops must report monthly spend per department (CostCenter tag) and finds that legacy resources created before the tag policy are untagged. The tag policy uses the Modify effect. What should the platform team do?",
+      "options": [
+        "Nothing — Modify policies automatically fix all existing resources within 24 hours",
+        "Create a remediation task for the Modify assignment to add the CostCenter tag to the existing untagged resources",
+        "Manually open each legacy resource and add the tag in the portal",
+        "Change the policy effect to Deny so no new untagged resources appear, and accept the legacy gap"
+      ],
+      "answer": 1,
+      "explanation": "Like DINE, Modify does not retroactively change existing resources on its own. A remediation task uses the assignment's managed identity to apply the tag add to existing non-compliant resources — the scalable fix that makes the CostCenter tag usable for per-department cost reporting."
+    },
+    {
+      "type": "mcq",
+      "question": "The compliance team reports that deployments into sub-sandbox in regions such as East US still succeed even though the allowed-locations policy was assigned at the Landing Zones management group. Why?",
+      "options": [
+        "The Deny effect only warns and never blocks, so the deployment proceeds with a compliance flag",
+        "sub-sandbox is under the Sandbox management group, which is a different branch of the hierarchy — the Landing Zones assignment is not inherited there",
+        "Policy assignments take 30 days to propagate to subscriptions",
+        "The compliance team must first be granted Reader on the Landing Zones management group"
+      ],
+      "answer": 1,
+      "explanation": "Policy is inherited only down the branch of the hierarchy where it is assigned. sub-sandbox sits under Sandbox, a sibling of Landing Zones, so the assignment never applies there — which is exactly the intended exemption-by-structure in this design."
+    }
+  ]
+}

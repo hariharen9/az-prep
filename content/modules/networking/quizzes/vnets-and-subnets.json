@@ -2,6 +2,7 @@
   "lessonSlug": "vnets-and-subnets",
   "questions": [
     {
+      "type": "mcq",
       "question": "How many usable IP addresses does a subnet with prefix 10.0.1.0/26 have in Azure?",
       "options": [
         "64",
@@ -13,6 +14,7 @@
       "explanation": "A /26 contains 64 addresses; Azure reserves 5 in every subnet (network, gateway, 2x DNS, broadcast), leaving 59 usable."
     },
     {
+      "type": "mcq",
       "question": "You need to create 50 subnets inside a VNet whose address space is 10.10.0.0/16, each supporting at least 60 usable addresses. Which subnet size fits?",
       "options": [
         "/27 (32 addresses)",
@@ -24,17 +26,7 @@
       "explanation": "60 usable hosts plus the 5 reserved addresses requires more than 64 total addresses, so /26 (59 usable) is insufficient. A /25 provides 128 total (123 usable), and 2^(25-16) = 512 subnets fit in a /16 — comfortably more than 50."
     },
     {
-      "question": "What is the name of the special subnet required for a VPN gateway, and what is its minimum recommended size?",
-      "options": [
-        "GatewaySubnet, /26",
-        "AzureGatewaySubnet, /28",
-        "GatewaySubnet, /27",
-        "VpnSubnet, /24"
-      ],
-      "answer": 2,
-      "explanation": "The subnet must be named exactly GatewaySubnet; /27 or larger is the recommended minimum, and no VMs or NSGs should be attached to it."
-    },
-    {
+      "type": "mcq",
       "question": "Which statement about delegated subnets is true?",
       "options": [
         "A delegated subnet can host multiple different PaaS services simultaneously",
@@ -46,37 +38,62 @@
       "explanation": "Delegation grants a specific PaaS service exclusive use of a subnet; one service can use multiple delegated subnets, but no other resources may share them."
     },
     {
-      "question": "Your VNet uses 10.20.0.0/16. A subnet 10.20.5.0/24 exists and a VM is attached. Which operation is allowed without overlap concerns?",
+      "type": "multi",
+      "question": "Select all that apply. Which statements about Azure VNet subnets are true?",
       "options": [
-        "Resize the subnet to 10.20.5.0/23 immediately",
-        "Add address space 10.21.0.0/16 to the VNet",
-        "Change the VNet address space to 10.20.0.0/15 while a peer exists on 10.20.128.0/17",
-        "Add address space 10.20.64.0/18 overlapping the existing subnet"
+        "Azure reserves 5 IP addresses in every subnet, regardless of size",
+        "You can resize a subnet while VMs are attached to it",
+        "A subnet can be delegated to a single PaaS service for exclusive use",
+        "Every subnet must have an NSG attached",
+        "You can add new, non-overlapping address space to an existing VNet at any time"
       ],
-      "answer": 1,
-      "explanation": "You can add new, non-overlapping address spaces to a VNet at any time. Resizing a subnet with attached NICs is not supported, and any overlap with subnets, peered VNets or on-prem ranges is rejected."
+      "answers": [0, 2, 4],
+      "explanation": "The 5 reserved addresses (network, default gateway, 2x DNS mapping, broadcast) apply to every subnet. Subnet resizing with attached NICs is not supported, and NSGs are optional. New non-overlapping address space can be added anytime; delegation gives one PaaS service exclusive use of a subnet."
     },
     {
-      "question": "Which statement about VNets is correct?",
-      "options": [
-        "A VNet spans multiple Azure regions by default",
-        "A VNet is confined to a single Azure region",
-        "VNets automatically allow traffic between each other in the same subscription",
-        "Resources are deployed directly into the VNet without subnets"
+      "type": "order",
+      "question": "Order these subnet prefixes from the FEWEST usable IP addresses to the MOST (after Azure's 5 reserved addresses).",
+      "steps": [
+        "/29 — 3 usable addresses",
+        "/27 — 27 usable addresses",
+        "/26 — 59 usable addresses",
+        "/25 — 123 usable addresses",
+        "/24 — 251 usable addresses"
       ],
-      "answer": 1,
-      "explanation": "A VNet is regional. Cross-region connectivity requires peering, VPN or ExpressRoute. VNets do not communicate by default, and all resources must be deployed into subnets."
+      "explanation": "Each smaller prefix number doubles the size: a /N holds 2^(32-N) addresses, minus 5 reserved. So /29 (8-5=3) < /27 (32-5=27) < /26 (64-5=59) < /25 (128-5=123) < /24 (256-5=251)."
     },
     {
-      "question": "You plan subnets for 100 VMs. What is the smallest Azure subnet size that fits them comfortably?",
-      "options": [
-        "/26 - 64 addresses",
-        "/25 - 128 addresses",
-        "/24 - 256 addresses",
-        "/27 - 32 addresses"
+      "type": "match",
+      "question": "Match each CIDR prefix to its number of USABLE host addresses in an Azure subnet.",
+      "pairs": [
+        { "left": "/27", "right": "27 usable (32 total minus 5 reserved)" },
+        { "left": "/28", "right": "11 usable (16 total minus 5 reserved)" },
+        { "left": "/26", "right": "59 usable (64 total minus 5 reserved)" },
+        { "left": "/24", "right": "251 usable (256 total minus 5 reserved)" }
       ],
-      "answer": 1,
-      "explanation": "100 VMs need 105 addresses including the 5 reserved. A /25 provides 128 addresses (123 usable), which fits. A /26 (64 total, 59 usable) does not."
+      "explanation": "Usable = 2^(32-prefix) − 5. This CIDR math appears constantly on AZ-104: always subtract Azure's 5 reserved addresses before answering sizing questions."
+    },
+    {
+      "type": "yesno",
+      "question": "A team needs one subnet with at least 100 usable IP addresses. Evaluate each statement — does it meet the goal?",
+      "statements": [
+        {
+          "statement": "Provisioning the subnet as 10.20.0.0/25 meets the requirement.",
+          "answer": "Yes",
+          "explanation": "A /25 holds 128 addresses; minus 5 reserved, that is 123 usable — above 100."
+        },
+        {
+          "statement": "Provisioning the subnet as 10.20.0.0/26 meets the requirement.",
+          "answer": "No",
+          "explanation": "A /26 holds 64 addresses; minus 5 reserved, only 59 usable — below 100."
+        },
+        {
+          "statement": "Resizing an existing 10.20.0.0/26 subnet that already has VMs attached, up to /25, meets the requirement without downtime.",
+          "answer": "No",
+          "explanation": "You cannot resize a subnet while NICs are attached. The subnet would need to be emptied and deleted, then recreated with a larger prefix."
+        }
+      ],
+      "explanation": "Overall note: always convert the requirement to total addresses (needed + 5 reserved), then pick the smallest prefix that fits."
     }
   ]
 }

@@ -2,6 +2,7 @@
   "lessonSlug": "exam-day-strategy-and-final-review",
   "questions": [
     {
+      "type": "mcq",
       "question": "What is the passing score and exam duration for AZ-104?",
       "options": [
         "700/1000, 100 minutes",
@@ -13,6 +14,7 @@
       "explanation": "AZ-104 uses a scaled passing score of 700 out of 1000 with 100 minutes of exam time (plus survey/check-in time)."
     },
     {
+      "type": "mcq",
       "question": "How should you handle case studies on the AZ-104 exam?",
       "options": [
         "They have dedicated extra time and can be revisited at any point during the exam",
@@ -24,6 +26,7 @@
       "explanation": "Case studies appear at the start and share the 100-minute budget. You can move around within a case study, but once you leave it you cannot return."
     },
     {
+      "type": "mcq",
       "question": "How are active-screen (performance-based) lab tasks scored?",
       "options": [
         "Based on the exact click sequence you use",
@@ -35,17 +38,7 @@
       "explanation": "Labs grade the final configuration state, not the method. If you get lost, use the portal's search — only the outcome matters."
     },
     {
-      "question": "With 100 minutes and roughly 40–60 questions, when should you perform a mid-exam time check and what should you verify?",
-      "options": [
-        "At 90 minutes, ensure every question is answered",
-        "At the 50-minute mark, you should be past question 25–30 (or done with case studies)",
-        "At 20 minutes, you should be done with the case studies",
-        "There is no recommended checkpoint"
-      ],
-      "answer": 1,
-      "explanation": "A 50-minute checkpoint with ~half the questions (including case studies) done gives you enough margin for labs and flagged items at the end."
-    },
-    {
+      "type": "mcq",
       "question": "A candidate failed their first AZ-104 attempt. When can they schedule a retake?",
       "options": [
         "Immediately after leaving the test center",
@@ -57,17 +50,7 @@
       "explanation": "Microsoft's retake policy requires a 24-hour wait after a failed first attempt (longer waits apply to subsequent attempts), with a maximum of 5 attempts per year."
     },
     {
-      "question": "After passing AZ-104, which exam is the natural next step for the Azure Solutions Architect Expert certification, for which AZ-104 is a prerequisite?",
-      "options": [
-        "AZ-900",
-        "AZ-500",
-        "AZ-305",
-        "AZ-400"
-      ],
-      "answer": 2,
-      "explanation": "AZ-305 (Designing Microsoft Azure Infrastructure Solutions) is the expert-level architect exam and requires AZ-104 as a prerequisite."
-    },
-    {
+      "type": "mcq",
       "question": "How do Microsoft role-based certifications such as AZ-104 handle expiry and renewal?",
       "options": [
         "They are valid for life",
@@ -79,15 +62,50 @@
       "explanation": "Role-based certifications expire after 12 months and can be renewed free of charge through Microsoft's online renewal assessment before the expiry date."
     },
     {
-      "question": "During the final week before the exam, what is the recommended focus of the last study day?",
+      "type": "multi",
+      "question": "Select all that apply. Which exam-day practices are recommended for AZ-104?",
       "options": [
-        "Learn brand-new topics you haven't covered",
-        "Review only the cram sheet and your error log, then rest",
-        "Take three more full practice exams back to back",
-        "Do as many hands-on labs as possible"
+        "Answer every question — there is no penalty for guessing",
+        "Save the case studies for the end so they receive extra time",
+        "Flag questions you are unsure about and revisit them if time remains",
+        "Memorize the exact click sequences for lab tasks",
+        "Do a time check around the 50-minute mark to confirm you are past question 25–30"
       ],
-      "answer": 1,
-      "explanation": "The last day is for consolidation: skim the cram sheet, review your mistake log, and get good sleep. New material and marathon exams add stress without adding score."
+      "answers": [0, 2, 4],
+      "explanation": "Guess with no penalty, flag and revisit, and check the clock at the halfway point. Case studies come first and get no extra time, and labs are scored on the end state, not click sequences."
+    },
+    {
+      "type": "order",
+      "question": "Order the recommended approach to answering a case study's question set on exam day, from first to last.",
+      "steps": [
+        "Read the case study overview and every tab (existing environment, business requirements, technical requirements)",
+        "Answer the questions that map directly to explicitly stated requirements",
+        "Flag long 'Does this meet the goal?' items and defer them if time is tight",
+        "Review all flagged answers before leaving the case study, since you cannot return to it"
+      ],
+      "explanation": "Read all tabs first (the requirements contain the answers), answer direct mappings quickly, flag the slower yes/no analysis items, and review before leaving — case studies cannot be revisited."
+    },
+    {
+      "type": "yesno",
+      "question": "Check your exam-format knowledge. For each statement, select Yes if it is true, otherwise No.",
+      "statements": [
+        {
+          "statement": "You can navigate freely among questions within a single case study.",
+          "answer": "Yes",
+          "explanation": "Inside a case study you can move back and forth among its questions and review its tabs freely; the restriction is only on returning after you leave."
+        },
+        {
+          "statement": "After leaving a case study you can return to it later in the exam if you have time left.",
+          "answer": "No",
+          "explanation": "Case studies are one-way: once you review and leave, they are locked and cannot be revisited, even with time remaining."
+        },
+        {
+          "statement": "Active-screen lab tasks are scored on the final configuration state of the resources, not the exact steps used.",
+          "answer": "Yes",
+          "explanation": "Labs are graded by outcome: whatever path you take, only the resulting resource configuration is checked."
+        }
+      ],
+      "explanation": "Exam mechanics worth memorizing: free navigation inside a case study, no return once you leave, and outcome-based lab scoring."
     }
   ]
 }

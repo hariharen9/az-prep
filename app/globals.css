@@ -3,10 +3,10 @@
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #04060c;
+  --color-ink: #050807;
   --color-panel: #0a0f1c;
   --color-line: rgba(148, 163, 184, 0.12);
-  --color-accent: #38bdf8;
+  --color-accent: #34d399;
   --animate-aurora-a: aurora-a 22s ease-in-out infinite alternate;
   --animate-aurora-b: aurora-b 26s ease-in-out infinite alternate;
   --animate-float: float 7s ease-in-out infinite;
@@ -25,9 +25,9 @@ html {
 
 body {
   background:
-    radial-gradient(1200px 800px at 80% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
-    radial-gradient(1000px 700px at 0% 110%, rgba(99, 102, 241, 0.06), transparent 60%),
-    #04060c;
+    radial-gradient(1200px 800px at 80% -10%, rgba(52, 211, 153, 0.07), transparent 60%),
+    radial-gradient(1000px 700px at 0% 110%, rgba(20, 184, 166, 0.06), transparent 60%),
+    #050807;
   color: #cbd5e1;
   font-family: var(--font-sans);
   font-feature-settings: "cv11", "ss01";
@@ -35,7 +35,7 @@ body {
 }
 
 ::selection {
-  background: rgba(56, 189, 248, 0.28);
+  background: rgba(52, 211, 153, 0.28);
   color: #f8fafc;
 }
 
@@ -44,9 +44,9 @@ body {
   height: 10px;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #1e3a5f, #16233c);
+  background: linear-gradient(180deg, #14352a, #142e26);
   border-radius: 8px;
-  border: 2px solid #04060c;
+  border: 2px solid #050807;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -78,9 +78,9 @@ body {
   100% { background-position: 0% 50%; }
 }
 @keyframes pulse-ring {
-  0%   { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
-  70%  { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35); }
+  70%  { box-shadow: 0 0 0 12px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
 }
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
@@ -96,7 +96,7 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(100deg, #7dd3fc 0%, #38bdf8 35%, #818cf8 70%, #38bdf8 100%);
+  background: linear-gradient(100deg, #6ee7b7 0%, #34d399 35%, #2dd4bf 70%, #34d399 100%);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -117,7 +117,7 @@ body {
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(120deg, rgba(56, 189, 248, 0.5), transparent 35%, transparent 65%, rgba(129, 140, 248, 0.4));
+  background: linear-gradient(120deg, rgba(52, 211, 153, 0.5), transparent 35%, transparent 65%, rgba(45, 212, 191, 0.4));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -127,10 +127,10 @@ body {
 }
 .card:hover {
   transform: translateY(-4px);
-  border-color: rgba(56, 189, 248, 0.25);
+  border-color: rgba(52, 211, 153, 0.25);
   box-shadow:
     0 20px 50px -20px rgba(2, 8, 23, 0.9),
-    0 0 60px -18px rgba(56, 189, 248, 0.35);
+    0 0 60px -18px rgba(52, 211, 153, 0.35);
 }
 .card:hover::before {
   opacity: 1;
@@ -150,7 +150,7 @@ body {
   transform: scale(0.97);
 }
 .btn-primary {
-  background: linear-gradient(110deg, #0284c7, #0ea5e9 45%, #38bdf8);
+  background: linear-gradient(110deg, #047857, #10b981 45%, #34d399);
   background-size: 180% auto;
   color: white;
   box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
@@ -166,9 +166,9 @@ body {
   background: rgba(148, 163, 184, 0.04);
 }
 .btn-ghost:hover {
-  border-color: rgba(56, 189, 248, 0.5);
+  border-color: rgba(52, 211, 153, 0.5);
   color: #f0f9ff;
-  box-shadow: 0 0 30px -8px rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 30px -8px rgba(52, 211, 153, 0.35);
   transform: translateY(-1px);
 }
 
@@ -177,9 +177,9 @@ body {
   align-items: center;
   gap: 0.4rem;
   border-radius: 9999px;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  background: rgba(56, 189, 248, 0.08);
-  color: #7dd3fc;
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  background: rgba(52, 211, 153, 0.08);
+  color: #6ee7b7;
   font-size: 0.75rem;
   font-weight: 500;
   padding: 0.3rem 0.8rem;
@@ -211,7 +211,7 @@ body {
   bottom: 2px;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  background: linear-gradient(90deg, #34d399, #2dd4bf);
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -257,7 +257,7 @@ body {
   width: 3.5rem;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  background: linear-gradient(90deg, #34d399, #2dd4bf);
 }
 .markdown h3 {
   font-family: var(--font-display);
@@ -281,15 +281,15 @@ body {
   font-weight: 600;
 }
 .markdown a {
-  color: #4ea3f0;
+  color: #4ade80;
   text-decoration: underline;
   text-decoration-color: rgba(78, 163, 240, 0.4);
   text-underline-offset: 3px;
   transition: text-decoration-color 0.2s ease, color 0.2s ease;
 }
 .markdown a:hover {
-  color: #7dd3fc;
-  text-decoration-color: #7dd3fc;
+  color: #6ee7b7;
+  text-decoration-color: #6ee7b7;
 }
 .markdown ul,
 .markdown ol {
@@ -306,15 +306,15 @@ body {
   margin: 0.4rem 0;
 }
 .markdown li::marker {
-  color: #38bdf8;
+  color: #34d399;
 }
 .markdown blockquote {
   margin: 1.4rem 0;
   padding: 0.9rem 1.15rem;
   border-left: 3px solid transparent;
-  border-image: linear-gradient(180deg, #38bdf8, #818cf8) 1;
+  border-image: linear-gradient(180deg, #34d399, #2dd4bf) 1;
   border-radius: 0 0.65rem 0.65rem 0;
-  background: linear-gradient(120deg, rgba(56, 189, 248, 0.09), rgba(129, 140, 248, 0.05));
+  background: linear-gradient(120deg, rgba(52, 211, 153, 0.09), rgba(45, 212, 191, 0.05));
   backdrop-filter: blur(6px);
 }
 .markdown blockquote p {
@@ -323,17 +323,17 @@ body {
 .markdown code {
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.87em;
-  background: rgba(56, 189, 248, 0.09);
-  color: #7dd3fc;
+  background: rgba(52, 211, 153, 0.09);
+  color: #6ee7b7;
   padding: 0.15rem 0.4rem;
   border-radius: 0.35rem;
-  border: 1px solid rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.14);
 }
 .markdown pre {
   position: relative;
   margin: 1.35rem 0;
   padding: 1.05rem 1.2rem;
-  background: linear-gradient(180deg, #0a1220, #070d18);
+  background: linear-gradient(180deg, #0a1410, #070c09);
   border: 1px solid rgba(148, 163, 184, 0.14);
   border-radius: 0.85rem;
   overflow-x: auto;
@@ -359,7 +359,7 @@ body {
   border-radius: 0.75rem;
 }
 .markdown th {
-  background: rgba(56, 189, 248, 0.08);
+  background: rgba(52, 211, 153, 0.08);
   color: #f1f5f9;
   font-weight: 600;
   text-align: left;
@@ -379,7 +379,7 @@ body {
   transition: background 0.2s ease;
 }
 .markdown tr:hover td {
-  background: rgba(56, 189, 248, 0.045);
+  background: rgba(52, 211, 153, 0.045);
 }
 .markdown hr {
   border: none;

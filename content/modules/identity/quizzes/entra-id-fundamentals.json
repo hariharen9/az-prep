@@ -2,6 +2,7 @@
   "lessonSlug": "entra-id-fundamentals",
   "questions": [
     {
+      "type": "mcq",
       "question": "What is the relationship between a Microsoft Entra tenant and a directory?",
       "options": [
         "A tenant is a dedicated instance of Entra ID; the directory is the identity data (users, groups, apps) inside it",
@@ -13,6 +14,7 @@
       "explanation": "One tenant = one isolated instance of the Entra ID service, and its directory holds the identity objects. Option B reverses the relationship (tenants are isolated and cannot contain each other), and option D confuses tenants with Azure management groups, which organize subscriptions."
     },
     {
+      "type": "mcq",
       "question": "A company wants users to sign in as alice@contoso.com instead of alice@contoso123.onmicrosoft.com. What should the administrator do?",
       "options": [
         "Rename the initial domain",
@@ -24,17 +26,7 @@
       "explanation": "Custom domains are added and verified via a TXT record at the DNS registrar. The initial .onmicrosoft.com domain cannot be renamed (option A), migration (C) is unnecessary, and PHS (D) relates to hybrid authentication, not domain names."
     },
     {
-      "question": "Which protocol does Active Directory Domain Services primarily use for authentication, in contrast to Microsoft Entra ID?",
-      "options": [
-        "OAuth 2.0",
-        "SAML",
-        "Kerberos",
-        "OpenID Connect"
-      ],
-      "answer": 2,
-      "explanation": "AD DS uses Kerberos (plus NTLM). Entra ID uses HTTP-based protocols: SAML, WS-Federation, OAuth 2.0, and OpenID Connect — which are the other three options."
-    },
-    {
+      "type": "mcq",
       "question": "An organization synchronizes passwords so users sign in to the cloud with the same password as on-premises, and also wants leaked-credential detection. Which option meets these requirements?",
       "options": [
         "Pass-through authentication only",
@@ -46,48 +38,61 @@
       "explanation": "Password hash synchronization enables same-password sign-in AND is required for leaked-credential detection. PTA (A) validates passwords on-prem but doesn't enable leak detection; federation (C) delegates auth entirely on-prem; manual creation (D) gives no sync at all."
     },
     {
-      "question": "You need to apply different settings to different sets of users in Microsoft Entra ID. Which structure is NOT available in Entra ID?",
+      "type": "multi",
+      "question": "Select all that apply. Which two statements about Microsoft Entra tenants are correct?",
       "options": [
-        "Administrative units",
-        "Dynamic security groups",
-        "Organizational units with Group Policy",
-        "Entra roles scoped to subsets of objects"
+        "The initial <name>.onmicrosoft.com domain cannot be renamed or deleted",
+        "The country/region selected at tenant creation can be changed later in tenant properties",
+        "Verifying a custom domain requires adding a DNS TXT (MS=MSxxxxxx) record at the registrar",
+        "Microsoft Entra ID supports organizational units and Group Policy objects"
       ],
-      "answer": 2,
-      "explanation": "Entra ID has no OUs and no Group Policy — those are AD DS concepts. AUs, dynamic groups, and scoped roles are all valid Entra ID structures. This is one of the most-tested AD DS vs Entra ID differences."
+      "answers": [0, 2],
+      "explanation": "The initial domain and the country/region are both permanent — but only the initial-domain statement appears here, so A and C are correct. B is false (country cannot change), and D is false: Entra ID has no OUs and no GPOs, a core AD DS vs Entra ID difference."
     },
     {
-      "question": "Where in the Microsoft Entra admin center do you find the Tenant ID?",
-      "options": [
-        "Entra ID > Users > All users",
-        "Entra ID > Overview > Properties",
-        "Entra ID > Groups > General",
-        "Entra ID > Devices > Device settings"
+      "type": "match",
+      "question": "Match each identity concept to its correct description.",
+      "pairs": [
+        {
+          "left": "Password hash synchronization (PHS)",
+          "right": "Recommended default in Entra Connect; a hash of the password hash is synced to Entra ID and leaked-credential detection is enabled"
+        },
+        {
+          "left": "Pass-through authentication (PTA)",
+          "right": "Lightweight agents validate passwords against on-premises domain controllers; no password hashes leave your network"
+        },
+        {
+          "left": "Federation (AD FS)",
+          "right": "Authentication is delegated entirely to an on-premises federation server; highest complexity, discouraged for new deployments"
+        },
+        {
+          "left": "Initial domain",
+          "right": "The permanent <name>.onmicrosoft.com name every tenant receives at creation and can never rename"
+        }
       ],
-      "answer": 1,
-      "explanation": "The Tenant ID (a GUID) is on the tenant's Overview > Properties page. From the CLI, `az account show --query tenantId` also retrieves it. The other paths are for user, group, and device management respectively."
+      "explanation": "PHS syncs password hashes (and enables leak detection), PTA keeps validation on-prem via agents, AD FS delegates auth to a federation server, and the initial domain is the unchangeable .onmicrosoft.com name. The exam frequently swaps PHS and PTA descriptions."
     },
     {
-      "question": "A developer creates a new tenant for testing. Which statement about the tenant is TRUE?",
-      "options": [
-        "The initial domain name can be changed later in tenant properties",
-        "The country/region can be changed after creation",
-        "The initial domain is permanent, and the country/region cannot be changed after creation",
-        "The developer needs an Entra ID P1 license to create any tenant"
+      "type": "yesno",
+      "question": "Does this meet the goal?\n\nContoso's users currently sign in as alice@contoso123.onmicrosoft.com. The company owns the contoso.com domain and wants every user to sign in with their existing corporate email address (alice@contoso.com). You need to enable sign-in with the corporate email domain.",
+      "statements": [
+        {
+          "statement": "Add contoso.com as a custom domain in Entra ID and verify it by adding the TXT (MS=MSxxxxxx) record at the DNS registrar.",
+          "answer": "Yes",
+          "explanation": "Adding and verifying the custom domain is exactly how users get UPNs like alice@contoso.com. Once verified, the domain can even be made primary for new users."
+        },
+        {
+          "statement": "Rename the initial domain contoso123.onmicrosoft.com to contoso.com in Entra ID > Overview > Properties.",
+          "answer": "No",
+          "explanation": "The initial .onmicrosoft.com domain is permanent — it cannot be renamed or deleted. The rename option does not exist."
+        },
+        {
+          "statement": "Enable password hash synchronization with an on-premises Active Directory forest.",
+          "answer": "No",
+          "explanation": "PHS addresses hybrid authentication, not domain names. It would not give users a contoso.com sign-in address; the custom domain must still be added and verified."
+        }
       ],
-      "answer": 2,
-      "explanation": "Both the initial .onmicrosoft.com domain and the country/region set at creation are permanent. Option A is false (initial domain can't be renamed), B is false, and D is false — tenant creation requires no paid license."
-    },
-    {
-      "question": "Which tenant type should be created for managing employee identities for an organization's workforce?",
-      "options": [
-        "External tenant",
-        "Workforce tenant",
-        "Guest tenant",
-        "Consumer tenant"
-      ],
-      "answer": 1,
-      "explanation": "Workforce tenants hold employee/internal identities and are the AZ-104 focus. External tenants are for customer identity (CIAM) scenarios; 'guest tenant' and 'consumer tenant' are not tenant types."
+      "explanation": "Exam pattern: the goal is satisfied only by adding and verifying the custom domain via a TXT record."
     }
   ]
 }

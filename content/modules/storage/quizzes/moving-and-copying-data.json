@@ -2,28 +2,7 @@
   "lessonSlug": "moving-and-copying-data",
   "questions": [
     {
-      "question": "Which AzCopy command keeps a local directory and an Azure container identical by copying only changed files?",
-      "options": [
-        "azcopy copy",
-        "azcopy sync",
-        "azcopy login",
-        "azcopy remove"
-      ],
-      "answer": 1,
-      "explanation": "azcopy sync compares timestamps and transfers only new or changed files. azcopy copy overwrites destination files by default."
-    },
-    {
-      "question": "How should an application running in Azure authenticate AzCopy without handling any secrets?",
-      "options": [
-        "azcopy login with an embedded account key",
-        "azcopy login --identity using a managed identity",
-        "Embed a SAS token in the environment variables",
-        "Use anonymous public container access"
-      ],
-      "answer": 1,
-      "explanation": "'azcopy login --identity' authenticates via the resource's managed identity with Entra ID — no stored credentials needed."
-    },
-    {
+      "type": "mcq",
       "question": "A company must migrate 30 TB of data from an on-premises site with very limited internet bandwidth to Azure Blob storage. Which service fits best?",
       "options": [
         "AzCopy over the public endpoint",
@@ -35,28 +14,7 @@
       "explanation": "Data Box Disk (up to ~35 TB) is designed for one-time offline migration of up to ~35 TB. At 30 TB and limited bandwidth, online transfer with AzCopy would take weeks."
     },
     {
-      "question": "Which transfer option uses YOUR OWN physical drives, encrypted with BitLocker, shipped to a Microsoft datacenter?",
-      "options": [
-        "Azure Data Box",
-        "Azure Import/Export service",
-        "Azure Storage Explorer",
-        "Data Box Gateway"
-      ],
-      "answer": 1,
-      "explanation": "In Import/Export, the customer prepares and ships their own BitLocker-encrypted drives. With Data Box, Microsoft supplies the appliance."
-    },
-    {
-      "question": "What is a limitation of the Azure Import/Export service regarding the data it handles?",
-      "options": [
-        "It supports only file shares",
-        "It supports only Azure Blob storage",
-        "It supports only tables and queues",
-        "It cannot export data from Azure"
-      ],
-      "answer": 1,
-      "explanation": "Import/Export works with Blob storage only — both import and export jobs. Data Box, by contrast, supports blobs and Azure Files."
-    },
-    {
+      "type": "mcq",
       "question": "What is a prerequisite for configuring object replication between two storage accounts?",
       "options": [
         "Both accounts must use RA-GRS",
@@ -68,26 +26,85 @@
       "explanation": "Object replication requires blob versioning on both accounts; policies copy block blobs between designated containers."
     },
     {
-      "question": "You want to throttle an AzCopy transfer so it does not saturate the office uplink. Which flag do you use?",
+      "type": "mcq",
+      "question": "What is a limitation of the Azure Import/Export service regarding the data it handles?",
       "options": [
-        "--cap-mbps",
-        "--max-connections",
-        "--throttle",
-        "--bandwidth-limit"
-      ],
-      "answer": 0,
-      "explanation": "--cap-mbps limits AzCopy's transfer rate in megabits per second, protecting other network consumers."
-    },
-    {
-      "question": "Which tool provides a free graphical interface, powered by AzCopy, for browsing and transferring Azure Storage data from a desktop?",
-      "options": [
-        "Azure CLI interactive mode",
-        "Azure Storage Explorer",
-        "Data Box Heavy dashboard",
-        "Azure Monitor"
+        "It supports only file shares",
+        "It supports only Azure Blob storage",
+        "It supports only tables and queues",
+        "It cannot export data from Azure"
       ],
       "answer": 1,
-      "explanation": "Azure Storage Explorer is the free desktop GUI client for managing and transferring storage data; it uses AzCopy as its transfer engine."
+      "explanation": "Import/Export works with Blob storage only — both import and export jobs. Data Box, by contrast, supports blobs and Azure Files."
+    },
+    {
+      "type": "multi",
+      "question": "Select all that apply. Which transfer options move data to Azure physically, without sending it over the network?",
+      "options": [
+        "AzCopy over the public internet",
+        "Azure Data Box Disk",
+        "Azure Import/Export with your own BitLocker-encrypted drives",
+        "Object replication between two storage accounts",
+        "Azure Data Box Heavy"
+      ],
+      "answers": [1, 2, 4],
+      "explanation": "Data Box Disk, Data Box Heavy and Import/Export all ship physical media to a Microsoft datacenter. AzCopy and object replication are online transfer methods."
+    },
+    {
+      "type": "order",
+      "question": "Order the AzCopy workflow for an initial bulk upload followed by an incremental refresh, from first to last.",
+      "steps": [
+        "Authenticate with azcopy login --identity using the VM's managed identity",
+        "Run azcopy copy with --cap-mbps to upload the initial dataset without saturating the uplink",
+        "Run azcopy sync so only new or changed files are transferred on the refresh",
+        "Verify the destination with azcopy list"
+      ],
+      "explanation": "Authenticate (managed identity, no secrets), bulk-copy with bandwidth capped, use sync for incremental changes, then list to verify. azcopy copy overwrites by default; sync copies only differences."
+    },
+    {
+      "type": "match",
+      "question": "Match each data-transfer tool or service to the scenario it fits best.",
+      "pairs": [
+        {
+          "left": "AzCopy",
+          "right": "Scripted, resumable online copies between local storage and Azure Blob or Files"
+        },
+        {
+          "left": "Azure Storage Explorer",
+          "right": "Free desktop GUI for browsing and transferring storage data, powered by AzCopy"
+        },
+        {
+          "left": "Azure Data Box",
+          "right": "Microsoft-supplied appliance for offline transfer of very large datasets with limited bandwidth"
+        },
+        {
+          "left": "Object replication",
+          "right": "Asynchronous, ongoing block-blob copying between two storage accounts"
+        }
+      ],
+      "explanation": "AzCopy is the CLI engine (also behind Storage Explorer's GUI); Data Box appliances move large datasets offline; object replication continuously mirrors block blobs between accounts."
+    },
+    {
+      "type": "yesno",
+      "question": "An office with a 50 Mbps uplink must copy 5 TB of backup data to a new storage account every night, and the link must stay responsive for VoIP during business hours. Does each approach meet the goal?",
+      "statements": [
+        {
+          "statement": "Run azcopy sync each night with --cap-mbps set to 35.",
+          "answer": "Yes",
+          "explanation": "sync transfers only changed files, and --cap-mbps reserves 15 Mbps of the uplink for other traffic — an efficient, capped online transfer."
+        },
+        {
+          "statement": "Run azcopy copy each night without throttling, re-uploading the full dataset.",
+          "answer": "No",
+          "explanation": "copy overwrites by default, so re-uploading 5 TB nightly at 50 Mbps would take roughly a week and saturate the shared link."
+        },
+        {
+          "statement": "Order a Data Box Disk for each nightly backup.",
+          "answer": "No",
+          "explanation": "Data Box is a one-time offline bulk migration, not a recurring nightly transfer mechanism."
+        }
+      ],
+      "explanation": "For recurring online transfers with a constrained uplink, azcopy sync plus --cap-mbps is the right pattern; Data Box is for one-time offline migration."
     }
   ]
 }
