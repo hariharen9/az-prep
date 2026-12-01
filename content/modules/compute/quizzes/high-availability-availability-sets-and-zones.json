@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "high-availability-availability-sets-and-zones",
+  "questions": [
+    {
+      "question": "What are the default counts of fault domains and update domains when you create an availability set?",
+      "options": [
+        "2 fault domains and 5 update domains",
+        "Up to 3 fault domains and 5 update domains",
+        "5 fault domains and 3 update domains",
+        "3 fault domains and 20 update domains"
+      ],
+      "answer": 1,
+      "explanation": "An availability set supports up to 3 fault domains and 5 update domains by default (update domains can be raised to a maximum of 20 in most regions)."
+    },
+    {
+      "question": "What VM connectivity SLA do you achieve with two or more VMs in an availability set?",
+      "options": [
+        "99.9%",
+        "99.95%",
+        "99.99%",
+        "99.999%"
+      ],
+      "answer": 1,
+      "explanation": "Two or more VMs in an availability set provide a 99.95% SLA. 99.99% requires VMs spread across availability zones."
+    },
+    {
+      "question": "Your CIO mandates a 99.99% VM connectivity SLA for the web tier. Which deployment meets this requirement?",
+      "options": [
+        "A single VM with Premium SSD on all disks",
+        "Two VMs in an availability set with Premium SSD",
+        "Three VMs spread across three availability zones",
+        "A single VM with an ephemeral OS disk"
+      ],
+      "answer": 2,
+      "explanation": "99.99% requires VMs deployed across availability zones. Availability sets cap at 99.95% and single VMs at 99.9%."
+    },
+    {
+      "question": "What does an update domain represent within an availability set?",
+      "options": [
+        "A group of hosts sharing the same power supply and network switch",
+        "A group of virtual machines and underlying host hardware that can be rebooted together during planned maintenance",
+        "A physical datacenter within a region",
+        "The subnet a VM's NIC is attached to"
+      ],
+      "answer": 1,
+      "explanation": "Update domains group hosts that Microsoft patches/reboots together during planned maintenance; only one UD is offline at a time. Fault domains are the power/switch isolation boundaries."
+    },
+    {
+      "question": "You have a running production VM and are asked to add it to an existing availability set for HA. What should you do?",
+      "options": [
+        "Run az vm update to attach the availability set",
+        "Move the VM to a new zone and the set assignment follows",
+        "You must recreate the VM; an existing VM cannot be added to an availability set",
+        "Add the VM to the set; Azure handles migration online"
+      ],
+      "answer": 2,
+      "explanation": "VMs can only be assigned to an availability set at creation time. Existing VMs must be recreated (typically via snapshots/image) to join a set — the same applies to changing zones."
+    },
+    {
+      "question": "Which failure scenario is an availability set NOT designed to protect against?",
+      "options": [
+        "A top-of-rack network switch failure",
+        "A host power supply failure",
+        "Planned host patching reboots",
+        "A complete datacenter outage (fire or flood)"
+      ],
+      "answer": 3,
+      "explanation": "Availability sets protect within a single datacenter (rack faults, host maintenance). A whole-datacenter failure requires availability zones."
+    },
+    {
+      "question": "For maximum resilience of a 6-VM web tier, which configuration should you choose?",
+      "options": [
+        "One availability set containing all 6 VMs",
+        "Three VMs in zone 1 (set A) and three VMs in zone 2 (set B)",
+        "One availability set with 20 update domains",
+        "Six single VMs in one zone with Premium SSD"
+      ],
+      "answer": 1,
+      "explanation": "Combining zones with sets covers both datacenter failure (zones) and rack/host failure (sets). A single set only protects within one datacenter."
+    },
+    {
+      "question": "During planned maintenance of the Azure fabric, what does Microsoft guarantee for VMs in an availability set?",
+      "options": [
+        "All VMs are patched simultaneously to minimize the maintenance window",
+        "Planned maintenance affects at most one update domain at a time",
+        "Planned maintenance never reboots VMs in an availability set",
+        "Maintenance is postponed until the customer approves each update domain"
+      ],
+      "answer": 1,
+      "explanation": "Planned maintenance rolls through update domains sequentially, so at most one update domain's VMs are affected at any time."
+    }
+  ]
+}

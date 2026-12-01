@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "alerts-and-action-groups",
+  "questions": [
+    {
+      "question": "You need to be notified within a minute when a VM's CPU exceeds 90%. Which alert type should you use?",
+      "options": [
+        "A log alert querying the Perf table",
+        "A metric alert on the Percentage CPU signal",
+        "An activity log alert on write operations",
+        "A Service Health alert"
+      ],
+      "answer": 1,
+      "explanation": "Metric alerts evaluate platform metrics near real time (as fast as every minute) and are the cheapest option for numeric thresholds like CPU percentage."
+    },
+    {
+      "question": "You must create an alert that fires when available memory on a Windows VM drops below 1 GB. Available memory is only collected from the guest OS via AMA into the Perf table. Which alert type is required?",
+      "options": [
+        "Metric alert with the Available Memory Bytes signal",
+        "Log alert with a KQL query against the Perf table",
+        "Activity log alert scoped to the VM",
+        "Smart group alert"
+      ],
+      "answer": 1,
+      "explanation": "Guest-collected data like available memory lives in the Log Analytics Perf table, so it requires a log alert (scheduled KQL query), not a platform metric alert."
+    },
+    {
+      "question": "You want to receive an email and trigger a Logic App whenever an alert fires. Where do you configure these notification targets?",
+      "options": [
+        "In the alert rule's condition",
+        "In an action group attached to the alert rule",
+        "In an alert processing rule",
+        "In a smart group"
+      ],
+      "answer": 1,
+      "explanation": "Action groups define the notification and action targets (email, SMS, voice, push, webhook, Logic Apps, Functions, runbooks, ITSM) and are attached to alert rules."
+    },
+    {
+      "question": "Your team wants to suppress notifications for all Severity 3 and 4 alerts in a resource group every Saturday night during maintenance. Which feature does this at scale without editing each alert rule?",
+      "options": [
+        "Smart groups",
+        "Action groups",
+        "Alert processing rules",
+        "Data collection rules"
+      ],
+      "answer": 2,
+      "explanation": "Alert processing rules suppress or reroute notifications at scale, are schedule-aware, and can filter by severity, resource group, or resource — without modifying individual alert rules."
+    },
+    {
+      "question": "A metric alert on a VM should fire only when the average CPU stays above 90% for 15 minutes, evaluated every minute. How do you configure it?",
+      "options": [
+        "Threshold 90, aggregation granularity 1m, frequency 15m",
+        "Threshold 90, aggregation granularity 15m (Average), evaluation frequency 1m",
+        "Threshold 15, aggregation granularity 90m, frequency 1m",
+        "A log alert that counts CPU rows in Log Analytics"
+      ],
+      "answer": 1,
+      "explanation": "The window (aggregation granularity) defines the 'for 15 minutes' part — an Average over a 15-minute bucket above 90 — while the evaluation frequency of 1 minute checks it every minute."
+    },
+    {
+      "question": "You want to be notified when an Azure platform outage is affecting your region, based on Microsoft-issued service incidents. What should you create?",
+      "options": [
+        "An activity log alert on the Microsoft.Compute/virtualMachines/delete operation",
+        "A Service Health alert scoped to your subscription and region",
+        "A metric alert on resource health",
+        "A log alert on the AzureActivity table"
+      ],
+      "answer": 1,
+      "explanation": "Service Health alerts (a type of activity-log-scoped alert) notify you about platform-issued service issues, planned maintenance, and health advisories for your subscriptions."
+    },
+    {
+      "question": "During an incident, 300 related alerts fire at once and your team is overwhelmed. Which Azure Monitor feature automatically clusters related fired alerts into a single manageable entity?",
+      "options": [
+        "Alert processing rules",
+        "Smart groups",
+        "Action groups",
+        "Alert aggregation policies"
+      ],
+      "answer": 1,
+      "explanation": "Smart groups use machine learning to cluster related alerts fired in the same window into one entity that can be acknowledged and managed together."
+    },
+    {
+      "question": "Which of the following is NOT a valid action type in an action group?",
+      "options": [
+        "SMS and voice call",
+        "ITSM connector",
+        "Automation runbook",
+        "Restarting the virtual machine directly"
+      ],
+      "answer": 3,
+      "explanation": "Action groups trigger notifications or external logic (webhook, Logic App, Function, runbook) — they don't directly restart VMs. A runbook could be used to perform a restart as a remediation action."
+    }
+  ]
+}

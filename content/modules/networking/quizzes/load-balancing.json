@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "load-balancing",
+  "questions": [
+    {
+      "question": "You need to route requests with the URL path /images/* to one set of VMs and all other paths to another, on a regional web tier. Which service fits?",
+      "options": [
+        "Azure Load Balancer",
+        "Application Gateway with path-based routing",
+        "Traffic Manager",
+        "ExpressRoute"
+      ],
+      "answer": 1,
+      "explanation": "Path-based (and multi-site host-based) routing is an Application Gateway (Layer 7) capability. Azure Load Balancer is Layer 4 and cannot inspect URLs."
+    },
+    {
+      "question": "After upgrading to a Standard SKU load balancer, backend VMs can no longer reach the internet. Why?",
+      "options": [
+        "The Standard SKU blocks all outbound traffic until outbound rules are configured (no default SNAT)",
+        "Standard LB requires public IPs on each VM",
+        "The NSG deleted itself",
+        "Standard LB only works with availability sets"
+      ],
+      "answer": 0,
+      "explanation": "Standard Load Balancer is secure by default: backends without another outbound path receive no SNAT unless you define outbound rules, add a NAT Gateway, or give them public IPs."
+    },
+    {
+      "question": "A load balancer health probe points to /health.aspx, which returns HTTP 404. What happens?",
+      "options": [
+        "Nothing, only TCP probes matter",
+        "All backends are marked unhealthy and receive no new traffic",
+        "The load balancer auto-fixes the path",
+        "Traffic is distributed but slower"
+      ],
+      "answer": 1,
+      "explanation": "An HTTP/HTTPS probe expects a 200 response on the configured path. A 404 marks every backend unhealthy, taking the entire pool out of rotation."
+    },
+    {
+      "question": "Which load balancer feature allows load-balancing every TCP/UDP port in a single rule, typically used behind network virtual appliances?",
+      "options": [
+        "Floating IP",
+        "Session persistence",
+        "HA ports rule",
+        "Outbound SNAT"
+      ],
+      "answer": 2,
+      "explanation": "An HA ports rule (frontend/backend port 0) load-balances all ports, which is how NVAs in an HA pair receive all flows."
+    },
+    {
+      "question": "A global e-commerce site needs HTTP traffic served from the closest region, with CDN caching and WAF at the edge. Which service is the best choice?",
+      "options": [
+        "Azure Load Balancer",
+        "Application Gateway",
+        "Front Door",
+        "Traffic Manager"
+      ],
+      "answer": 2,
+      "explanation": "Front Door is a global, anycast-based Layer 7 service with edge caching, TLS termination and WAF. Traffic Manager is DNS-based only (no caching/WAF); App Gateway and LB are regional."
+    },
+    {
+      "question": "You must load-balance non-HTTP TCP traffic across global endpoints, including on-premises, with no HTTP awareness. What do you choose?",
+      "options": [
+        "Application Gateway",
+        "Traffic Manager",
+        "Front Door",
+        "Internal Load Balancer"
+      ],
+      "answer": 1,
+      "explanation": "Traffic Manager operates at the DNS level, can route to any public endpoint (Azure, on-prem, other clouds) and is protocol-agnostic — ideal for non-HTTP global failover."
+    },
+    {
+      "question": "Which statements about Application Gateway v2 are true? (Select the best answer.)",
+      "options": [
+        "It requires a Basic SKU public IP and manual scaling only",
+        "It supports autoscaling, zone redundancy, static public IP, and the WAF SKU",
+        "It can only route by host name",
+        "It shares its subnet with VMs"
+      ],
+      "answer": 1,
+      "explanation": "App Gateway v2 offers autoscaling (0-125 instances), zone redundancy, a static public IP, improved performance, and WAF_v2 with OWASP protection. It also requires its own dedicated subnet."
+    },
+    {
+      "question": "Which service protects a web application against SQL injection and cross-site scripting at the regional Layer 7 tier?",
+      "options": [
+        "Azure Load Balancer Standard",
+        "Application Gateway WAF",
+        "Traffic Manager",
+        "VPN Gateway"
+      ],
+      "answer": 1,
+      "explanation": "Application Gateway's WAF SKU inspects HTTP/HTTPS traffic and blocks OWASP Top 10 attacks such as SQL injection and XSS. Front Door also offers WAF but at the global edge."
+    }
+  ]
+}

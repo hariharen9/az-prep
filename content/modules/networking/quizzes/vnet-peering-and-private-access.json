@@ -1,0 +1,82 @@
+{
+  "lessonSlug": "vnet-peering-and-private-access",
+  "questions": [
+    {
+      "question": "VNet A is peered with VNet B, and VNet B is peered with VNet C. Can VMs in VNet A communicate directly with VMs in VNet C over peering?",
+      "options": [
+        "Yes, peering is transitive",
+        "No, peering is not transitive; you need an NVA in B with UDRs or direct peering between A and C",
+        "Yes, only if all VNets are in the same region",
+        "Only if the address spaces overlap"
+      ],
+      "answer": 1,
+      "explanation": "Peering is not transitive. Traffic from A to C must either be routed through an NVA (service chaining with UDRs and 'allow forwarded traffic') or use a direct A-C peering."
+    },
+    {
+      "question": "You configure peering so spokes can reach on-premises through the hub's VPN gateway. What must you enable?",
+      "options": [
+        "Hub: use remote gateways; Spoke: allow gateway transit",
+        "Hub: allow gateway transit; Spoke: use remote gateways",
+        "Allow forwarded traffic on the gateway subnet",
+        "BGP on all spoke VMs"
+      ],
+      "answer": 1,
+      "explanation": "The hub (which owns the gateway) enables 'Allow gateway transit'; each spoke enables 'Use remote gateways'. A VNet cannot use both its own gateway and a remote one simultaneously."
+    },
+    {
+      "question": "What is the key difference between a service endpoint and a private endpoint?",
+      "options": [
+        "Service endpoints assign the PaaS service a private IP in your subnet; private endpoints optimize routing",
+        "Private endpoints assign the specific service instance a private IP in your subnet; service endpoints secure the route from a subnet to the service while it keeps its public endpoint",
+        "Both are identical; private endpoint is just the newer name",
+        "Service endpoints work only with Azure SQL"
+      ],
+      "answer": 1,
+      "explanation": "A service endpoint enables the subnet to reach the PaaS service over the Azure backbone (free, service remains publicly reachable per its firewall). A private endpoint places a private IP in your subnet for one specific instance, supports on-premises access, and can fully disable public access."
+    },
+    {
+      "question": "Which requirement must be met for on-premises servers to reach an Azure SQL Database via a private endpoint and resolve its FQDN to the private IP?",
+      "options": [
+        "A service endpoint on the on-premises subnet",
+        "A private DNS zone such as privatelink.database.windows.net, with name resolution forwarded from on-prem to Azure DNS",
+        "ExpressRoute Microsoft peering",
+        "Enabling auto-registration on the public DNS zone"
+      ],
+      "answer": 1,
+      "explanation": "The privatelink.database.windows.net private DNS zone (linked to the VNet) maps the FQDN to the private IP. On-premises resolvers must be configured to forward those names to Azure DNS (e.g. via DNS Private Resolver) so they resolve to the private IP."
+    },
+    {
+      "question": "What must NOT overlap when you create a VNet peering?",
+      "options": [
+        "The VNets' names",
+        "The VNets' address spaces",
+        "The VNets' subnets' names",
+        "The VNets' regions"
+      ],
+      "answer": 1,
+      "explanation": "Address spaces must be unique across the peered VNets. Overlapping CIDR ranges make the peering invalid."
+    },
+    {
+      "question": "Which statement about global VNet peering is true?",
+      "options": [
+        "It has higher latency than a VPN connection between regions",
+        "It connects VNets in different regions over the Microsoft backbone with performance like intra-VNet traffic",
+        "It requires an on-premises VPN device",
+        "It is free of data charges"
+      ],
+      "answer": 1,
+      "explanation": "Global peering links VNets across regions over the Microsoft backbone with latency comparable to the local VNet. It is not free — data transfer is charged, at a higher rate than regional peering."
+    },
+    {
+      "question": "You route spoke traffic through an Azure Firewall in the hub. Which peering setting is essential so the firewall's forwarded packets are not dropped?",
+      "options": [
+        "Allow gateway transit",
+        "Use remote gateways",
+        "Allow forwarded traffic",
+        "Enable BGP peering"
+      ],
+      "answer": 2,
+      "explanation": "Traffic forwarded by an NVA (not originated in the peer) is only accepted when 'Allow forwarded traffic' is enabled on the peering, on both sides."
+    }
+  ]
+}

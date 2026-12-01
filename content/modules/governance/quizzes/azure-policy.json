@@ -1,0 +1,83 @@
+{
+  "lessonSlug": "azure-policy",
+  "questions": [
+    {
+      "question": "What is the difference between a policy definition and an initiative?",
+      "options": [
+        "A definition is a set of initiatives",
+        "An initiative (policy set) groups multiple policy definitions that are assigned together as one unit",
+        "They are the same thing with different names",
+        "Definitions apply to resources; initiatives apply to users"
+      ],
+      "answer": 1,
+      "explanation": "A policy definition is a single rule; an initiative is a collection of definitions assigned together — e.g., the Azure Security Benchmark initiative."
+    },
+    {
+      "question": "You must PREVENT users from creating virtual machines outside the West Europe region. Which policy effect do you use?",
+      "options": ["Audit", "DeployIfNotExists", "Deny", "Append"],
+      "answer": 2,
+      "explanation": "The Deny effect blocks the request outright. Audit would only flag the non-compliant creation, and DINE deploys missing resources."
+    },
+    {
+      "question": "Management wants to be INFORMED when resources are created without a required tag, but creation must not be blocked. Which effect fits?",
+      "options": ["Deny", "Audit", "Modify", "DeployIfNotExists"],
+      "answer": 1,
+      "explanation": "Audit creates a warning event and marks resources non-compliant without blocking any operation."
+    },
+    {
+      "question": "You assign a DeployIfNotExists policy that enables diagnostic settings on VMs. Existing VMs show as non-compliant. What should you do?",
+      "options": [
+        "Delete and recreate the VMs",
+        "Reassign the policy at the resource group scope",
+        "Create a remediation task, which uses the assignment's managed identity to apply the fix to existing resources",
+        "Wait 24 hours — DINE policies fix resources automatically without remediation"
+      ],
+      "answer": 2,
+      "explanation": "DINE and Modify policies can be remediated: a remediation task triggers the template deployment (via the managed identity) against existing non-compliant resources."
+    },
+    {
+      "question": "A policy assignment exists at the tenant root management group. How can you exclude one resource group from its effects?",
+      "options": [
+        "Assign the same policy with the Audit effect on the resource group",
+        "Use an exclusion (notScopes) on the assignment or an exemption scoped to the resource group",
+        "Child scopes can override parent policy assignments by default",
+        "Delete the policy definition"
+      ],
+      "answer": 1,
+      "explanation": "Assignments are inherited to all child scopes and cannot be overridden locally. You carve out with exclusions (notScopes) or a resource-scoped exemption."
+    },
+    {
+      "question": "Which statement correctly contrasts Azure Policy with Azure RBAC?",
+      "options": [
+        "RBAC evaluates existing resources continuously; Policy only checks at creation",
+        "Policy controls what users can do; RBAC controls what resources may exist",
+        "RBAC controls what users can do to resources; Policy controls what resources may exist and how they are configured",
+        "They are interchangeable for resource governance"
+      ],
+      "answer": 2,
+      "explanation": "RBAC = who may perform actions (authorization). Policy = what is allowed to exist / how resources must be configured, with continuous evaluation including existing resources."
+    },
+    {
+      "question": "Which two effects require a managed identity on the assignment because they make changes to Azure resources?",
+      "options": [
+        "Audit and Deny",
+        "Append and AuditIfNotExists",
+        "Modify and DeployIfNotExists",
+        "Deny and DeployIfNotExists"
+      ],
+      "answer": 2,
+      "explanation": "Modify and DeployIfNotExists remediate or deploy changes, so the assignment carries a managed identity with the needed rights. Deny and Audit make no changes."
+    },
+    {
+      "question": "Which of the following is a built-in Azure Policy initiative rather than a single policy definition?",
+      "options": [
+        "Allowed locations",
+        "Require a tag and its value on resources",
+        "CIS Microsoft Azure Foundations Benchmark",
+        "Allowed virtual machine SKUs"
+      ],
+      "answer": 2,
+      "explanation": "The CIS Microsoft Azure Foundations Benchmark (and Azure Security Benchmark) are initiatives — groups of policy definitions. The others are individual definitions."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "lessonSlug": "networking-lab-hub-and-spoke",
+  "questions": [
+    {
+      "question": "In a hub-and-spoke design, what is required for spokes to communicate with each other without a direct peering?",
+      "options": [
+        "Nothing, peering is transitive",
+        "An NVA (such as Azure Firewall) in the hub with IP forwarding, UDRs on the spokes, and 'allow forwarded traffic' on the peerings",
+        "Public IPs on every spoke VM",
+        "A separate ExpressRoute circuit per spoke"
+      ],
+      "answer": 1,
+      "explanation": "Peering is not transitive. Spoke-to-spoke traffic must be routed through a hub appliance: enable IP forwarding on the NVA, point spoke UDRs at it, and enable 'allow forwarded traffic' on both peerings."
+    },
+    {
+      "question": "Two VNets both use the address space 10.1.0.0/16 and you try to peer them. What happens?",
+      "options": [
+        "Peering succeeds but traffic fails",
+        "The peering is rejected because the address spaces overlap",
+        "Azure automatically translates one VNet's addresses",
+        "Peering succeeds only if both are in the same region"
+      ],
+      "answer": 1,
+      "explanation": "Non-overlapping address spaces are a hard requirement for peering. Overlapping CIDR ranges cause the peering request to be rejected."
+    },
+    {
+      "question": "Which peering settings does the hub need so spokes can use its VPN gateway for on-premises connectivity?",
+      "options": [
+        "Use remote gateways",
+        "Allow gateway transit",
+        "Allow forwarded traffic only",
+        "Enable BGP"
+      ],
+      "answer": 1,
+      "explanation": "The VNet that owns the gateway enables 'allow gateway transit'; the spokes (which do not have their own gateway) enable 'use remote gateways'."
+    },
+    {
+      "question": "Why should spoke VMs in a hub-and-spoke design typically have no public IP addresses?",
+      "options": [
+        "Public IPs are not supported in peered VNets",
+        "Ingress and egress are centralized through the hub (firewall/gateway), improving security and control",
+        "NSGs do not work on VMs with public IPs",
+        "ASGs require private-only VMs"
+      ],
+      "answer": 1,
+      "explanation": "Keeping spokes private-only forces traffic through central control points (Azure Firewall, load balancers), which is the core security benefit of hub-and-spoke."
+    },
+    {
+      "question": "You create a UDR with 0.0.0.0/0 pointing to a hub NVA IP (10.0.1.4) and attach it to a spoke subnet. The NVA must support which capability to forward traffic?",
+      "options": [
+        "Accelerated networking",
+        "IP forwarding enabled on the appliance NIC",
+        "A public IP on the appliance",
+        "Auto-registration DNS"
+      ],
+      "answer": 1,
+      "explanation": "A next-hop VirtualAppliance route only works if the appliance has IP forwarding enabled (Azure Firewall does this natively; a manual NVA VM NIC must have it enabled)."
+    },
+    {
+      "question": "In the lab, NSG rules use asg-web as source and asg-db as destination on port 1433. What is the main advantage over using IP prefixes?",
+      "options": [
+        "It encrypts the SQL traffic",
+        "Rules automatically remain correct as VMs are added, removed or change IP, since membership is managed in the ASG",
+        "It bypasses NSG priority evaluation",
+        "It allows cross-region rule application"
+      ],
+      "answer": 1,
+      "explanation": "ASG-based rules reference logical groups instead of IPs. When VMs join or leave the group or their IPs change, the rules stay valid without edits."
+    },
+    {
+      "question": "After building the topology, a spoke-to-spoke ping fails. Which Network Watcher commands give the quickest diagnosis?",
+      "options": [
+        "Packet capture and topology",
+        "test-ip-flow and show-next-hop",
+        "VPN diagnostics and traffic analytics",
+        "DNS Private Resolver logs"
+      ],
+      "answer": 1,
+      "explanation": "test-ip-flow reveals the blocking NSG rule (if any) and show-next-hop reveals the routing decision (including black holes) — together they isolate rule vs route failures in seconds."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "entra-id-fundamentals",
+  "questions": [
+    {
+      "question": "What is the relationship between a Microsoft Entra tenant and a directory?",
+      "options": [
+        "A tenant is a dedicated instance of Entra ID; the directory is the identity data (users, groups, apps) inside it",
+        "A directory contains multiple tenants",
+        "They are completely unrelated objects",
+        "A tenant is a container for multiple directories, similar to management groups"
+      ],
+      "answer": 0,
+      "explanation": "One tenant = one isolated instance of the Entra ID service, and its directory holds the identity objects. Option B reverses the relationship (tenants are isolated and cannot contain each other), and option D confuses tenants with Azure management groups, which organize subscriptions."
+    },
+    {
+      "question": "A company wants users to sign in as alice@contoso.com instead of alice@contoso123.onmicrosoft.com. What should the administrator do?",
+      "options": [
+        "Rename the initial domain",
+        "Add and verify the contoso.com custom domain with a TXT DNS record",
+        "Create a new tenant and migrate all users",
+        "Enable password hash synchronization"
+      ],
+      "answer": 1,
+      "explanation": "Custom domains are added and verified via a TXT record at the DNS registrar. The initial .onmicrosoft.com domain cannot be renamed (option A), migration (C) is unnecessary, and PHS (D) relates to hybrid authentication, not domain names."
+    },
+    {
+      "question": "Which protocol does Active Directory Domain Services primarily use for authentication, in contrast to Microsoft Entra ID?",
+      "options": [
+        "OAuth 2.0",
+        "SAML",
+        "Kerberos",
+        "OpenID Connect"
+      ],
+      "answer": 2,
+      "explanation": "AD DS uses Kerberos (plus NTLM). Entra ID uses HTTP-based protocols: SAML, WS-Federation, OAuth 2.0, and OpenID Connect — which are the other three options."
+    },
+    {
+      "question": "An organization synchronizes passwords so users sign in to the cloud with the same password as on-premises, and also wants leaked-credential detection. Which option meets these requirements?",
+      "options": [
+        "Pass-through authentication only",
+        "Federation with AD FS",
+        "Password hash synchronization",
+        "Manual account creation"
+      ],
+      "answer": 2,
+      "explanation": "Password hash synchronization enables same-password sign-in AND is required for leaked-credential detection. PTA (A) validates passwords on-prem but doesn't enable leak detection; federation (C) delegates auth entirely on-prem; manual creation (D) gives no sync at all."
+    },
+    {
+      "question": "You need to apply different settings to different sets of users in Microsoft Entra ID. Which structure is NOT available in Entra ID?",
+      "options": [
+        "Administrative units",
+        "Dynamic security groups",
+        "Organizational units with Group Policy",
+        "Entra roles scoped to subsets of objects"
+      ],
+      "answer": 2,
+      "explanation": "Entra ID has no OUs and no Group Policy — those are AD DS concepts. AUs, dynamic groups, and scoped roles are all valid Entra ID structures. This is one of the most-tested AD DS vs Entra ID differences."
+    },
+    {
+      "question": "Where in the Microsoft Entra admin center do you find the Tenant ID?",
+      "options": [
+        "Entra ID > Users > All users",
+        "Entra ID > Overview > Properties",
+        "Entra ID > Groups > General",
+        "Entra ID > Devices > Device settings"
+      ],
+      "answer": 1,
+      "explanation": "The Tenant ID (a GUID) is on the tenant's Overview > Properties page. From the CLI, `az account show --query tenantId` also retrieves it. The other paths are for user, group, and device management respectively."
+    },
+    {
+      "question": "A developer creates a new tenant for testing. Which statement about the tenant is TRUE?",
+      "options": [
+        "The initial domain name can be changed later in tenant properties",
+        "The country/region can be changed after creation",
+        "The initial domain is permanent, and the country/region cannot be changed after creation",
+        "The developer needs an Entra ID P1 license to create any tenant"
+      ],
+      "answer": 2,
+      "explanation": "Both the initial .onmicrosoft.com domain and the country/region set at creation are permanent. Option A is false (initial domain can't be renamed), B is false, and D is false — tenant creation requires no paid license."
+    },
+    {
+      "question": "Which tenant type should be created for managing employee identities for an organization's workforce?",
+      "options": [
+        "External tenant",
+        "Workforce tenant",
+        "Guest tenant",
+        "Consumer tenant"
+      ],
+      "answer": 1,
+      "explanation": "Workforce tenants hold employee/internal identities and are the AZ-104 focus. External tenants are for customer identity (CIAM) scenarios; 'guest tenant' and 'consumer tenant' are not tenant types."
+    }
+  ]
+}

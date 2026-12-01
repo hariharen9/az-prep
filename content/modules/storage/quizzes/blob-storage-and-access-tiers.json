@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "blob-storage-and-access-tiers",
+  "questions": [
+    {
+      "question": "An application writes audit logs by only adding new lines to the end of a file, never modifying existing content. Which blob type is optimized for this?",
+      "options": [
+        "Block blob",
+        "Append blob",
+        "Page blob",
+        "Container blob"
+      ],
+      "answer": 1,
+      "explanation": "Append blobs are optimized for append-only workloads such as logging and auditing; existing blocks are immutable."
+    },
+    {
+      "question": "A blob has been in the archive tier for 60 days. What must happen before an application can read it?",
+      "options": [
+        "Nothing — archive blobs are readable but slow",
+        "The blob must be rehydrated to hot, cool or cold tier first",
+        "The storage account must be upgraded to General-purpose v2",
+        "A snapshot of the blob must be taken first"
+      ],
+      "answer": 1,
+      "explanation": "Archive is an offline tier: the blob must be rehydrated (standard up to ~15 hours or high priority under ~1 hour) before it can be read."
+    },
+    {
+      "question": "You rehydrate a critical archived blob that must be available within the hour. Which rehydration priority do you choose, and what is the trade-off?",
+      "options": [
+        "Standard priority — faster but higher cost",
+        "High priority — faster but billed at a premium",
+        "Premium priority — instant and free for small blobs",
+        "Instant priority — available immediately with no extra cost"
+      ],
+      "answer": 1,
+      "explanation": "High priority rehydration typically completes in under an hour for blobs under 10 GB but is billed at a higher retrieval rate."
+    },
+    {
+      "question": "You need blobs in a container to automatically move to cool after 30 days and be deleted after 365 days of inactivity. What do you configure?",
+      "options": [
+        "An Azure Automation runbook",
+        "A lifecycle management policy on the storage account",
+        "Object replication between two accounts",
+        "An immutability policy on the container"
+      ],
+      "answer": 1,
+      "explanation": "Lifecycle management policies automate tierToCool/tierToArchive and delete actions based on days after modification/creation, evaluated once per day."
+    },
+    {
+      "question": "A lifecycle rule deletes blobs after 30 days. A blob in the cool tier is moved to archive on day 25 and deleted from archive on day 35. What happens?",
+      "options": [
+        "Nothing — deletion is free after the tier change",
+        "An early deletion penalty applies because it did not stay in cool for 30 days",
+        "The blob is automatically restored to the cool tier",
+        "The deletion fails until the blob is rehydrated"
+      ],
+      "answer": 1,
+      "explanation": "Early deletion fees apply when a blob is deleted or moved out of a tier before its minimum (cool 30 days, cold 90 days, archive 180 days)."
+    },
+    {
+      "question": "Which data-protection feature automatically keeps previous versions of a blob when it is overwritten or deleted?",
+      "options": [
+        "Snapshots",
+        "Soft delete",
+        "Blob versioning",
+        "Immutability policy"
+      ],
+      "answer": 2,
+      "explanation": "Blob versioning automatically maintains previous versions on every overwrite or delete. Snapshots are manual; soft delete only protects actual deletions."
+    },
+    {
+      "question": "What is the difference between blob versioning and a blob snapshot?",
+      "options": [
+        "Snapshots are automatic; versions are manual",
+        "Versions are created automatically on overwrite/delete; snapshots are point-in-time copies you create manually",
+        "Both are identical features with different names",
+        "Snapshots only work in the archive tier"
+      ],
+      "answer": 1,
+      "explanation": "Versioning is automatic and continuous; snapshots are explicit, manual, read-only point-in-time copies."
+    },
+    {
+      "question": "A container has a WORM immutability policy with time-based retention. What does a lifecycle management delete rule do to blobs in that container?",
+      "options": [
+        "Deletes the blobs immediately regardless of the policy",
+        "Cannot delete the blobs until the immutability interval expires",
+        "Moves the blobs to the archive tier instead of deleting",
+        "Converts the policy to a legal hold"
+      ],
+      "answer": 1,
+      "explanation": "Immutability policies (WORM) protect blobs from modification and deletion; lifecycle delete actions are blocked until the retention interval expires or a legal hold is cleared."
+    }
+  ]
+}

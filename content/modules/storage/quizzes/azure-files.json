@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "azure-files",
+  "questions": [
+    {
+      "question": "Which protocol do Linux-based clients use to connect to Azure premium file shares?",
+      "options": [
+        "SMB 3.0 only",
+        "NFS 4.1",
+        "FTP over TLS",
+        "iSCSI"
+      ],
+      "answer": 1,
+      "explanation": "Azure Files supports NFS 4.1 shares on premium (FileStorage) accounts, intended for Linux workloads; NFS is reachable only from private networks."
+    },
+    {
+      "question": "Which network port must be open for SMB connections to Azure Files?",
+      "options": [
+        "80",
+        "443",
+        "445",
+        "2049"
+      ],
+      "answer": 2,
+      "explanation": "SMB traffic uses TCP port 445. NFS uses 2049. Corporate firewalls often block 445, which breaks SMB mounts."
+    },
+    {
+      "question": "A user has the Storage File Data SMB Share Contributor role but cannot modify NTFS ACLs on files. What should you assign?",
+      "options": [
+        "Storage File Data SMB Share Reader",
+        "Storage File Data SMB Share Elevated Contributor",
+        "Storage Account Contributor",
+        "Reader"
+      ],
+      "answer": 1,
+      "explanation": "Only the Elevated Contributor share-level role allows reading, writing, deleting AND modifying NTFS ACLs with identity-based authentication."
+    },
+    {
+      "question": "With identity-based authentication enabled on an Azure file share, how is effective access determined?",
+      "options": [
+        "Share-level RBAC roles only",
+        "NTFS file-level permissions only",
+        "The intersection of share-level RBAC permissions and NTFS ACLs",
+        "The union of RBAC permissions and NTFS ACLs"
+      ],
+      "answer": 2,
+      "explanation": "Both layers are enforced: a user needs permission at the share level (RBAC) AND at the file/folder level (NTFS ACLs)."
+    },
+    {
+      "question": "Which identity option allows domain-joined hybrid devices to access Azure file shares without deploying a domain controller specifically for the shares?",
+      "options": [
+        "On-premises AD DS only",
+        "Microsoft Entra Kerberos",
+        "Kerberos brute-force sync",
+        "NFS source-IP authorization"
+      ],
+      "answer": 1,
+      "explanation": "Entra Kerberos lets hybrid identities authenticate to Azure Files using Entra ID without needing AD DS domain controllers joined for the storage."
+    },
+    {
+      "question": "In Azure File Sync, what does cloud tiering do?",
+      "options": [
+        "Copies all files to Azure and deletes the server share",
+        "Keeps frequently used files local and replaces cold files with placeholder stubs",
+        "Caches Azure files on a CDN",
+        "Moves hot files to the archive tier"
+      ],
+      "answer": 1,
+      "explanation": "Cloud tiering stores cold file content in Azure while leaving a stub (placeholder namespace) on the server; files are recalled automatically on access."
+    },
+    {
+      "question": "Which component defines the sync relationship between an Azure file share and one or more registered Windows servers?",
+      "options": [
+        "Storage Sync Service",
+        "Sync group",
+        "Cloud endpoint",
+        "Server endpoint"
+      ],
+      "answer": 1,
+      "explanation": "A sync group inside a Storage Sync Service contains one cloud endpoint (the Azure file share) and one or more server endpoints (registered server paths)."
+    },
+    {
+      "question": "Which Azure Files configuration is NOT supported with Azure File Sync?",
+      "options": [
+        "An SMB premium file share as a cloud endpoint",
+        "A standard SMB file share as a cloud endpoint",
+        "An NFS file share as a cloud endpoint",
+        "Multiple servers syncing to one cloud endpoint"
+      ],
+      "answer": 2,
+      "explanation": "Azure File Sync supports only SMB shares as cloud endpoints; NFS shares cannot participate in a sync group."
+    }
+  ]
+}

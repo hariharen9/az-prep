@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "managing-users",
+  "questions": [
+    {
+      "question": "You create a new user in Microsoft Entra ID and let the system auto-generate the password. When can you view this password?",
+      "options": [
+        "Any time from the user's Properties blade",
+        "Only immediately after creation; it is displayed once",
+        "It is emailed to the user's manager",
+        "It can be retrieved with az ad user show"
+      ],
+      "answer": 1,
+      "explanation": "The auto-generated password is shown exactly once at creation — copy it immediately. `az ad user show` returns user properties but never passwords (C/D are wrong), and passwords aren't emailed by default (C)."
+    },
+    {
+      "question": "An administrator tries to assign a Microsoft 365 license to a newly created user but the assignment fails. What is the most likely cause?",
+      "options": [
+        "The user has no usage location set",
+        "The user is a guest",
+        "The user's password has expired",
+        "The user was created with Azure CLI"
+      ],
+      "answer": 0,
+      "explanation": "Usage location is required before any license can be assigned — a classic exam trap. Guest users CAN be licensed (B), password expiry is irrelevant (C), and how the user was created doesn't matter (D)."
+    },
+    {
+      "question": "Which Azure CLI command creates a new user in Microsoft Entra ID?",
+      "options": [
+        "az ad user create --display-name \"Amy\" --user-principal-name amy@contoso.com --password \"...\"",
+        "az entraid user add --upn amy@contoso.com",
+        "az ad group create --display-name \"Amy\"",
+        "az account user create --upn amy@contoso.com"
+      ],
+      "answer": 0,
+      "explanation": "`az ad user create` with display-name, user-principal-name, and password is correct. Options B and D name nonexistent commands, and C creates a group, not a user."
+    },
+    {
+      "question": "Which PowerShell command from the Az module creates a new Entra ID user?",
+      "options": [
+        "New-AzADUser",
+        "New-MgUser",
+        "New-EntraUser",
+        "New-AzureADUser"
+      ],
+      "answer": 0,
+      "explanation": "New-AzADUser is the Az-module cmdlet; New-MgUser is the Microsoft Graph SDK equivalent (also valid, but not the Az module). New-EntraUser and New-AzureADUser are not correct current cmdlets for this exam context."
+    },
+    {
+      "question": "A user was deleted 10 days ago. The organization needs the account back with its group memberships intact. What should you do?",
+      "options": [
+        "Recreate the user with the same UPN",
+        "Restore the user from Deleted users within the 30-day retention window",
+        "Contact Microsoft support to restore from backup",
+        "The user cannot be restored; only licenses can be reassigned"
+      ],
+      "answer": 1,
+      "explanation": "Deleted users are retained for 30 days and can be restored — with relationships intact — from Entra ID > Users > Deleted users. Recreating with the same UPN (A) creates a new object without the old memberships, and support/backup (C) and 'cannot restore' (D) are incorrect."
+    },
+    {
+      "question": "What happens when you permanently delete a user from the Deleted users view?",
+      "options": [
+        "The object ID is gone and the action cannot be undone",
+        "The user moves back to Deleted users after 30 days",
+        "The user's group memberships are preserved for restoration",
+        "The user is converted to a guest account"
+      ],
+      "answer": 0,
+      "explanation": "Permanent deletion is irreversible — the object and its ID are gone. There is no second retention cycle (B), relationships are destroyed (C), and guest conversion (D) is unrelated."
+    },
+    {
+      "question": "An HR team needs to onboard 200 new employees at once. Which feature should they use?",
+      "options": [
+        "Dynamic membership groups",
+        "Bulk create with the downloadable CSV template",
+        "Administrative units",
+        "Per-user MFA enrollment"
+      ],
+      "answer": 1,
+      "explanation": "Bulk create under Users > Bulk operations uses a CSV template to create many users at once. Dynamic groups (A) automate membership, not creation; AUs (C) delegate admin scopes; MFA enrollment (D) is unrelated to onboarding."
+    },
+    {
+      "question": "A contractor from Fabrikam was invited through B2B collaboration. What is their user type in your directory?",
+      "options": [
+        "Member",
+        "Guest",
+        "External",
+        "B2B"
+      ],
+      "answer": 1,
+      "explanation": "B2B invited users have user type Guest. The user type attribute can be edited to Member afterward, but Guest is the default. 'External' and 'B2B' are not user type values."
+    }
+  ]
+}

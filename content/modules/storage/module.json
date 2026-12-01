@@ -1,0 +1,17 @@
+{
+  "id": "storage",
+  "title": "Azure Storage",
+  "subtitle": "Blobs, files, security, redundancy and data movement",
+  "description": "Create and secure storage accounts, master blob access tiers and lifecycle management, configure SAS and Microsoft Entra access, choose the right redundancy (LRS to RA-GZRS), work with Azure Files and File Sync, and move data with AzCopy.",
+  "order": 4,
+  "icon": "📦",
+  "examWeight": "15–20% of the exam",
+  "topics": [
+    "Storage accounts",
+    "Blobs & access tiers",
+    "SAS & access control",
+    "Redundancy options",
+    "Azure Files & File Sync",
+    "AzCopy & Storage Explorer"
+  ]
+}

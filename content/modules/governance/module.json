@@ -1,0 +1,17 @@
+{
+  "id": "governance",
+  "title": "Subscriptions, RBAC & Governance",
+  "subtitle": "Control access, cost and compliance at scale",
+  "description": "The biggest exam domain: manage subscriptions and management groups, master role-based access control (RBAC) including custom roles, enforce standards with Azure Policy, use locks and tags, and control spend with Cost Management.",
+  "order": 3,
+  "icon": "🏛️",
+  "examWeight": "25–30% of the exam",
+  "topics": [
+    "Subscriptions & management groups",
+    "RBAC deep dive",
+    "Custom roles",
+    "Azure Policy & initiatives",
+    "Locks & tags",
+    "Cost Management & budgets"
+  ]
+}

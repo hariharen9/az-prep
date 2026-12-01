@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "secure-identity-mfa-sspr-security-defaults",
+  "questions": [
+    {
+      "question": "A small organization with no premium licensing needs baseline MFA and legacy authentication protocols blocked for all users. What should you enable?",
+      "options": [
+        "Conditional Access policies",
+        "Security defaults",
+        "Per-user MFA for every account",
+        "Password writeback"
+      ],
+      "answer": 1,
+      "explanation": "Security defaults are free and provide MFA registration, MFA for admins, and legacy auth blocking in one toggle. Conditional Access (A) requires Entra ID P1; per-user MFA (C) doesn't block legacy authentication; password writeback (D) is a hybrid SSPR component."
+    },
+    {
+      "question": "Finance users must require MFA only when signing in from outside the corporate network. Which feature meets this requirement?",
+      "options": [
+        "Security defaults",
+        "Per-user MFA",
+        "Conditional Access policy with location condition",
+        "SSPR with two authentication methods"
+      ],
+      "answer": 2,
+      "explanation": "Conditional Access supports conditions (location, group, app, device) — exactly this granular 'only when' requirement. Security defaults (A) and per-user MFA (B) apply to all sign-ins with no conditions; SSPR (D) is about password reset, not sign-in enforcement."
+    },
+    {
+      "question": "You have adopted Conditional Access policies. What must you do with security defaults?",
+      "options": [
+        "Leave them enabled — they enhance Conditional Access",
+        "Disable them; security defaults and Conditional Access are mutually exclusive",
+        "Enable them only for guest users",
+        "Nothing; they are disabled automatically after 30 days"
+      ],
+      "answer": 1,
+      "explanation": "Security defaults and Conditional Access cannot coexist: enabling CA policies requires disabling security defaults, and vice versa. They don't stack (A), can't be scoped per user (C), and nothing disables them automatically (D)."
+    },
+    {
+      "question": "Which statement about per-user MFA is correct?",
+      "options": [
+        "It is configured via a group policy under Protection > Password reset",
+        "It is enabled, enforced, and disabled per user from Entra ID > Users > Per-user MFA",
+        "It requires Entra ID P2",
+        "It automatically replaces Conditional Access when both are configured"
+      ],
+      "answer": 1,
+      "explanation": "Per-user MFA is managed per account (Enable → Enforce → Disable) in the Users > Per-user MFA view. It isn't group-policy based (A), needs no P2 (C), and it coexists awkwardly with — never replaces — Conditional Access (D)."
+    },
+    {
+      "question": "You configure SSPR in 'Selected' mode. How many groups can you scope it to, and what kind?",
+      "options": [
+        "Multiple security groups",
+        "One security group",
+        "One Microsoft 365 group and one security group",
+        "One dynamic group"
+      ],
+      "answer": 1,
+      "explanation": "SSPR in Selected mode targets exactly ONE group — the classic exam answer and best practice is a security group (nested groups are not supported). Multiple groups (A) and combinations (C) are not allowed, and dynamic groups aren't the recommended scoping mechanism here."
+    },
+    {
+      "question": "For administrator accounts, which SSPR verification rules apply?",
+      "options": [
+        "One verification gate is sufficient, and security questions are allowed",
+        "Two verification gates are always required, and security questions are not allowed",
+        "Admins cannot use SSPR at all",
+        "Admins can reset with a single gate when on a managed, trusted network"
+      ],
+      "answer": 1,
+      "explanation": "Admin accounts always require two verification gates for SSPR and can never use security questions. Options A and D describe regular-user allowances that do NOT apply to admins, and admins CAN use SSPR (C) — just under stricter rules."
+    },
+    {
+      "question": "Users should be prompted to register SSPR methods when they sign in, and reconfirm them periodically. Which settings cover this?",
+      "options": [
+        "Authentication methods: require 2 methods to reset",
+        "Registration: 'Require users to register when signing in' and reconfirmation interval (default 180 days)",
+        "Notifications: notify users on password resets",
+        "Customization: custom helpdesk link"
+      ],
+      "answer": 1,
+      "explanation": "The Registration settings control the sign-in prompt and the reconfirm interval (default 180 days). Requiring 2 methods (A) governs reset difficulty, notifications (B) are reset alerts, and the helpdesk link (D) is page customization."
+    },
+    {
+      "question": "In a hybrid tenant, users change passwords via SSPR but on-premises AD still has the old password. Which component is missing?",
+      "options": [
+        "Password hash synchronization is not enabled",
+        "Password writeback is not enabled",
+        "Security defaults are enabled",
+        "The users are missing usage location"
+      ],
+      "answer": 1,
+      "explanation": "Password writeback (an Entra Connect / Cloud Sync component, requires P1) pushes SSPR password changes back to on-prem AD. Password hash sync (A) affects sign-in direction, not writeback; security defaults (C) and usage location (D) are unrelated."
+    }
+  ]
+}

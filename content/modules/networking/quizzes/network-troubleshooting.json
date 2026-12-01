@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "network-troubleshooting",
+  "questions": [
+    {
+      "question": "You need to know exactly which NSG rule blocked an inbound RDP attempt to a VM, immediately. Which tool?",
+      "options": [
+        "Packet capture",
+        "IP flow verify",
+        "Topology",
+        "Connection monitor"
+      ],
+      "answer": 1,
+      "explanation": "IP flow verify tests a specific flow (direction, protocol, local/remote IP and port) and returns the access decision plus the exact rule name that blocked it."
+    },
+    {
+      "question": "After adding a UDR, a subnet can no longer reach another subnet. Which tool shows where packets are actually being sent (including black holes)?",
+      "options": [
+        "Next hop",
+        "NSG flow logs",
+        "Packet capture",
+        "Topology"
+      ],
+      "answer": 0,
+      "explanation": "Next hop reports the effective next hop for a given source/destination: VirtualNetwork, VirtualAppliance, Internet, VirtualNetworkGateway, or None (a black hole where packets are dropped)."
+    },
+    {
+      "question": "Which tool provides continuous, scheduled reachability and latency checks between a VM and an endpoint, with alerting?",
+      "options": [
+        "IP flow verify",
+        "Connection troubleshoot",
+        "Connection monitor",
+        "Effective routes"
+      ],
+      "answer": 2,
+      "explanation": "Connection monitor runs scheduled probes continuously with metrics and alerts. Connection troubleshoot is an on-demand, one-shot end-to-end test."
+    },
+    {
+      "question": "The effective route table shows a user-defined route and a BGP route for the same longer prefix. Which wins?",
+      "options": [
+        "The BGP route always wins",
+        "The UDR wins because user-defined routes take precedence over BGP for equal prefixes, and the longest prefix wins overall",
+        "The system route wins",
+        "Traffic is load-balanced between them"
+      ],
+      "answer": 1,
+      "explanation": "Routing uses longest prefix match first. For equal-length prefixes, UDRs take precedence over BGP-learned routes, which take precedence over system routes."
+    },
+    {
+      "question": "You need to analyze raw TCP retransmissions between two VMs. Which capability captures the actual packets to a storage account?",
+      "options": [
+        "NSG flow logs",
+        "Packet capture",
+        "Traffic analytics",
+        "Topology"
+      ],
+      "answer": 1,
+      "explanation": "Packet capture records full packet data (pcap) to a storage account, using filters for IPs/ports/protocol — it requires the Network Watcher agent on the VM."
+    },
+    {
+      "question": "Which feature summarizes which source IPs generated the most denied traffic across an NSG over the past month?",
+      "options": [
+        "Packet capture",
+        "Traffic analytics over NSG flow logs",
+        "Topology",
+        "VPN diagnostics"
+      ],
+      "answer": 1,
+      "explanation": "NSG flow logs record allowed/denied flow metadata; traffic analytics processes them in Log Analytics to reveal top talkers, denied sources and trends."
+    },
+    {
+      "question": "A spoke VNet can no longer reach on-premises through the hub gateway. The peerings show Connected. What should you check first on the spoke?",
+      "options": [
+        "That the spoke's VMs have public IPs",
+        "That the spoke peering has 'use remote gateways' enabled",
+        "That BGP is enabled on spoke VMs",
+        "That the GatewaySubnet exists in the spoke"
+      ],
+      "answer": 1,
+      "explanation": "For a spoke to route through the hub's gateway, its peering must enable 'use remote gateways' (while the hub enables 'allow gateway transit'). Missing this setting silently breaks on-prem reachability."
+    },
+    {
+      "question": "Which statement about effective security rules is true?",
+      "options": [
+        "They can be edited directly in Network Watcher",
+        "They are a read-only merged view of the NIC NSG, subnet NSG and default rules",
+        "They only show the subnet NSG",
+        "They replace NSGs once viewed"
+      ],
+      "answer": 1,
+      "explanation": "Effective security rules is a diagnostic, read-only view of what Azure actually enforces. To change behavior you must edit the underlying NSG rules."
+    }
+  ]
+}

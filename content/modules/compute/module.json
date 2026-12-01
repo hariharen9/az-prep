@@ -1,0 +1,17 @@
+{
+  "id": "compute",
+  "title": "Compute: VMs, App Service & Containers",
+  "subtitle": "Virtual machines, scale sets, App Service, ACI and AKS",
+  "description": "Plan, deploy and manage Azure virtual machines, master high availability with availability sets and zones, create golden images with Azure Compute Gallery, scale with virtual machine scale sets, deploy web apps with App Service, and run containers with ACI, ACR and AKS.",
+  "order": 5,
+  "icon": "🖥️",
+  "examWeight": "20–25% of the exam",
+  "topics": [
+    "VMs & disks",
+    "Availability sets & zones",
+    "Azure Compute Gallery",
+    "Scale sets & autoscale",
+    "App Service & slots",
+    "ACI, ACR & AKS"
+  ]
+}

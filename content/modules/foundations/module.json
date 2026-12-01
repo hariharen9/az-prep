@@ -1,0 +1,17 @@
+{
+  "id": "foundations",
+  "title": "Azure Fundamentals for Absolute Beginners",
+  "subtitle": "Start here — no cloud experience required",
+  "description": "Cloud computing concepts, the Azure portal, accounts, architecture (resources, resource groups, subscriptions, ARM), regions and availability zones, and the command-line tools you will use every day.",
+  "order": 1,
+  "icon": "☁️",
+  "examWeight": "Prerequisite",
+  "topics": [
+    "Cloud concepts",
+    "Portal & Cloud Shell",
+    "Resource organization",
+    "ARM & Bicep",
+    "Regions & availability zones",
+    "Azure CLI & PowerShell"
+  ]
+}

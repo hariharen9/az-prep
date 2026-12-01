@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "getting-started-with-azure",
+  "questions": [
+    {
+      "question": "What do you receive when you sign up for an Azure free account?",
+      "options": [
+        "$200 credit for 30 days, 12 months of popular free services, and an always-free tier",
+        "Unlimited free usage for one year on all services",
+        "A permanent $200 monthly credit",
+        "Free access to Azure only if you purchase a support plan"
+      ],
+      "answer": 0,
+      "explanation": "The free account combines a 30-day $200 credit, 12 months of popular services within limits, and 55+ always-free allowances. The traps exaggerate or misplace the credit."
+    },
+    {
+      "question": "Why does Microsoft ask for a credit card when creating a free account?",
+      "options": [
+        "To start billing immediately at pay-as-you-go rates",
+        "For identity verification and fraud prevention; you are not charged unless you upgrade",
+        "To reserve your free tier quota in advance",
+        "To enable paid support features"
+      ],
+      "answer": 1,
+      "explanation": "The card verifies identity and prevents abuse; nothing is billed unless you explicitly upgrade the account."
+    },
+    {
+      "question": "In the Azure portal, what is a 'blade'?",
+      "options": [
+        "A keyboard shortcut for copying resources",
+        "A full-height panel that opens when you select a service or resource",
+        "A pricing tier for virtual machines",
+        "A type of dashboard widget"
+      ],
+      "answer": 1,
+      "explanation": "Blades are the stacked full-page panels of the portal — each resource or service page is a blade with its own settings menu."
+    },
+    {
+      "question": "What happens to files you save in the clouddrive folder of Cloud Shell?",
+      "options": [
+        "They are lost when the session ends",
+        "They persist because clouddrive is backed by an Azure file share you created on first launch",
+        "They are automatically emailed to you",
+        "They persist only while the browser tab is open"
+      ],
+      "answer": 1,
+      "explanation": "First-time Cloud Shell setup attaches an Azure Storage file share; anything in clouddrive survives sessions, while the temporary container's other files reset."
+    },
+    {
+      "question": "Which support plan tier is included at no cost with every Azure subscription?",
+      "options": [
+        "Basic — billing and subscription management support only, no technical support",
+        "Standard — 24/7 technical support",
+        "Developer — business-hours technical support",
+        "Premier — dedicated account manager"
+      ],
+      "answer": 0,
+      "explanation": "The Basic plan is free but covers only billing and subscription issues; technical support requires Developer or higher. The paid plans in the other options all include technical response SLAs."
+    },
+    {
+      "question": "Where in the portal do you check whether an Azure outage is affecting your resources?",
+      "options": [
+        "Cost Management + Billing",
+        "Azure Monitor",
+        "Azure Service Health",
+        "Help + support"
+      ],
+      "answer": 2,
+      "explanation": "Service Health reports Azure platform incidents, planned maintenance, and health advisories for your specific resources. Azure Monitor is about your own telemetry, and Help + support is for filing tickets."
+    },
+    {
+      "question": "A cloud operations engineer is on call overnight and their laptop is unavailable. They need to check a VM's status and receive alert notifications. What is the best tool?",
+      "options": [
+        "The Azure mobile app, which supports monitoring, alerts, quick actions, and read-only CLI",
+        "Rebuild the VM from the app's create wizard",
+        "The Azure pricing calculator",
+        "Wait until morning, since the app cannot show resource health"
+      ],
+      "answer": 0,
+      "explanation": "The Azure mobile app is designed exactly for on-call scenarios: health status, metrics, alerts, restart actions, and read-only CLI via Cloud Shell. It is not a tool for creating complex resources, which is the trap in option B."
+    },
+    {
+      "question": "Which statement about Cloud Shell is correct?",
+      "options": [
+        "You must install the Azure CLI manually before using Cloud Shell",
+        "Cloud Shell requires you to authenticate with az login on every new session",
+        "Cloud Shell comes pre-installed with Azure CLI and Azure PowerShell, already authenticated to your account",
+        "Cloud Shell only supports PowerShell, not Bash"
+      ],
+      "answer": 2,
+      "explanation": "Cloud Shell ships with both CLI and PowerShell pre-installed and authenticated as the signed-in user — no az login needed. The other options describe local installations, not Cloud Shell."
+    }
+  ]
+}

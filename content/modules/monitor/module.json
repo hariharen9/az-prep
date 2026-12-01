@@ -1,0 +1,10 @@
+{
+  "id": "monitor",
+  "title": "Monitoring, Backup & Disaster Recovery",
+  "subtitle": "Azure Monitor, alerts, Backup, Site Recovery — and exam day",
+  "description": "Set up Azure Monitor and Log Analytics, query with KQL, build alerts and action groups, protect VMs with Azure Backup, replicate with Azure Site Recovery, and finish with a complete exam-day strategy for AZ-104.",
+  "order": 7,
+  "icon": "📈",
+  "examWeight": "10–15% of the exam + exam prep",
+  "topics": ["Azure Monitor", "Log Analytics & KQL", "Alerts & action groups", "Azure Backup", "Azure Site Recovery", "Exam strategy"]
+}

@@ -1,0 +1,82 @@
+{
+  "lessonSlug": "azure-monitor-overview",
+  "questions": [
+    {
+      "question": "Your company needs to retain Azure activity log data for 2 years for audit purposes. The activity log is currently only visible in the portal. What should you configure?",
+      "options": [
+        "A resource-level diagnostic setting on each virtual machine sending to a storage account",
+        "A subscription-level diagnostic setting sending the activity log to a Log Analytics workspace with 2-year retention",
+        "An Azure Policy assignment that forces activity log retention",
+        "Enable soft delete on the subscription"
+      ],
+      "answer": 1,
+      "explanation": "The activity log is retained 90 days in the portal by default. To keep it longer you create a diagnostic setting at the subscription level and send it to a Log Analytics workspace (retention up to 730 days) or a storage account."
+    },
+    {
+      "question": "Which data does the Azure activity log record?",
+      "options": [
+        "Data-plane operations such as reads against a storage blob",
+        "Control-plane write operations (PUT, POST, DELETE) on resources in a subscription",
+        "Guest OS performance counters of virtual machines",
+        "Application-level HTTP request telemetry"
+      ],
+      "answer": 1,
+      "explanation": "The activity log records control-plane write operations (create, update, delete) including who initiated them. Read/data-plane operations and guest OS data are not part of it."
+    },
+    {
+      "question": "You create a diagnostic setting on a virtual machine today. What data will the connected Log Analytics workspace contain?",
+      "options": [
+        "All metrics and resource logs since the VM was created",
+        "Only data from the moment the diagnostic setting was created forward",
+        "Only the activity log of the VM",
+        "Guest OS event logs automatically, with no agent required"
+      ],
+      "answer": 1,
+      "explanation": "Diagnostic settings are not retroactive. Data flows only from creation of the setting forward. Guest OS data also requires an agent (AMA) and a data collection rule."
+    },
+    {
+      "question": "What is the maximum retention of platform metrics in the Azure Monitor metrics store?",
+      "options": [
+        "31 days",
+        "90 days",
+        "93 days",
+        "730 days"
+      ],
+      "answer": 2,
+      "explanation": "Platform metrics are stored for 93 days. 90 days is the activity log's default portal retention, 31 days is Log Analytics default retention, and 730 days is the max interactive log retention."
+    },
+    {
+      "question": "You need to stream NSG flow logs and resource logs to an external third-party SIEM in near real time. Which destination should you use in the diagnostic setting?",
+      "options": [
+        "Log Analytics workspace",
+        "Azure storage account",
+        "Event Hub",
+        "Azure Functions"
+      ],
+      "answer": 2,
+      "explanation": "Event Hubs stream log data to external systems such as Splunk or other SIEMs in near real time. Workspaces are for KQL analysis, storage accounts for archival."
+    },
+    {
+      "question": "You want to alert on a web application's failed HTTP request rate and dependency latency. Which Azure Monitor component is designed for this application-level telemetry?",
+      "options": [
+        "Activity log alerts",
+        "Application Insights",
+        "The Azure Monitor metrics store for the app service plan",
+        "VM insights"
+      ],
+      "answer": 1,
+      "explanation": "Application Insights collects application performance telemetry: request rates, failures, dependencies, exceptions, and custom events. It is the APM component of Azure Monitor and is workspace-based today."
+    },
+    {
+      "question": "How many diagnostic settings can be configured on a single Azure resource?",
+      "options": [
+        "1",
+        "5",
+        "10",
+        "Unlimited"
+      ],
+      "answer": 1,
+      "explanation": "Each resource supports up to five diagnostic settings, each with its own categories and destinations (up to five destinations per resource)."
+    }
+  ]
+}

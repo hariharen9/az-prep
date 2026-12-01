@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "exam-day-strategy-and-final-review",
+  "questions": [
+    {
+      "question": "What is the passing score and exam duration for AZ-104?",
+      "options": [
+        "700/1000, 100 minutes",
+        "600/1000, 90 minutes",
+        "700/1200, 120 minutes",
+        "800/1000, 100 minutes"
+      ],
+      "answer": 0,
+      "explanation": "AZ-104 uses a scaled passing score of 700 out of 1000 with 100 minutes of exam time (plus survey/check-in time)."
+    },
+    {
+      "question": "How should you handle case studies on the AZ-104 exam?",
+      "options": [
+        "They have dedicated extra time and can be revisited at any point during the exam",
+        "They appear first, share the general time budget, and cannot be revisited after you leave the case study",
+        "They are unscored practice content",
+        "They must be answered after the lab section"
+      ],
+      "answer": 1,
+      "explanation": "Case studies appear at the start and share the 100-minute budget. You can move around within a case study, but once you leave it you cannot return."
+    },
+    {
+      "question": "How are active-screen (performance-based) lab tasks scored?",
+      "options": [
+        "Based on the exact click sequence you use",
+        "Based on the end state of the resources you configure, regardless of the path",
+        "Only if you use Azure CLI",
+        "They are graded manually after the exam"
+      ],
+      "answer": 1,
+      "explanation": "Labs grade the final configuration state, not the method. If you get lost, use the portal's search — only the outcome matters."
+    },
+    {
+      "question": "With 100 minutes and roughly 40–60 questions, when should you perform a mid-exam time check and what should you verify?",
+      "options": [
+        "At 90 minutes, ensure every question is answered",
+        "At the 50-minute mark, you should be past question 25–30 (or done with case studies)",
+        "At 20 minutes, you should be done with the case studies",
+        "There is no recommended checkpoint"
+      ],
+      "answer": 1,
+      "explanation": "A 50-minute checkpoint with ~half the questions (including case studies) done gives you enough margin for labs and flagged items at the end."
+    },
+    {
+      "question": "A candidate failed their first AZ-104 attempt. When can they schedule a retake?",
+      "options": [
+        "Immediately after leaving the test center",
+        "After waiting at least 24 hours",
+        "After 30 days",
+        "Only after purchasing a new certification track"
+      ],
+      "answer": 1,
+      "explanation": "Microsoft's retake policy requires a 24-hour wait after a failed first attempt (longer waits apply to subsequent attempts), with a maximum of 5 attempts per year."
+    },
+    {
+      "question": "After passing AZ-104, which exam is the natural next step for the Azure Solutions Architect Expert certification, for which AZ-104 is a prerequisite?",
+      "options": [
+        "AZ-900",
+        "AZ-500",
+        "AZ-305",
+        "AZ-400"
+      ],
+      "answer": 2,
+      "explanation": "AZ-305 (Designing Microsoft Azure Infrastructure Solutions) is the expert-level architect exam and requires AZ-104 as a prerequisite."
+    },
+    {
+      "question": "How do Microsoft role-based certifications such as AZ-104 handle expiry and renewal?",
+      "options": [
+        "They are valid for life",
+        "They expire after 12 months and are renewed free via a short online assessment",
+        "They expire after 3 years and require a full paid retake",
+        "They expire after 6 months and require a new exam registration"
+      ],
+      "answer": 1,
+      "explanation": "Role-based certifications expire after 12 months and can be renewed free of charge through Microsoft's online renewal assessment before the expiry date."
+    },
+    {
+      "question": "During the final week before the exam, what is the recommended focus of the last study day?",
+      "options": [
+        "Learn brand-new topics you haven't covered",
+        "Review only the cram sheet and your error log, then rest",
+        "Take three more full practice exams back to back",
+        "Do as many hands-on labs as possible"
+      ],
+      "answer": 1,
+      "explanation": "The last day is for consolidation: skim the cram sheet, review your mistake log, and get good sleep. New material and marathon exams add stress without adding score."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "log-analytics-and-kql",
+  "questions": [
+    {
+      "question": "You have installed the Azure Monitor Agent on a Windows VM, but no performance counters are arriving in the Log Analytics workspace. What is the most likely cause?",
+      "options": [
+        "The VM is not associated with a data collection rule (DCR) defining the perf counters to collect",
+        "The Azure Monitor Agent requires a workspace ID and key configured manually",
+        "The workspace retention is set to 31 days",
+        "AMA only supports Linux VMs"
+      ],
+      "answer": 0,
+      "explanation": "AMA collects only what its associated DCR specifies. A VM with the agent but no DCR association sends (almost) nothing. AMA uses managed identity, not workspace keys."
+    },
+    {
+      "question": "Which KQL query correctly returns the average CPU per VM over the last 24 hours?",
+      "options": [
+        "Perf | where CounterName == '% Processor Time' and TimeGenerated > ago(24h) | summarize avg(CounterValue) by Computer",
+        "Perf | summarize avg(CounterValue) by Computer | where CounterName == '% Processor Time' and TimeGenerated > ago(24h)",
+        "search Perf | count by Computer",
+        "Perf | extend avg(CounterValue) | project Computer"
+      ],
+      "answer": 0,
+      "explanation": "Filter time and counter first with where, then aggregate with summarize ... by Computer. Putting the where after summarize fails because those columns no longer exist on the summarized rows."
+    },
+    {
+      "question": "What is the default interactive retention of data in a Log Analytics workspace?",
+      "options": [
+        "7 days",
+        "31 days",
+        "90 days",
+        "730 days"
+      ],
+      "answer": 1,
+      "explanation": "Interactive retention defaults to 31 days per table and is configurable from 30 up to 730 days; long-term retention can extend total retention to 12 years."
+    },
+    {
+      "question": "Which table should you query to verify that a VM's Azure Monitor Agent is online and sending data?",
+      "options": [
+        "Perf",
+        "AzureActivity",
+        "Heartbeat",
+        "SigninLogs"
+      ],
+      "answer": 2,
+      "explanation": "The Heartbeat table records agent liveness signals, typically once per minute. Absence of a recent Heartbeat row means the agent or machine is offline."
+    },
+    {
+      "question": "You want to know which user deleted a virtual machine two days ago. Which table in your Log Analytics workspace (after exporting the activity log) contains this information?",
+      "options": [
+        "AzureActivity",
+        "Perf",
+        "SigninLogs",
+        "Heartbeat"
+      ],
+      "answer": 0,
+      "explanation": "The AzureActivity table holds the exported subscription activity log, including OperationNameValue (e.g., Microsoft.Compute/virtualMachines/delete) and the Caller who performed it."
+    },
+    {
+      "question": "In KQL, which operator adds a computed column to the result set without removing existing columns?",
+      "options": [
+        "project",
+        "extend",
+        "summarize",
+        "where"
+      ],
+      "answer": 1,
+      "explanation": "extend adds new computed columns while keeping existing ones. project selects a subset of columns, summarize aggregates, and where filters rows."
+    },
+    {
+      "question": "Your team needs to collect Windows event logs and CPU counters from 500 Azure VMs with centralized, centrally-editable configuration and managed-identity authentication. What should you deploy?",
+      "options": [
+        "The legacy Log Analytics agent with workspace keys on each VM",
+        "The Azure Monitor Agent plus data collection rules associated with the VMs",
+        "A MARS agent on each VM",
+        "Diagnostic settings on each VM with the Windows events category"
+      ],
+      "answer": 1,
+      "explanation": "AMA with DCRs is the modern stack: centralized collection config, managed-identity auth, and easy at-scale association. The legacy agent was retired in August 2024, and MARS is for backup, not monitoring."
+    },
+    {
+      "question": "Which KQL statement filters a query to only rows generated in the last hour?",
+      "options": [
+        "| where TimeGenerated between (now(-1h) .. now()) only",
+        "| where TimeGenerated > ago(1h)",
+        "| filter TimeGenerated last 1h",
+        "| project TimeGenerated > ago(1h)"
+      ],
+      "answer": 1,
+      "explanation": "where TimeGenerated > ago(1h) is the standard KQL time filter. filter and project are not the correct operators for this."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "azure-kubernetes-service",
+  "questions": [
+    {
+      "question": "In AKS, which component does Microsoft manage and operate for you, and what do you pay for?",
+      "options": [
+        "You manage the control plane; Microsoft pays for nodes",
+        "Microsoft manages the control plane for free; you pay for agent nodes (and load balancers/egress)",
+        "Microsoft manages both control plane and nodes; you pay a flat cluster fee",
+        "You manage everything; AKS only provides templates"
+      ],
+      "answer": 1,
+      "explanation": "The Kubernetes control plane (API server, etcd, scheduler, controllers) is managed and free. You pay for the agent node VMs and consumed networking resources."
+    },
+    {
+      "question": "What is the difference between system and user node pools in AKS?",
+      "options": [
+        "System pools run your application pods; user pools run CoreDNS",
+        "System pools host critical Kubernetes system pods and are required; user pools host application workloads and are optional",
+        "They are identical; the name is just a label",
+        "User pools can only run Windows nodes"
+      ],
+      "answer": 1,
+      "explanation": "Every cluster needs at least one system node pool for core pods (CoreDNS, metrics-server); user pools are optional pools for your workloads (Windows, GPU, spot, etc.)."
+    },
+    {
+      "question": "Your AKS cluster's pods are pending because nodes are full, and you want the node count to grow automatically, then shrink when utilization drops. Which feature should you enable?",
+      "options": [
+        "Horizontal Pod Autoscaler (HPA)",
+        "Cluster Autoscaler",
+        "KEDA",
+        "Virtual nodes with ACI"
+      ],
+      "answer": 1,
+      "explanation": "The cluster autoscaler adjusts node counts based on pending pods (scale out) and underutilization (scale in). HPA scales pod replicas, not nodes."
+    },
+    {
+      "question": "Which command configures kubectl on your machine to talk to a specific AKS cluster?",
+      "options": [
+        "az aks install-cli",
+        "az aks get-credentials --resource-group rg-aks --name aks-prod-weu",
+        "kubectl config set-cluster aks-prod-weu --managed",
+        "az aks connect --name aks-prod-weu"
+      ],
+      "answer": 1,
+      "explanation": "az aks get-credentials fetches cluster credentials and merges the context into your kubeconfig, enabling kubectl access."
+    },
+    {
+      "question": "Your VNet is running out of IP addresses and pod count is high. Which network plugin conserves VNet IPs?",
+      "options": [
+        "Azure CNI, because pods share node IPs",
+        "kubenet, because pods use a separate CIDR and node-level NAT instead of consuming VNet IPs",
+        "Azure CNI with static IP assignment",
+        "Bring-your-own CNI with public IPs"
+      ],
+      "answer": 1,
+      "explanation": "kubenet gives pods IPs from a separate virtual CIDR and routes/NATs via the node, consuming only one VNet IP per node. Azure CNI assigns a real VNet IP to every pod."
+    },
+    {
+      "question": "With Azure CNI, what must you size your AKS subnet for?",
+      "options": [
+        "Only the node count",
+        "Nodes AND pods, because every pod consumes a VNet IP",
+        "Only pods; nodes use link-local addresses",
+        "Twice the number of load balancers"
+      ],
+      "answer": 1,
+      "explanation": "Under Azure CNI every pod gets a real VNet IP, so the subnet must accommodate all nodes plus all pods simultaneously — under-provisioned subnets cause scale-out failures."
+    },
+    {
+      "question": "A pod needs persistent storage shared with read-write access from multiple pods on different nodes. Which Azure CSI storage class fits?",
+      "options": [
+        "managed-csi (Azure Disk), ReadWriteOnce",
+        "azurefile-csi (Azure Files), ReadWriteMany",
+        "managed-csi-premium, ReadOnlyMany",
+        "local-path provisioner"
+      ],
+      "answer": 1,
+      "explanation": "Azure Files CSI supports ReadWriteMany across pods and nodes. Azure Disks are block storage limited to ReadWriteOnce (one node)."
+    },
+    {
+      "question": "AKS supports versions N-2. Your cluster runs a version three minor versions behind the latest supported release. What must you do to upgrade?",
+      "options": [
+        "Upgrade directly to the latest version in one step",
+        "Upgrade sequentially one minor version at a time until you reach a supported version",
+        "Downgrade the control plane first, then upgrade nodes",
+        "Recreate the cluster and migrate workloads"
+      ],
+      "answer": 1,
+      "explanation": "AKS upgrades proceed one minor version at a time; you must step through intermediate versions rather than jumping multiple minors."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "storage-account-fundamentals",
+  "questions": [
+    {
+      "question": "A colleague tries to create a storage account named 'My-Storage-Prod' and the deployment is rejected. What is the reason?",
+      "options": [
+        "Storage account names cannot contain hyphens or uppercase letters",
+        "The name is too long — names must be 1–20 characters",
+        "Hyphens are allowed but not as the first character",
+        "Storage account names must be unique only within the resource group"
+      ],
+      "answer": 0,
+      "explanation": "Storage account names must be 3–24 characters, lowercase letters and digits only, globally unique in Azure. Uppercase letters and hyphens are invalid."
+    },
+    {
+      "question": "You need a storage account that supports hot, cool and archive access tiers for blob data at the lowest possible cost. Which account kind should you choose?",
+      "options": [
+        "General-purpose v1",
+        "General-purpose v2",
+        "BlockBlobStorage",
+        "FileStorage"
+      ],
+      "answer": 1,
+      "explanation": "Only General-purpose v2 supports blob access tiers. GPv1 lacks them, and BlockBlobStorage/FileStorage are premium accounts without tiering."
+    },
+    {
+      "question": "Which endpoint does a storage account named 'stgappdata' expose for its file shares?",
+      "options": [
+        "https://stgappdata.file.core.windows.net",
+        "https://stgappdata.files.core.windows.net",
+        "https://stgappdata.blob.core.windows.net",
+        "https://file.stgappdata.core.windows.net"
+      ],
+      "answer": 0,
+      "explanation": "Azure Files uses the 'file' subdomain: https://<account>.file.core.windows.net. Blob is 'blob', queue 'queue', table 'table'."
+    },
+    {
+      "question": "You need premium SSD performance for enterprise SMB file shares with provisioned IOPS. Which configuration should you deploy?",
+      "options": [
+        "General-purpose v2 with Standard performance",
+        "BlockBlobStorage account",
+        "FileStorage account (Premium file shares)",
+        "General-purpose v1 with Premium performance"
+      ],
+      "answer": 2,
+      "explanation": "Premium file shares require the FileStorage account kind. Premium block blobs use BlockBlobStorage; premium page blobs use StorageV2 premium."
+    },
+    {
+      "question": "Which statement about encryption at rest for Azure Storage is correct?",
+      "options": [
+        "Encryption must be explicitly enabled when creating the account",
+        "All data is encrypted at rest by default using Microsoft-managed keys",
+        "Customer-managed keys are stored in Azure App Configuration",
+        "Only blob data is encrypted; file shares are not"
+      ],
+      "answer": 1,
+      "explanation": "Encryption at rest is enabled by default for all services and cannot be disabled. Microsoft-managed keys are the default; CMK lives in Azure Key Vault."
+    },
+    {
+      "question": "Your company requires that all client connections to the storage account use TLS 1.2 or higher. What should you configure?",
+      "options": [
+        "Disable shared key access",
+        "Set the 'Secure transfer required' option and the minimum TLS version to TLS 1.2",
+        "Enable the hierarchical namespace",
+        "Assign the Storage Account Contributor role"
+      ],
+      "answer": 1,
+      "explanation": "'Secure transfer required' forces HTTPS/SMB encryption, and the account's minimum TLS version setting enforces TLS 1.2+. Shared key access is unrelated to TLS."
+    },
+    {
+      "question": "After creating a storage account, an administrator wants to rename it from 'stg-old' to 'stg-new'. What should they do?",
+      "options": [
+        "Rename the account in the portal Configuration blade",
+        "Use the az storage account update --name command",
+        "Create a new account and copy the data to it",
+        "Move the account to a new resource group to trigger a rename"
+      ],
+      "answer": 2,
+      "explanation": "Storage account names cannot be changed after creation. The only option is to create a new account and copy/move the data."
+    },
+    {
+      "question": "Which service in a storage account is designed for asynchronous application messaging with decoupled components?",
+      "options": [
+        "Blob storage",
+        "Table storage",
+        "Queue storage",
+        "File storage"
+      ],
+      "answer": 2,
+      "explanation": "Queue storage stores messages for asynchronous, decoupled communication between application components. Table is NoSQL data, File is SMB/NFS shares."
+    }
+  ]
+}

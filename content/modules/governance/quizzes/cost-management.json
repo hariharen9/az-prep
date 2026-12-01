@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "cost-management",
+  "questions": [
+    {
+      "question": "A budget alert threshold of 100% has been reached. What does Azure do?",
+      "options": [
+        "It automatically shuts down all resources in the scope",
+        "It sends an alert (email/action group) but does NOT stop spending by itself",
+        "It converts the subscription to pay-as-you-go",
+        "It deletes the budget"
+      ],
+      "answer": 1,
+      "explanation": "Budgets are notification mechanisms. To stop spend you must wire the alert to an action group with automation, such as a runbook that shuts down VMs."
+    },
+    {
+      "question": "A workload runs 24/7 at a fixed VM size in one region and will do so for at least 3 years. Which option gives the largest discount?",
+      "options": [
+        "Spot instances",
+        "Pay-as-you-go with auto-shutdown",
+        "A 3-year Reserved VM Instance",
+        "A savings plan"
+      ],
+      "answer": 2,
+      "explanation": "Reserved instances offer up to ~72% off for committing 1 or 3 years to a specific size/region — best for steady, predictable workloads. Spot is for interruptible work."
+    },
+    {
+      "question": "Your organization's monthly Azure spend is predictable in dollar amount, but the mix of services and VM sizes changes frequently. Which commitment option fits best?",
+      "options": [
+        "Reserved VM Instances for each VM",
+        "Spot VMs",
+        "An Azure Savings Plan for Compute",
+        "No commitment — pay-as-you-go"
+      ],
+      "answer": 2,
+      "explanation": "Savings plans commit to a fixed hourly spend rather than specific instances, applying flexibly across services, sizes, and regions — ideal when the workload mix changes."
+    },
+    {
+      "question": "Which tool should you use to compare the total cost of running an on-premises workload with an equivalent Azure deployment over five years?",
+      "options": [
+        "The pricing calculator",
+        "Cost analysis",
+        "The TCO calculator",
+        "Azure Advisor"
+      ],
+      "answer": 2,
+      "explanation": "The TCO calculator builds a migration business case comparing on-premises costs (hardware, power, labor) with Azure over time. The pricing calculator estimates individual Azure deployments."
+    },
+    {
+      "question": "You need to see how much a single virtual machine cost this month. What is the quickest way in the portal?",
+      "options": [
+        "Open the VM's page and select Cost management → View costs",
+        "Check the VM's Tags blade",
+        "Open Activity Log and filter by cost events",
+        "Run az vm list-usage"
+      ],
+      "answer": 0,
+      "explanation": "Every resource has a Cost management blade offering per-resource cost analysis; alternatively filter cost analysis by the resource."
+    },
+    {
+      "question": "You must be notified when monthly spend exceeds $500 AND automatically shut down non-production VMs at that point. What do you configure?",
+      "options": [
+        "A budget with an alert threshold and an action group that triggers a runbook shutting down the VMs",
+        "A resource lock on the non-production VMs",
+        "A spending limit on the subscription",
+        "An Azure Policy with the Deny effect"
+      ],
+      "answer": 0,
+      "explanation": "Budget alerts trigger notifications; connecting the alert to an action group (webhook → runbook/logic app) enables automatic shutdown at the threshold."
+    },
+    {
+      "question": "Which view in Cost Management spreads the upfront cost of a reservation purchase across the reservation term instead of showing it as one lump sum?",
+      "options": [
+        "Actual cost",
+        "Amortized cost",
+        "Forecasted cost",
+        "Resource-level cost"
+      ],
+      "answer": 1,
+      "explanation": "Amortized cost redistributes reservation purchases over the commitment period, giving a fairer month-by-month view than actual cost."
+    },
+    {
+      "question": "Your cost analysis shows zero spend for today on a brand-new subscription. What is the most likely explanation?",
+      "options": [
+        "The subscription is broken and must be recreated",
+        "Cost data can lag by up to about 24 hours, so recent charges have not appeared yet",
+        "Budgets must be created before costs appear",
+        "The pricing tier is set to free"
+      ],
+      "answer": 1,
+      "explanation": "Cost data ingestion can lag 8–24 hours. A missing current day is normal on new or lightly used subscriptions."
+    }
+  ]
+}

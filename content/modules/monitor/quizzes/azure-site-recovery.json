@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "azure-site-recovery",
+  "questions": [
+    {
+      "question": "Your organization requires that no more than 15 minutes of data can be lost in a disaster, and services must be back online within 2 hours. What are these two values called?",
+      "options": [
+        "RTO = 15 minutes, RPO = 2 hours",
+        "RPO = 15 minutes, RTO = 2 hours",
+        "SLA = 15 minutes, RTO = 2 hours",
+        "RPO = 2 hours, RTO = 15 minutes"
+      ],
+      "answer": 1,
+      "explanation": "RPO (Recovery Point Objective) is the acceptable data loss measured backward in time (15 minutes). RTO (Recovery Time Objective) is the acceptable downtime until the service is restored (2 hours)."
+    },
+    {
+      "question": "You are replicating an Azure VM to a secondary region. Which component installed on the VM captures disk writes and forwards them to the cache storage account?",
+      "options": [
+        "The Azure Monitor Agent",
+        "The mobility service (mobility agent)",
+        "The MARS agent",
+        "The VMM server"
+      ],
+      "answer": 1,
+      "explanation": "The mobility service, pushed automatically when you enable replication, captures disk writes on each protected VM and sends them to the cache storage account, which feeds the target storage in the secondary region."
+    },
+    {
+      "question": "You want to validate your disaster recovery setup by bringing up replicas in the secondary region without affecting production. Which operation should you run?",
+      "options": [
+        "Planned failover",
+        "Unplanned failover",
+        "Test failover into an isolated vNet",
+        "Commit"
+      ],
+      "answer": 2,
+      "explanation": "Test failover creates VMs in a separate test network without affecting the source VMs or replication. After verification you run cleanup test failover."
+    },
+    {
+      "question": "Why should a test failover use a separate virtual network rather than the production DR network in the target region?",
+      "options": [
+        "Test failover only works with vNets that have NSGs",
+        "To avoid IP address conflicts and disruption to the production DR network",
+        "Because test failover VMs cannot be deleted from the production vNet",
+        "Because the test vNet is where the cache storage account lives"
+      ],
+      "answer": 1,
+      "explanation": "Test failover VMs use the same IP configuration as the source VMs; placing them in the production network causes IP conflicts and real disruptions. Use an isolated test vNet."
+    },
+    {
+      "question": "A real disaster affects the primary region. Which failover type should you run, and what happens to the source VMs?",
+      "options": [
+        "Planned failover; source VMs perform a final sync and shut down",
+        "Test failover; source VMs are unaffected",
+        "Unplanned failover; source VMs are unavailable and the replicas start from the latest recovered point",
+        "Commit; source VMs are deleted"
+      ],
+      "answer": 2,
+      "explanation": "Unplanned failover is for real outages where the source region is unavailable. Replicas start in the secondary region from the latest recovered point, accepting data loss up to the RPO."
+    },
+    {
+      "question": "During failback you need a database VM to start before the web VMs, with a script updating connection strings in between. Which ASR feature orchestrates this?",
+      "options": [
+        "A recovery plan with ordered groups",
+        "An alert processing rule",
+        "A replication policy",
+        "Availability zones"
+      ],
+      "answer": 0,
+      "explanation": "Recovery plans group VMs into ordered groups with manual or scripted steps between them, automating boot order and dependencies to reduce RTO."
+    },
+    {
+      "question": "What must you do after a failover job completes to make the replica VMs in the secondary region authoritative?",
+      "options": [
+        "Run a test failover",
+        "Commit the failover",
+        "Delete the cache storage account",
+        "Recreate the replication policy"
+      ],
+      "answer": 1,
+      "explanation": "A failover isn't finalized until you commit. Commit makes the target VMs authoritative; then you can reprotect/fail back when the source region recovers."
+    },
+    {
+      "question": "Which statement best describes the difference between Azure Backup and Azure Site Recovery?",
+      "options": [
+        "Backup restores data from points in time; ASR keeps workloads running via replication and failover",
+        "Backup replicates VMs to another region; ASR restores individual files",
+        "They are the same service with different pricing tiers",
+        "Backup requires a mobility agent; ASR uses snapshots only"
+      ],
+      "answer": 0,
+      "explanation": "Azure Backup protects data with recovery points (VM, disk, file restores). Azure Site Recovery protects workload availability by replicating VMs and failing them over to a secondary region. Mature designs use both."
+    }
+  ]
+}

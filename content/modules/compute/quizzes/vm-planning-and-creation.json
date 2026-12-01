@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "vm-planning-and-creation",
+  "questions": [
+    {
+      "question": "You have a dev/test server that idles at 5% CPU most of the day but occasionally spikes to 100% for short periods. You want the lowest possible cost. Which VM series should you choose?",
+      "options": [
+        "D-series general purpose",
+        "B-series burstable",
+        "E-series memory optimized",
+        "F-series compute optimized"
+      ],
+      "answer": 1,
+      "explanation": "B-series is designed for workloads with low average CPU usage that burst occasionally. It accumulates burst credits when idle and spends them during spikes, making it the cheapest fit for this pattern."
+    },
+    {
+      "question": "A database workload needs independently resizable IOPS and throughput and sub-millisecond latency, attached as a data disk. Which disk type should you use?",
+      "options": [
+        "Standard SSD",
+        "Premium SSD",
+        "Ultra Disk",
+        "Standard HDD"
+      ],
+      "answer": 2,
+      "explanation": "Ultra Disk offers the highest IOPS/throughput with independently configurable values at runtime and sub-millisecond latency. Premium SSD v2 is similar but Ultra is the top-tier option for extreme performance."
+    },
+    {
+      "question": "Which managed disk types can be used as an OS disk?",
+      "options": [
+        "Standard HDD, Standard SSD, Premium SSD, Ultra Disk",
+        "Standard HDD, Standard SSD and Premium SSD only",
+        "Premium SSD and Ultra Disk only",
+        "Premium SSD and Premium SSD v2 only"
+      ],
+      "answer": 1,
+      "explanation": "Ultra Disk and Premium SSD v2 are data-disk-only. OS disks can be Standard HDD, Standard SSD or Premium SSD."
+    },
+    {
+      "question": "You need to run RDP/SSH sessions to a set of VMs that have no public IP addresses, with no inbound management ports open. What should you deploy?",
+      "options": [
+        "A jumpbox VM with a public IP",
+        "Azure Bastion in the same VNet",
+        "An NSG rule allowing port 3389 from the internet",
+        "Azure Application Gateway"
+      ],
+      "answer": 1,
+      "explanation": "Azure Bastion provides browser-based RDP/SSH over TLS from the Azure portal, with no public IP on the VMs and no exposed management ports."
+    },
+    {
+      "question": "What is the minimum size (recommended) and required name of the subnet used to deploy Azure Bastion?",
+      "options": [
+        "AzureBastionSubnet, /26",
+        "BastionSubnet, /28",
+        "AzureBastionSubnet, /24",
+        "GatewaySubnet, /27"
+      ],
+      "answer": 0,
+      "explanation": "The subnet must be named exactly AzureBastionSubnet; a /26 is the recommended minimum size. GatewaySubnet is for VPN gateways, not Bastion."
+    },
+    {
+      "question": "You deploy a VM named 'financialappserver02' running Windows Server. What problem will occur?",
+      "options": [
+        "The deployment will fail because names cannot exceed 15 characters",
+        "The Azure resource name and the Windows computer name will differ, since Windows hostnames are limited to 15 characters",
+        "Windows will rename itself automatically to match the resource name",
+        "Nothing; Windows supports 64-character hostnames"
+      ],
+      "answer": 1,
+      "explanation": "Windows (NetBIOS) computer names are limited to 15 characters. Azure truncates the computer name but the resource keeps the full name, so they will not match."
+    },
+    {
+      "question": "A stateless CI build agent VM must boot with near-zero OS disk latency, cost nothing for storage, and can tolerate losing the OS disk when the VM is stopped. What should you use?",
+      "options": [
+        "Ultra Disk OS disk",
+        "Premium SSD with read-only caching",
+        "Ephemeral OS disk",
+        "Standard HDD with a nightly snapshot"
+      ],
+      "answer": 2,
+      "explanation": "An ephemeral OS disk lives on the VM's local storage: near-zero latency, no storage cost, and it is wiped on stop/deallocate — ideal for stateless agents."
+    },
+    {
+      "question": "You run `New-AzVM` in PowerShell without specifying a VNet or subnet. What happens?",
+      "options": [
+        "The command fails with a validation error",
+        "The VM is created without any network interface",
+        "A new VNet and subnet are created automatically and the VM is placed in them",
+        "The VM is placed in the default VNet of the subscription"
+      ],
+      "answer": 2,
+      "explanation": "New-AzVM silently creates a new VNet/subnet (and public IP) when none is specified — a common source of unexpected network sprawl."
+    }
+  ]
+}

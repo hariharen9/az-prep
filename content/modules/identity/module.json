@@ -1,0 +1,17 @@
+{
+  "id": "identity",
+  "title": "Microsoft Entra ID: Users, Groups & Identity",
+  "subtitle": "Manage identities — the #1 exam domain",
+  "description": "Create and manage users, groups and administrative units in Microsoft Entra ID, configure user settings, secure identity with MFA and security defaults, and add guest users via B2B collaboration.",
+  "order": 2,
+  "icon": "🪪",
+  "examWeight": "20–25% of the exam",
+  "topics": [
+    "Entra ID tenants & users",
+    "Security & Microsoft 365 groups",
+    "Dynamic groups",
+    "Administrative units",
+    "User settings & MFA",
+    "External/guest users"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "networking",
+  "title": "Virtual Networking",
+  "subtitle": "VNets, security, connectivity, DNS and load balancing",
+  "description": "Design and implement Azure virtual networks, control traffic with NSGs and ASGs, connect networks with peering and hybrid gateways, configure Azure DNS, distribute traffic with load balancers and Application Gateway, and troubleshoot connectivity.",
+  "order": 6,
+  "icon": "🌐",
+  "examWeight": "~25–30% of the exam",
+  "topics": [
+    "VNets & subnets",
+    "NSGs & ASGs",
+    "Peering & private endpoints",
+    "Azure DNS",
+    "VPN Gateway & ExpressRoute",
+    "Load balancing & troubleshooting"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "lessonSlug": "vnets-and-subnets",
+  "questions": [
+    {
+      "question": "How many usable IP addresses does a subnet with prefix 10.0.1.0/26 have in Azure?",
+      "options": [
+        "64",
+        "62",
+        "59",
+        "61"
+      ],
+      "answer": 2,
+      "explanation": "A /26 contains 64 addresses; Azure reserves 5 in every subnet (network, gateway, 2x DNS, broadcast), leaving 59 usable."
+    },
+    {
+      "question": "You need to create 50 subnets inside a VNet whose address space is 10.10.0.0/16, each supporting at least 60 usable addresses. Which subnet size fits?",
+      "options": [
+        "/27 (32 addresses)",
+        "/26 (64 addresses)",
+        "/25 (128 addresses)",
+        "/24 (256 addresses)"
+      ],
+      "answer": 2,
+      "explanation": "60 usable hosts plus the 5 reserved addresses requires more than 64 total addresses, so /26 (59 usable) is insufficient. A /25 provides 128 total (123 usable), and 2^(25-16) = 512 subnets fit in a /16 — comfortably more than 50."
+    },
+    {
+      "question": "What is the name of the special subnet required for a VPN gateway, and what is its minimum recommended size?",
+      "options": [
+        "GatewaySubnet, /26",
+        "AzureGatewaySubnet, /28",
+        "GatewaySubnet, /27",
+        "VpnSubnet, /24"
+      ],
+      "answer": 2,
+      "explanation": "The subnet must be named exactly GatewaySubnet; /27 or larger is the recommended minimum, and no VMs or NSGs should be attached to it."
+    },
+    {
+      "question": "Which statement about delegated subnets is true?",
+      "options": [
+        "A delegated subnet can host multiple different PaaS services simultaneously",
+        "A delegated subnet is dedicated to a single PaaS service, but that service can use multiple delegated subnets",
+        "Delegation allows any resource type to coexist with VMs in the same subnet",
+        "Delegation is only available for Azure SQL databases"
+      ],
+      "answer": 1,
+      "explanation": "Delegation grants a specific PaaS service exclusive use of a subnet; one service can use multiple delegated subnets, but no other resources may share them."
+    },
+    {
+      "question": "Your VNet uses 10.20.0.0/16. A subnet 10.20.5.0/24 exists and a VM is attached. Which operation is allowed without overlap concerns?",
+      "options": [
+        "Resize the subnet to 10.20.5.0/23 immediately",
+        "Add address space 10.21.0.0/16 to the VNet",
+        "Change the VNet address space to 10.20.0.0/15 while a peer exists on 10.20.128.0/17",
+        "Add address space 10.20.64.0/18 overlapping the existing subnet"
+      ],
+      "answer": 1,
+      "explanation": "You can add new, non-overlapping address spaces to a VNet at any time. Resizing a subnet with attached NICs is not supported, and any overlap with subnets, peered VNets or on-prem ranges is rejected."
+    },
+    {
+      "question": "Which statement about VNets is correct?",
+      "options": [
+        "A VNet spans multiple Azure regions by default",
+        "A VNet is confined to a single Azure region",
+        "VNets automatically allow traffic between each other in the same subscription",
+        "Resources are deployed directly into the VNet without subnets"
+      ],
+      "answer": 1,
+      "explanation": "A VNet is regional. Cross-region connectivity requires peering, VPN or ExpressRoute. VNets do not communicate by default, and all resources must be deployed into subnets."
+    },
+    {
+      "question": "You plan subnets for 100 VMs. What is the smallest Azure subnet size that fits them comfortably?",
+      "options": [
+        "/26 - 64 addresses",
+        "/25 - 128 addresses",
+        "/24 - 256 addresses",
+        "/27 - 32 addresses"
+      ],
+      "answer": 1,
+      "explanation": "100 VMs need 105 addresses including the 5 reserved. A /25 provides 128 addresses (123 usable), which fits. A /26 (64 total, 59 usable) does not."
+    }
+  ]
+}

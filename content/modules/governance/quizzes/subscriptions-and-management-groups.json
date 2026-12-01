@@ -1,0 +1,88 @@
+{
+  "lessonSlug": "subscriptions-and-management-groups",
+  "questions": [
+    {
+      "question": "What are the two fundamental boundaries a subscription provides in Azure?",
+      "options": [
+        "A regional boundary and an availability boundary",
+        "A billing boundary and an access (management) boundary",
+        "A network boundary and a security boundary",
+        "A compliance boundary and a data-residency boundary"
+      ],
+      "answer": 1,
+      "explanation": "A subscription is both a billing boundary (who pays and how usage is reported) and an access boundary (the management boundary for RBAC and admin settings)."
+    },
+    {
+      "question": "Your tenant uses a management group hierarchy. What is the maximum depth of management group levels, excluding the subscription and resource group levels?",
+      "options": ["4", "6", "10", "8"],
+      "answer": 1,
+      "explanation": "The management group hierarchy supports up to 6 levels of depth, not including the subscription level and resource group level."
+    },
+    {
+      "question": "You move a virtual machine from resource group RG-A to resource group RG-B in the same subscription. Users who could access the VM can no longer do so. What is the most likely cause?",
+      "options": [
+        "The VM's public IP was released during the move",
+        "The users had a role assignment on RG-A, and role assignments on the source resource group do not move with the resource",
+        "The VM was recreated and lost its identity",
+        "The resource group tags blocked access"
+      ],
+      "answer": 1,
+      "explanation": "The resource itself moves intact, but RBAC assignments granted at the source resource group do not follow it. You must reassign roles at the destination scope."
+    },
+    {
+      "question": "A company has subscriptions in two Microsoft Entra tenants. What must be true to move a resource from a resource group in Subscription A (Tenant 1) to a resource group in Subscription B (Tenant 2)?",
+      "options": [
+        "Nothing special — cross-tenant moves are always allowed",
+        "Both subscriptions must first be in the same Microsoft Entra tenant",
+        "The resources must be deleted and recreated manually; moves are impossible",
+        "Both subscriptions must be in the same region"
+      ],
+      "answer": 1,
+      "explanation": "Moving resources across subscriptions requires both subscriptions to belong to the same tenant. Otherwise you must first transfer the subscription's directory."
+    },
+    {
+      "question": "Which elements can be part of a management group hierarchy?",
+      "options": [
+        "Management groups, subscriptions, resource groups, and resources",
+        "Only management groups and subscriptions",
+        "Only subscriptions and resource groups",
+        "Management groups, resource groups, and resources"
+      ],
+      "answer": 1,
+      "explanation": "The hierarchy contains only management groups and subscriptions. Resource groups and resources live inside subscriptions and are not members of the MG hierarchy."
+    },
+    {
+      "question": "You move a subscription from management group Corp to management group Sandbox. What happens to the resources inside the subscription?",
+      "options": [
+        "They are redeployed automatically with brief downtime",
+        "They are deleted and must be moved manually",
+        "Nothing — resources are unaffected; only inherited policy and RBAC assignments change",
+        "All resources lose their tags"
+      ],
+      "answer": 2,
+      "explanation": "Moving a subscription between management groups is a metadata-only operation. Resources are unaffected, but the subscription starts inheriting the new branch's policy and RBAC assignments."
+    },
+    {
+      "question": "A deployment fails with an error indicating the subscription exceeded its vCPU quota for a VM family in a region. What should you do?",
+      "options": [
+        "Delete unused resources only — quota cannot be increased",
+        "Create a new subscription and deploy there",
+        "Request a quota increase in the Quotas blade or via a support request (Service and subscription limits)",
+        "Move the subscription to a different management group"
+      ],
+      "answer": 2,
+      "explanation": "Quota increases are requested per subscription/region/family in the Quotas blade (portal) or through a support request of type 'Service and subscription limits (quotas)'. Many are auto-approved and free."
+    },
+    {
+      "question": "Which permissions are required to move a subscription between management groups?",
+      "options": [
+        "Reader on the tenant root only",
+        "Owner on the subscription only",
+        "Appropriate permissions (e.g., Owner or Management Group Contributor) on BOTH the source and the target management group",
+        "Global Administrator in Microsoft Entra ID"
+      ],
+      "answer": 2,
+      "explanation": "You need write rights on both ends of the move — the source and the destination management group hierarchy."
+    }
+  ]
+}

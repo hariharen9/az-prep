@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "containers-aci-and-acr",
+  "questions": [
+    {
+      "question": "What is the fundamental difference between a container and a virtual machine?",
+      "options": [
+        "Containers virtualize hardware; VMs virtualize the OS",
+        "Containers share the host OS kernel and isolate processes; VMs run a full guest OS per instance",
+        "Containers always run on Linux; VMs always run on Windows",
+        "VMs start faster than containers"
+      ],
+      "answer": 1,
+      "explanation": "Containers virtualize the OS view and share the host kernel, giving MB-size images and second-level startup. VMs virtualize hardware with a full OS per instance."
+    },
+    {
+      "question": "Two containers must run on the same host, share a single public IP, communicate over localhost, and mount the same Azure Files share. What should you deploy?",
+      "options": [
+        "Two separate ACI container instances",
+        "One ACI container group with two containers and an Azure Files volume",
+        "An AKS cluster with two pods",
+        "Two App Service apps sharing a storage account"
+      ],
+      "answer": 1,
+      "explanation": "An ACI container group schedules containers on the same host with a shared network, IP, lifecycle and volumes (including Azure Files) — the classic sidecar pattern."
+    },
+    {
+      "question": "You need your container registry to replicate images to multiple regions so regional services pull from the closest replica. Which ACR SKU and feature do you need?",
+      "options": [
+        "Basic SKU with zone redundancy",
+        "Standard SKU with ACR Tasks",
+        "Premium SKU with geo-replication",
+        "Premium SKU with content trust"
+      ],
+      "answer": 2,
+      "explanation": "Geo-replication is a Premium-only ACR feature that mirrors the registry across regions."
+    },
+    {
+      "question": "You want to build a Docker image in Azure directly from a GitHub repository, triggered on every commit, with no local Docker installation. What should you use?",
+      "options": [
+        "docker build on an ACI instance",
+        "ACR Tasks (az acr task create) with a commit trigger",
+        "Azure Container Instances webhook",
+        "Azure Automation runbook"
+      ],
+      "answer": 1,
+      "explanation": "ACR Tasks builds images in Azure, with commit-triggered builds from Git repos, scheduled builds and multi-step tasks — no local Docker required."
+    },
+    {
+      "question": "For secure, per-identity access to an ACR from a VM using its managed identity, which approach should you take?",
+      "options": [
+        "Enable the admin user and distribute its credentials",
+        "Assign the AcrPull role to the managed identity and pull using Entra-based authentication",
+        "Store the registry password in Key Vault and read it at runtime",
+        "Use anonymous pull on a public registry"
+      ],
+      "answer": 1,
+      "explanation": "Entra ID auth (managed identities with AcrPull/AcrPush roles) is recommended. The admin user is a shared credential to avoid."
+    },
+    {
+      "question": "Which command sequence correctly pushes a locally built image to ACR?",
+      "options": [
+        "az acr login, docker tag webapp:v1 <registry>.azurecr.io/webapp:v1, docker push <registry>.azurecr.io/webapp:v1",
+        "docker login azurecr.io, docker push webapp:v1",
+        "az acr push --image webapp:v1",
+        "docker tag webapp:v1 acr/webapp:v1, docker push acr/webapp:v1"
+      ],
+      "answer": 0,
+      "explanation": "Images must be tagged with the registry's full login server name (<registry>.azurecr.io) before docker push will send them to ACR."
+    },
+    {
+      "question": "A batch container in ACI should run once and exit without being restarted. Which restartPolicy should you set?",
+      "options": [
+        "Always",
+        "OnFailure",
+        "Never",
+        "NoRestart"
+      ],
+      "answer": 2,
+      "explanation": "Never (or OnFailure) suits one-shot/batch jobs; Always is for long-running services that must be restarted when they exit."
+    },
+    {
+      "question": "Which ACI scenario justifies using ACI instead of AKS?",
+      "options": [
+        "A 40-microservice application requiring service mesh and rolling deployments",
+        "A monthly report job that runs for 20 minutes and must be billed only for those 20 minutes",
+        "A stateful database requiring persistent volumes with ReadWriteMany across nodes",
+        "A cluster that must scale to 500 nodes"
+      ],
+      "answer": 1,
+      "explanation": "ACI is ideal for short-lived, per-second-billed, serverless workloads. Long-lived orchestrated fleets, service meshes and stateful multi-node workloads belong in AKS."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "vm-extensions-and-automation",
+  "questions": [
+    {
+      "question": "You used the Custom Script Extension to install nginx on a VM, but the script failed to install the latest package. You update the script file in blob storage. What happens when the extension runs again with unchanged settings?",
+      "options": [
+        "The updated script runs, because it is downloaded fresh each time",
+        "The extension will not re-run the script unless the extension settings change",
+        "The extension automatically detects the file hash change and re-runs",
+        "The VM must be recreated for the extension to run again"
+      ],
+      "answer": 1,
+      "explanation": "The Custom Script Extension runs only once for a given configuration. To re-run it you must change the settings (e.g. a timestamp parameter) or remove and re-add the extension."
+    },
+    {
+      "question": "Which extension should you use to declaratively define a VM's desired configuration (Windows features, packages) and have Azure automatically remediate configuration drift?",
+      "options": [
+        "Custom Script Extension",
+        "PowerShell Desired State Configuration (DSC) extension",
+        "VMAccess extension",
+        "Application Health extension"
+      ],
+      "answer": 1,
+      "explanation": "DSC declares desired state and enforces it, remediating drift. The Custom Script Extension is a one-shot script runner."
+    },
+    {
+      "question": "Where should you place a storage account key that the Custom Script Extension needs, and why?",
+      "options": [
+        "In settings, because protectedSettings is only for Linux",
+        "In protectedSettings, because it is encrypted and not returned in plain text by queries",
+        "In the ARM template variables section, which is always encrypted",
+        "In an environment variable on the VM created with Run Command"
+      ],
+      "answer": 1,
+      "explanation": "protectedSettings is encrypted and not shown in plain-text queries (az vm extension show, portal). Secrets must never go in plain settings."
+    },
+    {
+      "question": "You pass a cloud-init YAML file as custom data to an Ubuntu VM. When does the configuration run?",
+      "options": [
+        "On every boot",
+        "Only once, during first boot/provisioning",
+        "Weekly via a built-in schedule",
+        "Only when manually invoked with az vm run-command"
+      ],
+      "answer": 1,
+      "explanation": "cloud-init consumes custom data during first boot only. Subsequent reboots do not re-apply it."
+    },
+    {
+      "question": "An application running on a VM must read configuration data from the Instance Metadata Service at any time during the VM's life, and the data must be updatable without recreating the VM. What should you use?",
+      "options": [
+        "Custom data",
+        "User data",
+        "Custom Script Extension",
+        "Azure Files share"
+      ],
+      "answer": 1,
+      "explanation": "User data is persisted on the VM resource, retrievable via IMDS at any time and updatable. Custom data is consumed only at first boot."
+    },
+    {
+      "question": "You deploy a VM in a deallocated (stopped) state via an ARM template that also includes a Custom Script Extension. What is the outcome?",
+      "options": [
+        "The extension installs successfully while the VM is stopped",
+        "The extension is queued and installs when the VM starts",
+        "The extension fails because the VM must be running to install extensions",
+        "The extension forces the VM to start automatically"
+      ],
+      "answer": 2,
+      "explanation": "The VM Agent must be running for extensions to install; a deallocated VM causes the extension deployment to fail."
+    },
+    {
+      "question": "Which agent collects logs and performance counters from a VM and routes them according to Data Collection Rules?",
+      "options": [
+        "Microsoft Monitoring Agent (MMA)",
+        "Azure Diagnostics extension (WAD/LAD)",
+        "Azure Monitor Agent (AMA)",
+        "Dependency agent"
+      ],
+      "answer": 2,
+      "explanation": "The Azure Monitor Agent is the current standard, configured through Data Collection Rules; MMA and the diagnostics extensions are legacy/deprecated."
+    },
+    {
+      "question": "You create a Linux VM for production. Which authentication method should you choose and why?",
+      "options": [
+        "Password, because it is easier to rotate",
+        "SSH keys, because they resist brute-force attacks and the private key never leaves your machine",
+        "Password, because SSH keys require Bastion",
+        "SSH keys stored on the VM by the Custom Script Extension"
+      ],
+      "answer": 1,
+      "explanation": "SSH public-key authentication is the recommended security practice: keys cannot be brute-forced like passwords and the private key stays with the client (or Key Vault)."
+    }
+  ]
+}

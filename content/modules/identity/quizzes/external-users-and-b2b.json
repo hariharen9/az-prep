@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "external-users-and-b2b",
+  "questions": [
+    {
+      "question": "How does a B2B collaboration guest user authenticate to your tenant's resources?",
+      "options": [
+        "With a password created by your administrator",
+        "With their own credentials from their home identity provider (home tenant, Microsoft account, Google, or email OTP)",
+        "Only with a shared service account",
+        "By syncing their account into your tenant via Entra Connect"
+      ],
+      "answer": 1,
+      "explanation": "B2B guests keep their existing identity — your tenant just holds a Guest object pointing at their external identity. You never manage their credentials (A), no shared accounts (C), and Entra Connect sync is for internal hybrid users (D)."
+    },
+    {
+      "question": "A guest was invited last week but reports they cannot access any resources. Their user object shows invitation state 'Pending acceptance'. What should you do?",
+      "options": [
+        "Delete and recreate the guest account",
+        "Resend the invitation so the guest can redeem it",
+        "Assign the Global Reader role to the guest",
+        "Change the guest's user type to Member"
+      ],
+      "answer": 1,
+      "explanation": "A pending (unredeemed) invitation means the guest never completed redemption — resending the invitation is the fix. Recreating (A) is unnecessary churn, roles (C) don't affect redemption, and changing user type (D) is irrelevant to an account that hasn't been accepted."
+    },
+    {
+      "question": "Which is the DEFAULT guest user access level in Microsoft Entra ID?",
+      "options": [
+        "Guests have the same access as members",
+        "Guests have limited access to properties and memberships of directory objects",
+        "Guests are restricted to viewing only their own directory objects",
+        "Guests cannot access the directory at all"
+      ],
+      "answer": 1,
+      "explanation": "Limited access is the default: guests see properties and memberships but cannot fully browse the directory. 'Same as members' (A) is the most permissive optional level, 'restricted' (C) is the most restrictive optional level, and D is not a real option."
+    },
+    {
+      "question": "A vendor's staff use Google identities. Which feature lets them sign in to your tenant after invitation?",
+      "options": [
+        "Password hash synchronization with Google",
+        "Google federation configured as an identity provider under External identities",
+        "Adding them as member users",
+        "Email one-time passcode is the only option for Google accounts"
+      ],
+      "answer": 1,
+      "explanation": "External identities supports Google federation as an identity provider. PHS (A) is an on-premises AD sync technology, not a Google bridge; converting to members (C) doesn't give them credentials; and while email OTP (D) can serve guests without any identity, Google federation is the direct answer."
+    },
+    {
+      "question": "The security team wants inactive guest users automatically removed from the Vendors group every quarter unless reviewers confirm otherwise. What should you configure?",
+      "options": [
+        "A bulk delete of all guests each quarter",
+        "An access review on the group scoped to Guest users only, with auto-apply results set to remove access",
+        "A Conditional Access policy blocking guests after 90 days",
+        "Set the group membership type to dynamic"
+      ],
+      "answer": 1,
+      "explanation": "Access reviews with recurrence, 'Guest users only' scope, and auto-apply of results do exactly this (Entra ID P2 required). Bulk delete (A) isn't automatic or conditional; Conditional Access (C) blocks sign-ins, not group membership; dynamic membership (D) rules can't judge 'activity'."
+    },
+    {
+      "question": "Which license is required for users to create and respond to access reviews of guest users?",
+      "options": [
+        "Microsoft Entra ID Free",
+        "Microsoft Entra ID P1",
+        "Microsoft Entra ID P2",
+        "No license — access reviews are free"
+      ],
+      "answer": 2,
+      "explanation": "Access reviews are an Identity Governance feature requiring Entra ID P2 (for creators/reviewers of guest reviews). P1 covers dynamic groups and Conditional Access but not access reviews."
+    },
+    {
+      "question": "Which Azure CLI/REST call sends a B2B invitation?",
+      "options": [
+        "az ad user create with --user-type Guest",
+        "POST to https://graph.microsoft.com/v1.0/invitations via az rest",
+        "az ad group member add with the guest's email",
+        "az account create-invitation"
+      ],
+      "answer": 1,
+      "explanation": "B2B invitations go through the Microsoft Graph invitations endpoint (POST /invitations), callable via `az rest` or `New-MgInvitation` in PowerShell. Creating a user directly (A) doesn't send an invitation, adding to a group (C) presumes an existing guest object, and `az account create-invitation` (D) doesn't exist."
+    },
+    {
+      "question": "You need to onboard 50 partner guests at once. Which feature is designed for this?",
+      "options": [
+        "Bulk invite with the downloadable CSV template under Users > Bulk operations",
+        "Access review with quarterly recurrence",
+        "External collaboration settings allow-list",
+        "Per-user MFA in bulk"
+      ],
+      "answer": 0,
+      "explanation": "Bulk invite uses a CSV template (invited user email, display name, redirect URL) to send many invitations at once. Access reviews (B) remove stale access rather than onboarding, the allow-list (C) restricts which domains may be invited, and bulk MFA (D) is unrelated to invitations."
+    }
+  ]
+}

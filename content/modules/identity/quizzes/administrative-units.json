@@ -1,0 +1,82 @@
+{
+  "lessonSlug": "administrative-units",
+  "questions": [
+    {
+      "question": "IT staff in the Sydney branch should be able to reset passwords and edit profiles only for Sydney's users. What should you configure?",
+      "options": [
+        "An Azure management group scoped to Sydney resources",
+        "An administrative unit containing Sydney users, with the Helpdesk Administrator and User Administrator roles assigned at AU scope",
+        "Tenant-wide Helpdesk Administrator role for Sydney staff",
+        "A security group granting Sydney staff Global Reader"
+      ],
+      "answer": 1,
+      "explanation": "AUs scope Entra directory roles to a subset of users — exactly this scenario. Management groups (A) organize Azure subscriptions, not identity objects; tenant-wide roles (C) exceed the requirement; 'Global Reader via group' (D) is read-only and still tenant-wide."
+    },
+    {
+      "question": "Which objects can be placed inside an administrative unit?",
+      "options": [
+        "Users only",
+        "Users and groups only",
+        "Users, groups, and devices",
+        "Users, groups, devices, and Azure subscriptions"
+      ],
+      "answer": 2,
+      "explanation": "AUs contain users, groups, and devices. Azure subscriptions belong to management groups (D), which is the classic distractor pairing AUs with management groups."
+    },
+    {
+      "question": "What is the key property of a restricted management administrative unit?",
+      "options": [
+        "Objects inside can be modified only by admins scoped to that AU (plus Global Admin/Privileged Role Admin)",
+        "Objects inside cannot sign in from outside the corporate network",
+        "Objects inside are excluded from all Conditional Access policies",
+        "Objects inside cannot be members of groups"
+      ],
+      "answer": 0,
+      "explanation": "Restricted management blocks tenant-wide role admins (e.g., a regular User Administrator) from modifying the contained objects — only AU-scoped and top-privileged roles work. Sign-in policy (B), CA exclusion (C), and group membership (D) are not what restricted management does."
+    },
+    {
+      "question": "How do administrative units and Azure management groups differ?",
+      "options": [
+        "AUs scope Entra directory roles over identity objects; management groups organize subscriptions for policy and RBAC inheritance",
+        "AUs organize subscriptions; management groups organize users",
+        "They are two names for the same feature",
+        "Management groups can contain AUs to create a unified hierarchy"
+      ],
+      "answer": 0,
+      "explanation": "AUs live in the directory layer (users/groups/devices + directory roles); management groups live in the Azure resource layer (subscriptions + Azure RBAC/Policy). They are separate systems that cannot nest into each other."
+    },
+    {
+      "question": "A user was accidentally removed from an administrative unit. What happens to the user?",
+      "options": [
+        "The user is deleted from the tenant",
+        "The user remains in the tenant but is no longer within that AU's role scope",
+        "The user loses all role assignments tenant-wide",
+        "The user is moved to the Deleted users view"
+      ],
+      "answer": 1,
+      "explanation": "Removing a user from an AU only removes them from that AU's role scope — the account itself is untouched. Deletion (A/D) never happens from AU membership changes, and tenant-wide assignments (C) are unaffected."
+    },
+    {
+      "question": "Which role CANNOT be assigned at administrative unit scope?",
+      "options": [
+        "Helpdesk Administrator",
+        "Password Administrator",
+        "Global Administrator",
+        "User Administrator"
+      ],
+      "answer": 2,
+      "explanation": "Global Administrator is inherently tenant-wide and cannot be scoped to an AU. Helpdesk, Password, and User Administrator are among the roles that support AU scoping."
+    },
+    {
+      "question": "What is the AD DS concept that administrative units most closely resemble?",
+      "options": [
+        "Group Policy Objects",
+        "Organizational Units",
+        "Domains",
+        "Security groups"
+      ],
+      "answer": 1,
+      "explanation": "AUs are the Entra ID analog of AD DS OUs — containers used to delegate administration over subsets of objects. But AUs carry no Group Policy; delegation happens through scoped directory roles."
+    }
+  ]
+}

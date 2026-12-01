@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "network-security-groups",
+  "questions": [
+    {
+      "question": "Inbound traffic to a VM is evaluated by an NSG on the subnet and an NSG on the NIC. What must be true for the traffic to be allowed?",
+      "options": [
+        "Only the subnet NSG must allow it",
+        "Only the NIC NSG must allow it",
+        "Both the subnet NSG and the NIC NSG must allow it",
+        "Either NSG can allow it"
+      ],
+      "answer": 2,
+      "explanation": "For inbound traffic, the subnet NSG is evaluated first, then the NIC NSG. Both must allow the traffic. Outbound is evaluated NIC first, then subnet."
+    },
+    {
+      "question": "An NSG contains: rule A (priority 100, Deny, port 80), rule B (priority 200, Allow, port 80), and the default DenyAllInBound (65500). A request to port 80 arrives. What happens?",
+      "options": [
+        "Allowed by rule B",
+        "Allowed by the default rule",
+        "Denied by rule A",
+        "Blocked because priorities conflict"
+      ],
+      "answer": 2,
+      "explanation": "Rules are processed lowest priority first and the first match wins. Rule A at priority 100 matches first and denies the traffic — rule B and the default rule are never evaluated."
+    },
+    {
+      "question": "A newly created VM cannot be reached via RDP from the internet. No custom NSG rules have been added. What is the most likely cause?",
+      "options": [
+        "The VM does not have a private IP",
+        "The default DenyAllInBound rule blocks inbound RDP",
+        "The default rules block outbound RDP replies",
+        "The subnet has no service endpoint"
+      ],
+      "answer": 1,
+      "explanation": "The default NSG posture denies all inbound and allows all outbound. You must add an allow rule with a priority lower than 65500 permitting RDP (3389) from your chosen source."
+    },
+    {
+      "question": "Which service tag includes traffic from peered VNets and on-premises networks connected via gateway?",
+      "options": [
+        "Internet",
+        "AzureLoadBalancer",
+        "VirtualNetwork",
+        "AzureCloud"
+      ],
+      "answer": 2,
+      "explanation": "The VirtualNetwork service tag covers the VNet itself, all peered VNets, and on-premises networks reachable through gateways."
+    },
+    {
+      "question": "You want NSG rules that reference logical groups of VMs by role instead of IP addresses. What should you use?",
+      "options": [
+        "Service tags",
+        "Application security groups",
+        "Delegated subnets",
+        "Private endpoints"
+      ],
+      "answer": 1,
+      "explanation": "Application security groups (ASGs) group NICs logically. NSG rules reference the group names, so rules survive IP changes and new VMs just join the group."
+    },
+    {
+      "question": "Which restriction applies to NICs assigned to an application security group?",
+      "options": [
+        "They must all be in the same VNet region",
+        "They must all have static public IPs",
+        "They must be in different subscriptions",
+        "They must use accelerated networking"
+      ],
+      "answer": 0,
+      "explanation": "All NICs in an ASG must be in the same Azure region as the ASG, and NSGs using ASG-based rules must also be in that region."
+    },
+    {
+      "question": "You added an allow rule but traffic is still blocked. Which Network Watcher feature shows the merged NSG rules actually applied to the NIC?",
+      "options": [
+        "Next hop",
+        "Packet capture",
+        "Effective security rules",
+        "Connection monitor"
+      ],
+      "answer": 2,
+      "explanation": "Effective security rules shows the merged result of the NIC NSG, subnet NSG and default rules — the authoritative view of what Azure enforces. Priority conflicts and wrong-level rules are visible there."
+    },
+    {
+      "question": "What do NSG flow logs provide?",
+      "options": [
+        "Full packet payloads for forensic analysis",
+        "Metadata records of allowed and denied flows through an NSG, analyzable with traffic analytics",
+        "Automatic NSG rule recommendations that are applied immediately",
+        "DNS query logs for the VNet"
+      ],
+      "answer": 1,
+      "explanation": "Flow logs capture flow metadata (5-tuple, decision, byte counts) to a storage account, optionally enriched by traffic analytics in Log Analytics. Full payloads come from packet capture instead."
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "rbac-fundamentals",
+  "questions": [
+    {
+      "question": "What are the four components of an Azure RBAC role assignment?",
+      "options": [
+        "User, password, subscription, region",
+        "Security principal, role definition, scope, and the binding between them",
+        "Tenant, subscription, resource group, resource",
+        "Actions, NotActions, DataActions, AssignableScopes"
+      ],
+      "answer": 1,
+      "explanation": "An assignment binds a security principal (user, group, service principal, managed identity) to a role definition at a scope."
+    },
+    {
+      "question": "A user needs to create and delete user accounts and reset passwords. Which role should you assign?",
+      "options": [
+        "Owner at the subscription scope",
+        "User Access Administrator at the tenant root",
+        "User Administrator in Microsoft Entra ID",
+        "Contributor at the subscription scope"
+      ],
+      "answer": 2,
+      "explanation": "Managing directory objects (users, passwords) is a Microsoft Entra role responsibility — User Administrator. Azure RBAC roles never grant directory permissions."
+    },
+    {
+      "question": "What is the difference between Owner and Contributor?",
+      "options": [
+        "Owner can manage resources; Contributor can only read",
+        "Owner can also grant access to others (manage role assignments); Contributor cannot",
+        "They are identical; Owner is just the legacy name",
+        "Contributor can grant access; Owner cannot"
+      ],
+      "answer": 1,
+      "explanation": "Owner = Contributor + ability to manage access (add/remove role assignments). Contributor manages all resources but cannot delegate access."
+    },
+    {
+      "question": "A Global Administrator needs to grant other administrators access to all Azure subscriptions in the tenant. What should the Global Admin do first?",
+      "options": [
+        "Assign the Owner role to themselves at the subscription scope",
+        "Elevate access in Microsoft Entra ID (Access management for Azure resources), which grants User Access Administrator on the tenant root management group",
+        "Create a custom role with all actions",
+        "Assign the Global Administrator role to the other admins"
+      ],
+      "answer": 1,
+      "explanation": "By default Global Administrators have no Azure resource access. Elevation in Entra ID properties grants User Access Administrator at the tenant root, letting them manage access to all subscriptions."
+    },
+    {
+      "question": "You assign the Reader role to a user at the subscription scope. What can the user do in a resource group inside that subscription?",
+      "options": [
+        "Nothing — assignments do not cross scope levels",
+        "View all resources in the resource group, through inheritance",
+        "Create resources but not delete them",
+        "Only view resources created after the assignment"
+      ],
+      "answer": 1,
+      "explanation": "Role assignments are inherited down the scope hierarchy: management group → subscription → resource group → resource."
+    },
+    {
+      "question": "A user cannot delete a resource even though they have the Owner role at the subscription. Access control (IAM) shows a deny assignment blocking the delete operation. Who created this deny assignment?",
+      "options": [
+        "The subscription Owner created it manually",
+        "Azure applied it, for example via an Azure Blueprint or a managed application — deny assignments cannot be created by users",
+        "Microsoft support must be contacted to remove it; it appears automatically",
+        "Microsoft Entra ID created it when the user was added to a group"
+      ],
+      "answer": 1,
+      "explanation": "Deny assignments are created and managed only by Azure (Blueprints, managed apps, Azure-managed resources) and override all role assignments, including Owner."
+    },
+    {
+      "question": "An application running on a virtual machine needs to read blobs in a storage account without storing any credentials. What should you configure?",
+      "options": [
+        "Assign Contributor to the VM's resource group",
+        "Create a service principal with a client secret and store it in a key vault",
+        "Enable a managed identity on the VM and assign Storage Blob Data Reader to that identity",
+        "Add the VM's IP address to the storage account firewall"
+      ],
+      "answer": 2,
+      "explanation": "A managed identity provides an Azure-managed credential with no secrets to store, and a data-plane role (Storage Blob Data Reader) grants blob read access via Microsoft Entra credentials."
+    },
+    {
+      "question": "You assign a role to a user in the portal, but the user still reports no access a few seconds later. What is the expected behavior?",
+      "options": [
+        "The assignment failed and must be repeated",
+        "Role assignments can take several minutes to propagate; verify with Check access after a short wait",
+        "The user must be reassigned at the resource group level instead",
+        "The subscription must be moved to a management group first"
+      ],
+      "answer": 1,
+      "explanation": "New role assignments typically take a few minutes to become effective. The Check access tab in Access control (IAM) shows effective access, including inherited assignments."
+    }
+  ]
+}

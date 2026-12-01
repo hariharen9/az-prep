@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "virtual-machine-scale-sets",
+  "questions": [
+    {
+      "question": "You need a scale set whose VMs can use different sizes and attach data disks per VM, with each VM managed like a standard VM. Which orchestration mode should you choose?",
+      "options": [
+        "Uniform",
+        "Flexible",
+        "Overprovisioned",
+        "Rolling"
+      ],
+      "answer": 1,
+      "explanation": "Flexible orchestration treats instances as first-class VMs: mixed sizes, per-VM disks and standard VM features. Uniform requires identical VMs from one profile."
+    },
+    {
+      "question": "What does overprovisioning do when a uniform scale set deploys new capacity?",
+      "options": [
+        "Deploys about 10% extra VMs and deletes the surplus once enough succeed, without billing for the deleted ones",
+        "Allocates 10% more disk space than requested",
+        "Keeps 10% of instances always deallocated for emergencies",
+        "Bills you for 10% extra instances permanently"
+      ],
+      "answer": 0,
+      "explanation": "Overprovisioning spins up extra instances to improve provisioning success rates, then removes the surplus. The deleted overprovisioned VMs are not billed."
+    },
+    {
+      "question": "Your compliance policy requires that image updates to scale set instances apply only during approved maintenance windows. Which upgrade policy should you choose?",
+      "options": [
+        "Automatic",
+        "Rolling",
+        "Manual",
+        "Overprovisioned"
+      ],
+      "answer": 2,
+      "explanation": "With the Manual policy, existing instances are unchanged until you explicitly run update-instances, letting you control exactly when upgrades happen."
+    },
+    {
+      "question": "In an autoscale rule, what is the purpose of the cool-down period?",
+      "options": [
+        "It delays the first scale action until the threshold has been exceeded for the specified time",
+        "It prevents another scale action from firing immediately after one completes, avoiding flapping",
+        "It sets the minimum time a VM must run before it can be scaled in",
+        "It throttles autoscale API calls to avoid rate limits"
+      ],
+      "answer": 1,
+      "explanation": "Cool-down is the wait after a scale action before the same rule can trigger again, preventing rapid scale out/in oscillation (flapping)."
+    },
+    {
+      "question": "You need to autoscale a VMSS based on the application's memory usage. What must you do first?",
+      "options": [
+        "Nothing; memory is a default host metric",
+        "Install the Azure Monitor/diagnostics agent to expose guest-level memory metrics",
+        "Switch the orchestration mode to Flexible",
+        "Disable overprovisioning"
+      ],
+      "answer": 1,
+      "explanation": "Host-level metrics like Percentage CPU work out of the box, but memory is a guest-level metric requiring the diagnostics/monitor agent installed on the instances."
+    },
+    {
+      "question": "Which command creates a scale set whose instances are distributed across three availability zones?",
+      "options": [
+        "az vmss create --zones 1 2 3",
+        "az vmss create --availability-set zones",
+        "az vmss zone-balance --zones 1,2,3",
+        "az vm create --zone all"
+      ],
+      "answer": 0,
+      "explanation": "az vmss create --zones 1 2 3 spreads instances across zones automatically (zoneBalance controls strict vs best-effort spreading)."
+    },
+    {
+      "question": "A rolling upgrade is configured with default settings. During the update, what ensures users are not routed to instances that are being upgraded or are unhealthy?",
+      "options": [
+        "The load balancer health probes remove unhealthy instances from rotation",
+        "Autoscale deletes and recreates failing instances",
+        "The upgrade pauses the entire scale set until all instances are updated",
+        "Instances keep serving traffic during the upgrade"
+      ],
+      "answer": 0,
+      "explanation": "Rolling upgrades work with load balancer health probes (and optionally the Application Health extension): unhealthy/updating instances are taken out of rotation batch by batch."
+    },
+    {
+      "question": "Your scale set instances need to access Key Vault without storing secrets. What should you enable?",
+      "options": [
+        "A service principal password stored in app settings",
+        "System-assigned managed identity on the scale set",
+        "An SSH key on each instance",
+        "Overprovisioning with extension installation"
+      ],
+      "answer": 1,
+      "explanation": "A system-assigned managed identity applies to every instance in the set, letting them authenticate to Key Vault, Storage and other Entra-protected services without secrets."
+    }
+  ]
+}

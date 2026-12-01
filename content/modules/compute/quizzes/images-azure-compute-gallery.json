@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "images-azure-compute-gallery",
+  "questions": [
+    {
+      "question": "You plan to create 50 domain-joined Windows VMs from a captured image. Which image type and preparation step should you use?",
+      "options": [
+        "Specialized image, no preparation",
+        "Generalized image, run sysprep /generalize before capture",
+        "Specialized image, run sysprep /generalize before capture",
+        "Generalized image, no preparation needed"
+      ],
+      "answer": 1,
+      "explanation": "Fleet deployments need a generalized image so each VM gets a unique hostname and SID. On Windows that means running sysprep /generalize before capturing."
+    },
+    {
+      "question": "What is a consequence of creating multiple VMs from a specialized image?",
+      "options": [
+        "Each VM prompts for a new administrator account",
+        "All VMs share the same computer name and Windows machine SID, breaking domain membership",
+        "The VMs cannot join a virtual network",
+        "The VMs boot more slowly than from a generalized image"
+      ],
+      "answer": 1,
+      "explanation": "Specialized images are byte-for-byte clones: same hostname, same machine SID, same local users. Duplicated SIDs/hostnames break domain membership and name resolution."
+    },
+    {
+      "question": "In Azure Compute Gallery, what is the correct hierarchy?",
+      "options": [
+        "Image version → image definition → gallery",
+        "Gallery → image definition → image versions",
+        "Gallery → image version → image definitions",
+        "Storage account → image definition → versions"
+      ],
+      "answer": 1,
+      "explanation": "Galleries contain image definitions (metadata/logical grouping), and definitions contain image versions (the actual replicated artifacts)."
+    },
+    {
+      "question": "You need a golden image available in three regions with fast local VM creation. What should you configure?",
+      "options": [
+        "A managed image stored in a Premium storage account",
+        "An image version with target-region replication in an Azure Compute Gallery",
+        "Copy the VHD to a storage account in each region manually",
+        "Three separate galleries, one per region"
+      ],
+      "answer": 1,
+      "explanation": "Compute Gallery image versions replicate to target regions with configurable replica counts, enabling fast, local VM creation in each region."
+    },
+    {
+      "question": "Before capturing a generalized image of a Linux VM with the CLI, which commands must you run?",
+      "options": [
+        "az vm capture and az vm generalize",
+        "sudo waagent -deprovision+user inside the VM, then az vm deallocate and az vm generalize",
+        "sysprep /generalize inside the VM, then az vm deallocate",
+        "sudo waagent -deprovision+user inside the VM, then az vm capture"
+      ],
+      "answer": 1,
+      "explanation": "Linux generalization uses waagent -deprovision+user inside the guest; the VM must be deallocated and marked generalized with az vm generalize before creating the image."
+    },
+    {
+      "question": "When creating a VM with az vm create from a gallery image definition (not a specific version), which version does Azure use?",
+      "options": [
+        "The first version created",
+        "The oldest version still replicated",
+        "The highest (latest) version",
+        "A random version chosen for load balancing"
+      ],
+      "answer": 2,
+      "explanation": "Omitting the version resolves to the highest/latest version of the image definition."
+    },
+    {
+      "question": "You want to share a gallery's images with another subscription without granting RBAC roles to individual users. Which option fits?",
+      "options": [
+        "Community gallery",
+        "Direct shared gallery (share with specific subscriptions/tenants)",
+        "Make the storage account public",
+        "Export the VHD to a shared blob URL"
+      ],
+      "answer": 1,
+      "explanation": "Direct shared galleries let you share with specific subscriptions or tenants without assigning RBAC roles. Community galleries are public to everyone."
+    },
+    {
+      "question": "How do managed images compare with Azure Compute Gallery for image management?",
+      "options": [
+        "Managed images support replication to multiple regions; galleries do not",
+        "Managed images are single-region, non-versioned and deprecated for new designs; galleries add versioning, replication and sharing",
+        "Galleries can only store Windows images",
+        "They are equivalent; managed images are just cheaper"
+      ],
+      "answer": 1,
+      "explanation": "Managed images are a legacy, single-region, single-version artifact. Compute Gallery adds semantic versioning, multi-region replication and sharing capabilities."
+    }
+  ]
+}

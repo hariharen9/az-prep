@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "hybrid-connectivity",
+  "questions": [
+    {
+      "question": "You are deploying a VPN gateway. What must exist in the VNet before the gateway can be created?",
+      "options": [
+        "A subnet named GatewaySubnet, /27 or larger",
+        "A subnet named AzureGateway, /24",
+        "A public IP on every VM",
+        "A delegated subnet for Microsoft.Network"
+      ],
+      "answer": 0,
+      "explanation": "Every virtual network gateway requires a subnet named exactly GatewaySubnet, /27 or larger, with no NSG applied to it."
+    },
+    {
+      "question": "Which component in Azure describes the on-premises side of a site-to-site VPN?",
+      "options": [
+        "The local network gateway, containing the on-prem VPN device's public IP and address prefixes",
+        "The GatewaySubnet",
+        "The virtual network gateway SKU",
+        "The ExpressRoute circuit"
+      ],
+      "answer": 0,
+      "explanation": "The local network gateway stores the on-premises VPN device's public IP address and the on-prem address prefixes; the connection object links it to the virtual network gateway with a shared key."
+    },
+    {
+      "question": "Why would you enable BGP on a site-to-site VPN connection?",
+      "options": [
+        "To encrypt the tunnel with an extra layer",
+        "To exchange routes dynamically, support many/variable prefixes, and enable automatic failover",
+        "To increase the gateway SKU tier",
+        "To replace the need for a GatewaySubnet"
+      ],
+      "answer": 1,
+      "explanation": "BGP exchanges routing information dynamically instead of static prefixes, supports changing networks, and is required for ExpressRoute+VPN coexistence failover designs."
+    },
+    {
+      "question": "Which authentication methods are supported for point-to-site VPN?",
+      "options": [
+        "Certificates, Entra ID (OpenVPN), and RADIUS",
+        "Only shared keys",
+        "Only managed identities",
+        "NSG service tags"
+      ],
+      "answer": 0,
+      "explanation": "P2S supports certificate authentication (root cert uploaded to the gateway), Entra ID with the Azure VPN Client over OpenVPN, and RADIUS."
+    },
+    {
+      "question": "What does ExpressRoute FastPath do?",
+      "options": [
+        "Encrypts traffic end-to-end over the circuit",
+        "Sends data traffic directly between on-prem and VMs, bypassing the gateway for the data path",
+        "Increases the gateway to 10 Gbps",
+        "Creates Microsoft peering automatically"
+      ],
+      "answer": 1,
+      "explanation": "FastPath routes data traffic directly to the VM's network interface, bypassing the virtual network gateway and reducing latency. Control plane traffic still flows through the gateway."
+    },
+    {
+      "question": "A financial company needs guaranteed low latency, high bandwidth and a private path for a production workload, with a VPN as backup. Which design is correct?",
+      "options": [
+        "Two S2S VPNs in active-passive",
+        "ExpressRoute as primary with an S2S VPN failover connection using BGP",
+        "Point-to-site for all servers",
+        "VNet-to-VNet VPN to the datacenter"
+      ],
+      "answer": 1,
+      "explanation": "ExpressRoute delivers private, predictable performance; the S2S VPN provides backup. Automatic failover between them requires BGP on both connections."
+    },
+    {
+      "question": "Which ExpressRoute peering type is required for private connectivity to Azure VNets?",
+      "options": [
+        "Azure public peering",
+        "Microsoft peering",
+        "Azure private peering",
+        "Partner peering"
+      ],
+      "answer": 2,
+      "explanation": "Azure private peering connects to VNets with private IPs. Microsoft peering is for public services such as Office 365. Azure public peering is retired."
+    },
+    {
+      "question": "What is the effect of configuring a VPN gateway in active-active mode?",
+      "options": [
+        "It doubles the subnet size",
+        "It uses two public IPs and two tunnels to the same on-prem device, raising availability",
+        "It disables BGP",
+        "It converts the gateway to ExpressRoute"
+      ],
+      "answer": 1,
+      "explanation": "Active-active gateways establish two tunnels from two public IPs to the on-premises device, improving throughput and achieving the 99.9% SLA."
+    }
+  ]
+}

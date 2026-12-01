@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "regions-availability-zones-and-data-residency",
+  "questions": [
+    {
+      "question": "What is an Azure region?",
+      "options": [
+        "A single datacenter building",
+        "A geographic area containing one or more datacenters connected by a low-latency network",
+        "A legal market boundary like the European Union",
+        "A pricing tier for storage accounts"
+      ],
+      "answer": 1,
+      "explanation": "A region is a set of datacenters in a geographic area acting as one deployment location. A single building is a datacenter, a legal market is a geography, and pricing tiers are unrelated."
+    },
+    {
+      "question": "What is the purpose of Azure region pairs?",
+      "options": [
+        "To double the compute capacity of a single region",
+        "To provide sequential platform updates, paired replication, and disaster-recovery priority between two distant regions",
+        "To let two subscriptions share resources",
+        "To guarantee 100% uptime for all services"
+      ],
+      "answer": 1,
+      "explanation": "Region pairs are at least 300 miles apart and used for staged updates, geo-replication (e.g. GRS storage), and prioritized disaster recovery. They do not add capacity within a region, nor do they promise 100% availability."
+    },
+    {
+      "question": "Which pairing is the classic exception where the paired region lies outside its own geography?",
+      "options": [
+        "East US ↔ West US",
+        "West Europe ↔ North Europe",
+        "Brazil South ↔ South Central US",
+        "Southeast Asia ↔ East Asia"
+      ],
+      "answer": 2,
+      "explanation": "Brazil South pairs with South Central US because no suitable in-country partner exists — data may leave Brazil's geography for that pairing, a well-known exam fact."
+    },
+    {
+      "question": "What are availability zones?",
+      "options": [
+        "Separate datacenter groups within a region, each with independent power, cooling, and networking",
+        "Separate countries within a geography",
+        "Different VM pricing tiers",
+        "Network security compartments inside a virtual network"
+      ],
+      "answer": 0,
+      "explanation": "Availability zones are three or more physically separate datacenter groups inside a supported region. Countries/geographies, pricing tiers, and network security (NSGs) are different concepts."
+    },
+    {
+      "question": "A customer requires that all personal data of EU users physically remains in Europe. Which concept guarantees this in Azure?",
+      "options": [
+        "Availability zones within a European region",
+        "Geographies, which define data residency boundaries such as Europe",
+        "Region pairs, which always replicate globally",
+        "The Azure SLA"
+      ],
+      "answer": 1,
+      "explanation": "Data residency is enforced by geography boundaries — EU data stays in the Europe geography. Availability zones are within one region, region pairs stay within a geography (with the Brazil exception), and SLAs are about uptime, not data location."
+    },
+    {
+      "question": "Which statement correctly contrasts availability sets and availability zones?",
+      "options": [
+        "Availability sets protect against whole-datacenter loss; zones protect against rack failure",
+        "Availability sets protect against hardware and maintenance failures inside one datacenter; zones protect against entire-datacenter loss",
+        "Both provide identical protection at different prices",
+        "Zones can be added to an existing VM at any time"
+      ],
+      "answer": 1,
+      "explanation": "Sets = fault/update domains within one datacenter (rack and maintenance); zones = separate datacenter groups (datacenter loss). The choice is made at VM creation and can't be converted later."
+    },
+    {
+      "question": "Two VMs are deployed, each in a different availability zone. What SLA does Microsoft commit to for this configuration?",
+      "options": [
+        "No SLA",
+        "99.9%",
+        "99.95%",
+        "99.99%"
+      ],
+      "answer": 3,
+      "explanation": "Two or more VMs across availability zones carry a 99.99% SLA — the highest of the standard VM configurations. 99.95% applies to an availability set, and a single VM on standard storage has no SLA."
+    },
+    {
+      "question": "Exam-style scenario: a financial services firm must keep data in France and survive the loss of one datacenter without downtime for its database tier. What should they deploy?",
+      "options": [
+        "A single VM in a France region with an availability set",
+        "A zone-redundant deployment (e.g. zone-redundant SQL Database) in a France region",
+        "Any region globally, since residency doesn't affect data location",
+        "One VM with premium SSD, which guarantees 100% uptime"
+      ],
+      "answer": 1,
+      "explanation": "Zone redundancy spreads the service across zones in one region, surviving datacenter loss, while deploying in France preserves residency. Option A doesn't survive datacenter loss; option C violates residency; option D promises an impossible 100%."
+    }
+  ]
+}

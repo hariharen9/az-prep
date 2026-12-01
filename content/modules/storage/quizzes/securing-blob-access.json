@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "securing-blob-access",
+  "questions": [
+    {
+      "question": "Which type of SAS is signed with Microsoft Entra credentials instead of a storage account key?",
+      "options": [
+        "Service SAS",
+        "Account SAS",
+        "User delegation SAS",
+        "Stored access policy SAS"
+      ],
+      "answer": 2,
+      "explanation": "User delegation SAS is secured with Entra credentials via a user delegation key — no account key involved. Service and account SAS are signed with the account key."
+    },
+    {
+      "question": "You issued an ad-hoc SAS token (not tied to a stored access policy) to a partner and must revoke it immediately. What is the only way?",
+      "options": [
+        "Edit the stored access policy on the container",
+        "Regenerate the storage account key(s) used to sign the SAS, or delete the resource",
+        "Disable the partner's Entra account",
+        "Change the container's public access level to Private"
+      ],
+      "answer": 1,
+      "explanation": "Ad-hoc SAS tokens can only be invalidated by rotating the signing account key or deleting the resource. Only SAS referencing a stored access policy can be revoked by editing the policy."
+    },
+    {
+      "question": "How can you revoke all SAS tokens that reference a stored access policy without regenerating account keys?",
+      "options": [
+        "Delete or modify the stored access policy on the container",
+        "Toggle 'Secure transfer required'",
+        "Disable blob versioning",
+        "Update the account's minimum TLS version"
+      ],
+      "answer": 0,
+      "explanation": "Modifying or deleting the stored access policy immediately invalidates every SAS that references it — the key revocation advantage of stored access policies."
+    },
+    {
+      "question": "A developer needs temporary access to perform account-level operations across multiple storage services. Which SAS type should you use?",
+      "options": [
+        "User delegation SAS",
+        "Service SAS",
+        "Account SAS",
+        "OAuth 2.0 bearer token from a Data Reader role"
+      ],
+      "answer": 2,
+      "explanation": "Account SAS is the only SAS type that can span multiple services and delegate account-level operations. User delegation SAS is blob-only."
+    },
+    {
+      "question": "Which Azure RBAC role allows a user to read blob data but never write or delete it?",
+      "options": [
+        "Reader",
+        "Storage Account Contributor",
+        "Storage Blob Data Reader",
+        "Storage Blob Data Owner"
+      ],
+      "answer": 2,
+      "explanation": "Storage Blob Data Reader grants read-only data-plane access. 'Reader' is management-plane only and cannot read blob data; Storage Account Contributor manages the account, not the data."
+    },
+    {
+      "question": "You disable 'Allow storage account key access' on a storage account. Which access method continues to work unchanged?",
+      "options": [
+        "Service SAS signed with the account key",
+        "Account SAS signed with the account key",
+        "Access via the Storage Blob Data Contributor role",
+        "Connection strings using the account key"
+      ],
+      "answer": 2,
+      "explanation": "Disabling shared key access blocks key-based authorization (including key-signed SAS and connection strings). Entra RBAC data roles and user delegation SAS still work."
+    },
+    {
+      "question": "Where are customer-managed encryption keys for a storage account stored?",
+      "options": [
+        "In Azure App Configuration",
+        "In Azure Key Vault",
+        "In the storage account itself, encrypted twice",
+        "In Microsoft Entra ID"
+      ],
+      "answer": 1,
+      "explanation": "Customer-managed keys reside in Azure Key Vault (or Managed HSM); the storage account uses a managed identity with wrapKey/unwrapKey/get permissions to use them."
+    },
+    {
+      "question": "An application running on an Azure VM must read blobs from a container with no credentials stored in code. What do you configure?",
+      "options": [
+        "A service SAS embedded in the application config",
+        "The account key in an environment variable",
+        "A system-assigned managed identity with the Storage Blob Data Reader role on the container",
+        "Public access level set to Blob on the container"
+      ],
+      "answer": 2,
+      "explanation": "A managed identity with a data-plane RBAC role gives the VM credential-free access — the recommended pattern. SAS/keys are stored secrets; public access exposes data to everyone."
+    }
+  ]
+}

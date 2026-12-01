@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "managing-groups",
+  "questions": [
+    {
+      "question": "A marketing team needs a shared mailbox, shared calendar, and a Microsoft Teams workspace for collaboration. Which group type should you create?",
+      "options": [
+        "Security group",
+        "Microsoft 365 group",
+        "Distribution list",
+        "Dynamic security group"
+      ],
+      "answer": 1,
+      "explanation": "Microsoft 365 groups provision collaboration workloads: mailbox, calendar, SharePoint, Teams, Planner. Security groups only control access to resources — they create no mailbox or Teams workspace."
+    },
+    {
+      "question": "You need to grant 300 users access to an internal web application and to an Azure resource. Which group type is the right tool?",
+      "options": [
+        "Microsoft 365 group",
+        "Security group",
+        "Mail-enabled security group only",
+        "A separate group per resource"
+      ],
+      "answer": 1,
+      "explanation": "Security groups are the standard vehicle for granting access to apps and Azure RBAC. An M365 group (A) would provision unnecessary collaboration artifacts; mail-enabled security (C) adds mail features you don't need; one group per resource (D) defeats the purpose of grouping."
+    },
+    {
+      "question": "Which dynamic membership rule adds users whose department is Sales AND whose country is US?",
+      "options": [
+        "(user.department = 'Sales') AND (user.country = 'US')",
+        "(user.department -eq 'Sales') -and (user.country -eq 'US')",
+        "user.department -eq \"Sales\" & user.country -eq \"US\"",
+        "department == Sales && country == US"
+      ],
+      "answer": 1,
+      "explanation": "Dynamic rules use PowerShell-style operators: -eq for comparison and -and to combine. Option A uses SQL-style syntax, C uses &, D uses C-style operators — none are valid."
+    },
+    {
+      "question": "What license is required for dynamic group membership, and for whom?",
+      "options": [
+        "Entra ID Free for the group owners",
+        "Entra ID P1 for each user who is a member of at least one dynamic group",
+        "Entra ID P2 for all tenant users",
+        "No license is required"
+      ],
+      "answer": 1,
+      "explanation": "Dynamic groups require Entra ID P1 licensed for each user that is a member of at least one dynamic group (devices count against their users' licensing). P2 (C) is for Identity Governance features like access reviews; Free (A) and no-license (D) are insufficient."
+    },
+    {
+      "question": "A dynamic user group exists for the Sales department. An administrator tries to manually add a user to it. What happens?",
+      "options": [
+        "The user is added permanently",
+        "The manual addition is blocked — membership is controlled only by the rule",
+        "The user is added until the next rule evaluation, then removed",
+        "The group automatically converts to assigned membership"
+      ],
+      "answer": 1,
+      "explanation": "Dynamic groups accept no manual member changes: you manage the rule, not the members. There is no temporary add (C) and no automatic conversion (D); the portal disables member editing for dynamic groups."
+    },
+    {
+      "question": "Which membership type is available for security groups but NOT for Microsoft 365 groups?",
+      "options": [
+        "Assigned",
+        "Dynamic user",
+        "Dynamic device",
+        "Owner-approved join requests"
+      ],
+      "answer": 2,
+      "explanation": "Dynamic DEVICE membership is exclusive to security groups (M365 groups don't hold device objects). Assigned (A) and dynamic user (B) exist for both, and join requests (D) work for assigned groups of either type."
+    },
+    {
+      "question": "Your company assigns Microsoft 365 licenses to a security group. A new employee joins and is added to that group. What happens?",
+      "options": [
+        "An admin must assign the license manually",
+        "The new member receives the license automatically",
+        "The user is denied a license until the next month",
+        "The license assignment fails because usage location is inherited"
+      ],
+      "answer": 1,
+      "explanation": "Group-based licensing automatically licenses new members as they join (assuming usage location is set — either per user or via a tenant default). No manual step (A), no delay (B), and usage location is precisely how it works rather than a failure (D)."
+    },
+    {
+      "question": "What is the relationship between a group owner and group membership?",
+      "options": [
+        "Owners are always members of the group",
+        "Owners can manage group membership and approve join requests, but are not automatically members",
+        "Owners can only delete the group",
+        "Owners require the Global Administrator role"
+      ],
+      "answer": 1,
+      "explanation": "Ownership grants management rights (edit membership, approve requests, delete the group) without membership itself. A is false, C understates owner rights, and D is false — ordinary users can be group owners."
+    }
+  ]
+}

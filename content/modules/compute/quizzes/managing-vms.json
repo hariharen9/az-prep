@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "managing-vms",
+  "questions": [
+    {
+      "question": "You resize a VM from Standard_B2s to Standard_D4s_v5. The target size is not available on the hardware cluster hosting the VM. What happens?",
+      "options": [
+        "The resize completes online with no interruption",
+        "The VM is deallocated, resized and restarted, causing full downtime",
+        "The resize request is rejected and you must create a new VM",
+        "Azure migrates the VM to another region where the size exists"
+      ],
+      "answer": 1,
+      "explanation": "When the new size isn't available on the current cluster, the VM must be stopped (deallocated) first, resized, then restarted — resulting in full downtime and possibly a changed dynamic public IP."
+    },
+    {
+      "question": "You want to move a VM with its NIC, disks and public IP to a different resource group. What must you include in the move operation?",
+      "options": [
+        "Only the VM resource; dependencies move automatically",
+        "The VM and all its dependent resources (NIC, disks, public IP, availability set) together",
+        "Nothing; VMs cannot move between resource groups",
+        "Only the VM and its OS disk; NICs stay behind"
+      ],
+      "answer": 1,
+      "explanation": "Resource moves validate the dependency chain — all dependent resources must be moved in the same operation with the VM."
+    },
+    {
+      "question": "A VM is unreachable via RDP/SSH and you suspect a problem with the underlying host. You need to move it to a new host. Which action should you take?",
+      "options": [
+        "Restart the VM from the portal",
+        "Redeploy the VM",
+        "Resize the VM",
+        "Delete and recreate the VM from the snapshot"
+      ],
+      "answer": 1,
+      "explanation": "Redeploying moves the VM to a new physical host within the same cluster, designed exactly for host-related unreachability. It reboots the VM and clears the temp disk."
+    },
+    {
+      "question": "You must run a diagnostic script inside a VM that has no public IP, no Bastion, and no jumpbox access. What should you use?",
+      "options": [
+        "Azure Bastion",
+        "Run Command (az vm run-command invoke)",
+        "Custom Script Extension",
+        "Serial console via the public IP"
+      ],
+      "answer": 1,
+      "explanation": "Run Command executes scripts inside the VM through the VM Agent over the Azure fabric, requiring no inbound connectivity to the VM."
+    },
+    {
+      "question": "You expand a VM's OS disk from 128 GB to 256 GB in the portal. What else must you do?",
+      "options": [
+        "Nothing; the guest volume grows automatically",
+        "Deallocate the VM first (for OS disks), then extend the volume inside the guest OS",
+        "Restart the VM and the filesystem extends automatically",
+        "Format the new space as a separate partition in Disk Management"
+      ],
+      "answer": 1,
+      "explanation": "OS disk expansion requires the VM to be deallocated, and the volume/filesystem inside the guest must still be extended (Resize-Partition on Windows, growpart/resize2fs on Linux)."
+    },
+    {
+      "question": "What is the key difference between full and incremental snapshots?",
+      "options": [
+        "Full snapshots copy every block; incremental snapshots store only blocks changed since the last snapshot",
+        "Full snapshots are crash-consistent; incremental snapshots are application-consistent",
+        "Incremental snapshots can only be taken when the disk is detached",
+        "Full snapshots work only on Ultra Disks"
+      ],
+      "answer": 0,
+      "explanation": "Incremental snapshots capture only changed blocks since the last snapshot, making them faster and cheaper for frequent backups. Full snapshots copy the entire disk."
+    },
+    {
+      "question": "You delete a VM using az vm delete. Which resources remain and continue to incur charges?",
+      "options": [
+        "Nothing; all related resources are deleted automatically",
+        "Only the OS disk",
+        "The managed disks (OS and data), NIC(s) and public IP address",
+        "The NIC and public IP only; disks are deleted"
+      ],
+      "answer": 2,
+      "explanation": "Deleting a VM leaves its disks, NICs and public IP behind — all of which keep billing. This is the classic cleanup trap."
+    },
+    {
+      "question": "You need point-in-time copies of a VM's disks before a risky application upgrade, with application-consistent multi-disk snapshots. Which approach is correct?",
+      "options": [
+        "Take individual snapshots of each disk with the VM running",
+        "Use Azure Backup, which coordinates VSS-based application-consistent snapshots across disks",
+        "Run az disk update --snapshot on each disk",
+        "Copy the VHD blobs with az storage blob copy while the VM runs"
+      ],
+      "answer": 1,
+      "explanation": "Individual snapshots are per-disk and only crash-consistent. Application-consistent multi-disk recovery requires Azure Backup (or a comparable orchestrated backup solution)."
+    }
+  ]
+}

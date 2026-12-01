@@ -1,0 +1,88 @@
+{
+  "lessonSlug": "resource-locks-and-tags",
+  "questions": [
+    {
+      "question": "What is the difference between a ReadOnly lock and a CanNotDelete lock?",
+      "options": [
+        "ReadOnly blocks reads; CanNotDelete blocks writes",
+        "ReadOnly blocks all write operations; CanNotDelete blocks only deletion",
+        "ReadOnly applies to users; CanNotDelete applies to services",
+        "They are equivalent; only the name differs"
+      ],
+      "answer": 1,
+      "explanation": "ReadOnly blocks create/update/delete (all writes) at and below the scope; CanNotDelete blocks only delete operations."
+    },
+    {
+      "question": "A subscription Owner tries to delete a resource protected by a CanNotDelete lock. What happens?",
+      "options": [
+        "The Owner can delete the resource because Owner overrides locks",
+        "The deletion is blocked — locks apply to everyone, including Owners; the lock must be removed first",
+        "The deletion succeeds and the lock is removed automatically",
+        "Only a Global Administrator can delete locked resources"
+      ],
+      "answer": 1,
+      "explanation": "Resource locks bind everyone regardless of RBAC role, including Owners. You must delete the lock before deleting the resource."
+    },
+    {
+      "question": "Which roles include the ability to create and delete resource locks?",
+      "options": [
+        "Reader and Contributor",
+        "Owner and User Access Administrator",
+        "Contributor and Virtual Machine Contributor",
+        "Any role with write access to the resource"
+      ],
+      "answer": 1,
+      "explanation": "Lock management requires Microsoft.Authorization/locks/write and /delete, included in Owner and User Access Administrator. Plain Contributor cannot manage locks."
+    },
+    {
+      "question": "A ReadOnly lock on a resource group breaks a virtual machine scale set's autoscaling. Why?",
+      "options": [
+        "Autoscale requires the VMs to be restarted, which is blocked",
+        "Locks block network traffic to the scale set",
+        "Autoscale writes resource metadata (instance counts), which is a write operation blocked by ReadOnly locks",
+        "Autoscale needs Contributor role permissions that the lock removes"
+      ],
+      "answer": 2,
+      "explanation": "Scaling writes instance/metadata changes — a write operation that ReadOnly locks block. Locks can break autoscale, backups, listKeys, and other service-managed write operations."
+    },
+    {
+      "question": "How many tag name/value pairs can be applied to a single resource?",
+      "options": ["10", "15", "50", "100"],
+      "answer": 2,
+      "explanation": "A resource supports up to 50 tag name/value pairs. Tag names are treated case-insensitively for operations."
+    },
+    {
+      "question": "You tag a resource group with Environment=Production. A VM created later in that resource group is untagged. Why?",
+      "options": [
+        "Tags cannot be applied to resource groups",
+        "Tags do not inherit to resources by default — each resource must be tagged, typically enforced with Azure Policy",
+        "The VM type does not support tags",
+        "You exceeded the 50-tag limit"
+      ],
+      "answer": 1,
+      "explanation": "Tags are not inherited from parent scopes. Enforce tagging at scale with Policy: Deny on missing tags, or Modify plus remediation to add them."
+    },
+    {
+      "question": "Management needs monthly spend broken down per environment (Prod/Test/Dev) in cost reports. What is the best approach?",
+      "options": [
+        "Create a separate subscription per environment",
+        "Apply an Environment tag to all resources and group Cost Management cost analysis by that tag",
+        "Rename resources to include the environment name",
+        "Use resource locks to separate environments"
+      ],
+      "answer": 1,
+      "explanation": "Cost analysis can group by tag, giving per-environment spend once a consistent tag standard is enforced with Azure Policy."
+    },
+    {
+      "question": "Which Policy-based approach is generally preferred in CI/CD-heavy environments to ensure resources get required tags?",
+      "options": [
+        "A Deny policy that blocks any untagged resource creation",
+        "A Modify policy that adds the missing tags automatically, with remediation for existing resources",
+        "A manual tagging review board",
+        "An AuditIfNotExists policy on the subscription"
+      ],
+      "answer": 1,
+      "explanation": "Modify auto-fixes incoming requests instead of hard-blocking deployments that forget tags, and remediation fixes existing resources — the smoothest fit for automated pipelines."
+    }
+  ]
+}

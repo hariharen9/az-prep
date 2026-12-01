@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "moving-and-copying-data",
+  "questions": [
+    {
+      "question": "Which AzCopy command keeps a local directory and an Azure container identical by copying only changed files?",
+      "options": [
+        "azcopy copy",
+        "azcopy sync",
+        "azcopy login",
+        "azcopy remove"
+      ],
+      "answer": 1,
+      "explanation": "azcopy sync compares timestamps and transfers only new or changed files. azcopy copy overwrites destination files by default."
+    },
+    {
+      "question": "How should an application running in Azure authenticate AzCopy without handling any secrets?",
+      "options": [
+        "azcopy login with an embedded account key",
+        "azcopy login --identity using a managed identity",
+        "Embed a SAS token in the environment variables",
+        "Use anonymous public container access"
+      ],
+      "answer": 1,
+      "explanation": "'azcopy login --identity' authenticates via the resource's managed identity with Entra ID — no stored credentials needed."
+    },
+    {
+      "question": "A company must migrate 30 TB of data from an on-premises site with very limited internet bandwidth to Azure Blob storage. Which service fits best?",
+      "options": [
+        "AzCopy over the public endpoint",
+        "Azure Data Box Disk",
+        "Object replication",
+        "Azure File Sync"
+      ],
+      "answer": 1,
+      "explanation": "Data Box Disk (up to ~35 TB) is designed for one-time offline migration of up to ~35 TB. At 30 TB and limited bandwidth, online transfer with AzCopy would take weeks."
+    },
+    {
+      "question": "Which transfer option uses YOUR OWN physical drives, encrypted with BitLocker, shipped to a Microsoft datacenter?",
+      "options": [
+        "Azure Data Box",
+        "Azure Import/Export service",
+        "Azure Storage Explorer",
+        "Data Box Gateway"
+      ],
+      "answer": 1,
+      "explanation": "In Import/Export, the customer prepares and ships their own BitLocker-encrypted drives. With Data Box, Microsoft supplies the appliance."
+    },
+    {
+      "question": "What is a limitation of the Azure Import/Export service regarding the data it handles?",
+      "options": [
+        "It supports only file shares",
+        "It supports only Azure Blob storage",
+        "It supports only tables and queues",
+        "It cannot export data from Azure"
+      ],
+      "answer": 1,
+      "explanation": "Import/Export works with Blob storage only — both import and export jobs. Data Box, by contrast, supports blobs and Azure Files."
+    },
+    {
+      "question": "What is a prerequisite for configuring object replication between two storage accounts?",
+      "options": [
+        "Both accounts must use RA-GRS",
+        "Blob versioning must be enabled on both the source and destination accounts",
+        "Both accounts must be in the same region",
+        "Soft delete must be disabled on the source"
+      ],
+      "answer": 1,
+      "explanation": "Object replication requires blob versioning on both accounts; policies copy block blobs between designated containers."
+    },
+    {
+      "question": "You want to throttle an AzCopy transfer so it does not saturate the office uplink. Which flag do you use?",
+      "options": [
+        "--cap-mbps",
+        "--max-connections",
+        "--throttle",
+        "--bandwidth-limit"
+      ],
+      "answer": 0,
+      "explanation": "--cap-mbps limits AzCopy's transfer rate in megabits per second, protecting other network consumers."
+    },
+    {
+      "question": "Which tool provides a free graphical interface, powered by AzCopy, for browsing and transferring Azure Storage data from a desktop?",
+      "options": [
+        "Azure CLI interactive mode",
+        "Azure Storage Explorer",
+        "Data Box Heavy dashboard",
+        "Azure Monitor"
+      ],
+      "answer": 1,
+      "explanation": "Azure Storage Explorer is the free desktop GUI client for managing and transferring storage data; it uses AzCopy as its transfer engine."
+    }
+  ]
+}

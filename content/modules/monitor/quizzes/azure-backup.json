@@ -1,0 +1,93 @@
+{
+  "lessonSlug": "azure-backup",
+  "questions": [
+    {
+      "question": "Your company needs to back up 50 Azure VMs and, separately, an Azure Blob storage account. Which vault types should you use?",
+      "options": [
+        "Recovery Services vault for the VMs and a Backup vault for the blobs",
+        "Recovery Services vaults for both",
+        "Backup vaults for both",
+        "A Key Vault for the blobs and a Recovery Services vault for the VMs"
+      ],
+      "answer": 0,
+      "explanation": "Recovery Services vaults protect VMs, SQL/SAP HANA in VMs, Azure Files, and MARS workloads. Backup vaults (enhanced) are the modern choice for blobs and managed disks."
+    },
+    {
+      "question": "A user deleted a production file on an Azure VM. You need to restore just that file with the least effort. Which restore option should you use?",
+      "options": [
+        "Replace existing VM",
+        "File-level recovery from the VM backup",
+        "Restore disks to a new storage account",
+        "Cross-region restore"
+      ],
+      "answer": 1,
+      "explanation": "File-level recovery mounts a script inside the VM that exposes the backup's volumes as drive letters, letting you copy out individual files without replacing the VM or disks."
+    },
+    {
+      "question": "What is the default retention period of a deleted backup under soft delete in a Recovery Services vault?",
+      "options": [
+        "3 days",
+        "7 days",
+        "14 days",
+        "30 days"
+      ],
+      "answer": 2,
+      "explanation": "Soft delete retains deleted backup data for 14 days by default at no extra cost, protecting against accidental or malicious deletion of backups."
+    },
+    {
+      "question": "You need to back up an on-premises Windows server's files and system state directly to Azure. Which component should you install?",
+      "options": [
+        "The Azure Monitor Agent",
+        "The MARS agent",
+        "The mobility service",
+        "The VM backup extension"
+      ],
+      "answer": 1,
+      "explanation": "The Microsoft Azure Recovery Services (MARS) agent backs up Windows files, folders, and system state from on-premises servers or Azure VMs directly into a Recovery Services vault, protected with a passphrase you keep."
+    },
+    {
+      "question": "What is the purpose of the instant restore feature in a VM backup policy?",
+      "options": [
+        "It keeps VM snapshots in the source region for up to 5 days so restores start in minutes",
+        "It replicates backups to a secondary region automatically",
+        "It allows restoring files without a Recovery Services vault",
+        "It reduces the backup schedule to one per hour"
+      ],
+      "answer": 0,
+      "explanation": "Instant restore retains recovery-point snapshots in the VM's own region (1–5 days) so file-level and VM restores can begin immediately without waiting for vault storage transfer."
+    },
+    {
+      "question": "A VM's operating system is corrupted, but the VM must keep its name, IP, and settings. You want the fastest recovery. Which restore option fits best?",
+      "options": [
+        "Restore as a new VM with the same name",
+        "Replace existing VM (restore disks over the existing VM)",
+        "Export disks via file-level recovery",
+        "Fail over with Azure Site Recovery"
+      ],
+      "answer": 1,
+      "explanation": "Replace existing overwrites the current VM's disks from the recovery point, keeping the VM identity; Azure snapshots the existing disks first. Restoring as a new VM changes the name and requires redeployment."
+    },
+    {
+      "question": "Your Recovery Services vault uses GRS storage with cross-region restore enabled. The primary region has a disaster. What can you do?",
+      "options": [
+        "Nothing until Microsoft performs a regional failover",
+        "Restore the VMs directly in the paired secondary region from the replica",
+        "Convert the vault to LRS and re-run backups",
+        "Use the MARS agent to recover the VM"
+      ],
+      "answer": 1,
+      "explanation": "Cross-region restore lets you restore VMs and other protected items in the secondary (paired) region from GRS replica data without waiting for a full regional failover."
+    },
+    {
+      "question": "You need to verify backup job success, usage, and policy compliance across vaults. Which built-in feature provides these dashboards?",
+      "options": [
+        "Backup reports in the vault",
+        "Smart groups",
+        "VM insights",
+        "Backup Center compliance scoring"
+      ],
+      "answer": 0,
+      "explanation": "Backup reports (backed by a storage account and Log Analytics) provide built-in dashboards for jobs, usage, policies, and compliance across vaults."
+    }
+  ]
+}
